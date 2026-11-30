@@ -31,7 +31,7 @@ OFFSETS = (0, 10, 20, 30, 40, 50, 60)
 CONVENTIONS = ("skip", "stop_out")
 DD_LIMIT = 27.0
 # Cycle-0 engine default (near-touch 0.1), pinned so this study reproduces after the default moved to 0.15.
-BASE_KW = {"near_touch_atr": 0.1}
+BASE_KW = {"near_touch_atr": 0.1, "release_times": ()}  # release skip pinned off (it became a default after cycle 2)
 
 SINGLES: list[tuple[str, str, dict]] = [
     ("default", "default", {}),

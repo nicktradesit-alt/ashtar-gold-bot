@@ -10,7 +10,7 @@ import run_cycle2_grid as c2  # noqa: E402
 import run_refinement_edge_check as er  # noqa: E402
 
 er.CONVENTIONS = ("stop_out",)
-er.BASE_KW = {}
+er.BASE_KW = {"release_times": ()}
 er.OUT = Path("/workspace/ashtar/extracted/reports/cycle2_edge_check.json")
 er.VARIANTS = {name: kw for name, _grp, kw in c2.SINGLES + c2.STAGE2[1:] + c2.STRONG[1:]}
 _ORIGINAL_RUN_ONE = er.run_one

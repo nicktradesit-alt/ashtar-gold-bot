@@ -222,3 +222,4 @@ Claimed: Grok (grok/news-spike-stopouts)
 **Estimated scope:** M
 
 **Result (2026-11-29):** no filter passed the adoption rule, so only the `stop_out` default changed. Also added, off by default: `strong_setup_risk_bonus` (user extra) and a monthly breakdown. See `reports/refinement_log.md` (cycle 2). Open follow-up: re-test `release_*` blackout `-0/+15min` with more history (consistent ~+4 R at $20k, 4/7 starts at $2k).
+**Addendum (2026-11-29):** user chose to turn the release skip (`release-all -0/+15min`) ON by default despite 4/7 start dates; older scripts/tests pin `release_times=()`.

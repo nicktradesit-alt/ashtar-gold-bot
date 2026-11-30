@@ -45,6 +45,7 @@ def test_legacy_options_restore_the_locked_snapshot_rules() -> None:
         times, bid, ask, mode="1h", costs=dukascopy_assumption(), bar_minutes=5,
         band_mult=3.0, counter_trend="skip", ema_mode="none", ema_source="entry", near_touch_atr=0.0,
         entry_bar_breach="skip",
+        release_times=(),
         risk_fraction=LEGACY_SNAPSHOT_OPTIONS["risk_fraction"],
         halt_fraction=LEGACY_SNAPSHOT_OPTIONS["halt_fraction"],
         soft_throttle=False,
