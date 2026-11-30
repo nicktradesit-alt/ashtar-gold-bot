@@ -597,7 +597,7 @@ Claimed: Grok (grok/indicator-research)
 - [x] No engine-default change in this task (any default change goes in its own PR)
 
 **Verification:**
-- [x] `.venv/bin/pytest` (272 passed, 1 failed: `test_cli_report_is_labelled_synthetic_and_disarmed`, which also fails on main without this change), `.venv/bin/ruff check src tests` (17), `.venv/bin/mypy` (8): no new errors. Dashboard checks not run (no dashboard files).
+- [x] After rebasing on main (85a5f47): `.venv/bin/pytest` (274 passed), `.venv/bin/ruff check src tests` (17), `.venv/bin/mypy` (8): no new errors. Baseline rerun after the rebase still gives +$528.30 after $7/lot, 404 trades. Dashboard checks not run (no dashboard files).
 
 **Result (2026-11-30, America/New_York):** Single changes that met the out-of-sample rule: blocking new entries in UTC hours 0, 2, 8, 20 (chosen in-sample), a 20-bar swing stop, 1h-only HyperTrend bias, and two greedy combinations. Most indicator filters that looked good in-sample did not hold out of sample. At $2,000 many setups are skipped by the 0.01-lot minimum, which makes results path-dependent. Notes for related tasks: the time stop here closes at the bar close (P6 wants next open), the swing stop is a first look at P10, the hour block is evidence for P7, ADX gates for P8; none of these is a formal verdict on those tasks' declared grids or extra years. See `reports/indicator_research/README.md`.
 
