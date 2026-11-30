@@ -228,3 +228,172 @@ With every new option off the engine reproduces the previous results exactly (ch
 `run_refinement_grid.py` (stage1/stage2) → `refinement_grid_stage1.json`, `refinement_grid_stage2.json`; `run_refinement_edge_check.py` → `refinement_edge_check.json`;
 `make_refinement_log.py` builds the tables above from those JSON files; `print_refinement.py` prints them in the console.
 Engine: `src/ashtar_bot/historical_backtest.py`. Tests: `tests/test_refinement_options.py` (9 new), full suite 119 passing.
+
+---
+
+## Cycle 2 — 2026-11-29 (Sunday, 10:25 PM EST, America/New_York)
+
+Branch `grok/news-spike-stopouts` (Task R2 in `tasks/todo.md`). Backtest research only: nothing arms the bot, nothing contacts a broker, no orders are sent.
+Same data, costs and conventions as cycle 1. Every number below is a backtest on real Dukascopy XAUUSD bid/ask with the assumptions at the top of this file.
+
+### (a) Accounting change: `entry_bar_breach="stop_out"` is now the default
+**All reports before this entry (cycle 0, the EMA / adaptive / more-trades grids, the cycle-1 `skip` tables) used `skip`**, i.e. a trade whose entry bar already reached the stop
+was not taken, which is optimistic. From now on a trade like that is booked as a full loss at the stop (`entry_bar_stop`). Older scripts and the snapshot options
+(`LEGACY_SNAPSHOT_OPTIONS`) pin `skip` explicitly and reproduce their saved numbers. The cycle-1 tables above are therefore NOT comparable with the cycle-2 tables;
+on the new default the cycle-1 adopted setting (near-touch 0.15) is 428 trades, +$729, DD 18.3% (the cycle-1 `skip` table showed +$5,426, 454 trades, DD 16.7% for the same setting; do not compare the two).
+New default reference for this cycle (`stop_out`, near 0.15, $2,000, one start Nov 9 2025): **428 trades (35.7/month), WR 65.9%, +$729, +$34 after $7/lot, DD 18.3%, PF 1.10, avg R 0.069, worst loss -$270, H1 +$243, H2 +$572, 37 entry-bar stop-outs.**
+The cycle-0 setting (near 0.1) on the same footing is -$247 (-$312 after $7/lot).
+
+### (b) News-spike entry-bar stop-outs
+**Release schedule (public data only).** `data/releases/us_releases_2025_2026.csv`, 108 events inside the window, built by `scripts/build_release_schedule.py` from the public pages
+saved in `data/releases/raw/` plus the Fed and FRED calendars (source URLs in the script docstring): CPI 11, PPI 12, NFP 13, retail sales 13, FOMC statement days 8, weekly jobless claims 51.
+Times are 08:30 ET (FOMC 14:00 ET) converted to UTC with US daylight-saving rules. No date is estimated: events not on those pages are absent.
+"High impact" = CPI, NFP, FOMC, PPI, retail sales (claims excluded).
+
+**What the 37 stop-outs look like.** Only 5-6 of the 37 fall within an hour of a scheduled release, so a release blackout cannot remove most of them. The strongest causal
+predictor I found is "previous bar's range > 2.5 x its ATR" (about 22% of entries after such a bar stop out on the entry bar, against about 9% otherwise), but filtering on it also removes many winners.
+
+**Options built (all causal, all OFF by default, tested in `tests/test_entry_filters.py`):**
+`max_prior_range_atr` (skip when the previous bar's range > N x ATR), `max_atr_spike` (ATR / its 96-bar mean), `cooldown_range_atr` + `cooldown_bars`
+(skip K bars after a big candle), `skip_after_gap_bars` (skip K bars after a data/session gap), `release_times` + `release_before_minutes` / `release_after_minutes`.
+"Near-touch limit at least some distance from the stop" is degenerate in this engine (the stop is always `atr_multiple` x ATR from the fill), so I tested the equivalent
+`atr_multiple` = 2.15 instead (also covered by the table).
+
+#### Stage 1, each idea alone, `stop_out` ($2,000, one start; "starts" = 7 start dates)
+| Idea | t/mo | Trades | WR | Profit | $7 profit | DD% | PF | Worst loss | H1 | H2 | Starts beating default ($7) | Min $7 over starts | Avg R | Entry-bar stops |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| default | 35.7 | 428 | 65.9% | 729 | 34 | 18.3 | 1.1 | -270 | 243 | 572 | 0/7 | 34 | 0.069 | 37 |
+| cycle1-default(near0.1) | 21.6 | 259 | 60.6% | -247 | -312 | 23.6 | 0.917 | -69 | -274 | 93 | 0/7 | -312 | -0.003 | 20 |
+| stop-2.15xATR(stop>=2ATR beyond band) | 22.1 | 265 | 63.0% | -231 | -137 | 21.0 | 0.921 | -70 | -257 | 222 | 0/7 | -252 | 0.007 | 19 |
+| prior-range>1.5ATR | 18.6 | 223 | 60.5% | -243 | -213 | 20.4 | 0.904 | -68 | -295 | 4 | 0/7 | -419 | -0.031 | 18 |
+| prior-range>2.0ATR | 24.2 | 290 | 64.5% | 60 | -117 | 19.7 | 1.015 | -203 | -128 | 949 | 0/7 | -262 | 0.055 | 19 |
+| prior-range>2.5ATR | 22.2 | 266 | 63.2% | -217 | -221 | 22.1 | 0.931 | -69 | -270 | 709 | 1/7 | -230 | 0.018 | 20 |
+| prior-range>3.0ATR | 23.5 | 282 | 63.1% | -199 | -46 | 22.3 | 0.938 | -69 | -260 | 729 | 1/7 | -181 | 0.025 | 23 |
+| atr-spike>1.2x | 21.9 | 263 | 62.4% | -149 | -126 | 21.9 | 0.961 | -270 | -51 | 634 | 0/7 | -161 | 0.043 | 19 |
+| atr-spike>1.4x | 20.4 | 245 | 61.2% | -254 | -266 | 24.8 | 0.91 | -70 | -335 | 764 | 0/7 | -297 | 0.016 | 20 |
+| atr-spike>1.6x | 22.9 | 274 | 62.8% | -223 | -230 | 23.0 | 0.932 | -70 | -265 | 637 | 0/7 | -337 | 0.029 | 23 |
+| cooldown R2.0 K2 | 17.5 | 210 | 61.0% | -209 | -212 | 23.0 | 0.905 | -68 | -339 | 352 | 0/7 | -338 | -0.008 | 14 |
+| cooldown R2.0 K4 | 13.9 | 167 | 56.9% | -259 | -307 | 24.3 | 0.853 | -68 | -378 | 601 | 0/7 | -322 | -0.06 | 14 |
+| cooldown R2.5 K2 | 20.1 | 241 | 61.8% | -204 | -252 | 20.9 | 0.925 | -68 | -300 | 697 | 0/7 | -292 | -0.001 | 19 |
+| cooldown R2.5 K4 | 17.1 | 205 | 59.5% | -222 | -229 | 22.6 | 0.899 | -68 | -322 | 428 | 0/7 | -299 | -0.022 | 18 |
+| cooldown R2.5 K8 | 14.8 | 177 | 58.8% | -257 | -256 | 21.8 | 0.859 | -68 | -310 | 284 | 0/7 | -256 | -0.027 | 17 |
+| cooldown R3.0 K4 | 20.1 | 241 | 60.2% | -207 | -245 | 24.7 | 0.926 | -68 | -369 | 659 | 0/7 | -282 | -0.018 | 21 |
+| after-gap K2 | 33.7 | 404 | 66.3% | 566 | 192 | 19.9 | 1.087 | -270 | 165 | 192 | 2/7 | 192 | 0.057 | 31 |
+| after-gap K4 | 31.6 | 379 | 66.5% | 439 | 613 | 19.3 | 1.074 | -270 | -2 | 631 | 3/7 | 472 | 0.063 | 31 |
+| release-all -0/+15min | 35.3 | 423 | 66.9% | 813 | 528 | 17.7 | 1.116 | -338 | 332 | 819 | 4/7 | -31 | 0.076 | 34 |
+| release-all -15/+30min | 23.4 | 280 | 64.6% | 4 | -268 | 21.0 | 1.001 | -79 | -285 | 876 | 0/7 | -338 | 0.045 | 20 |
+| release-all -15/+60min | 29.2 | 350 | 66.0% | 151 | -216 | 18.5 | 1.028 | -270 | -7 | 658 | 0/7 | -326 | 0.068 | 26 |
+| release-all -30/+90min | 20.7 | 248 | 62.5% | -341 | -277 | 21.2 | 0.883 | -68 | -283 | 565 | 0/7 | -322 | -0.001 | 20 |
+| release-high -0/+15min | 33.9 | 407 | 65.8% | 526 | -241 | 17.6 | 1.08 | -270 | 173 | 678 | 1/7 | -284 | 0.065 | 32 |
+| release-high -15/+60min | 22.9 | 275 | 62.9% | -242 | 413 | 22.6 | 0.93 | -70 | -254 | 532 | 3/7 | 411 | 0.019 | 22 |
+| release-high -30/+90min | 22.6 | 271 | 63.1% | -249 | -242 | 22.4 | 0.924 | -70 | -265 | 598 | 0/7 | -262 | 0.016 | 21 |
+
+No row passes the adoption rule (beats default after $7/lot, DD <= 27%, H2 not worse, holds on all 7 start dates, no halt). Most filters cut trades to 170-290 and give lower or negative profit.
+The best-looking row, `release-all -0/+15min` (skip the bar that contains a release and the next 15 minutes), is +$813 / +$528 after $7, DD 17.7%, H2 +$819, but it only beats the default's $7 result on 4 of 7 start dates (worst start -$31 against the default's +$34). Not adopted.
+
+#### Stage 2, combinations of the stage-1 leaders, `stop_out`
+| Idea | t/mo | Trades | WR | Profit | $7 profit | DD% | PF | Worst loss | H1 | H2 | Starts beating default ($7) | Min $7 over starts | Avg R | Entry-bar stops |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| default | 35.7 | 428 | 65.9% | 729 | 34 | 18.3 | 1.1 | -270 | 243 | 572 | 0/7 | 34 | 0.069 | 37 |
+| release-all -0/+15 + prior-range>2.5ATR | 28.6 | 343 | 66.2% | 365 | -227 | 18.9 | 1.07 | -270 | 104 | 929 | 3/7 | -227 | 0.079 | 23 |
+| release-all -0/+15 + atr-spike>1.6x | 22.4 | 269 | 63.9% | -79 | -170 | 22.4 | 0.977 | -76 | -258 | 870 | 1/7 | -273 | 0.039 | 21 |
+| release-all -0/+15 + after-gap K4 | 30.4 | 365 | 67.4% | 230 | 61 | 18.7 | 1.041 | -270 | -12 | 992 | 4/7 | 61 | 0.073 | 28 |
+| release-all -0/+15 + atr-spike>1.6x + after-gap K4 | 24.9 | 298 | 65.8% | 22 | 137 | 19.4 | 1.005 | -203 | -67 | 580 | 3/7 | -192 | 0.068 | 23 |
+| atr-spike>1.6x + prior-range>2.5ATR | 20.7 | 248 | 62.5% | -222 | -269 | 21.8 | 0.922 | -69 | -255 | 157 | 1/7 | -269 | 0.017 | 18 |
+
+None passes either (best: `release-all -0/+15 + after-gap K4`, 4/7 starts, H1 -$12).
+
+#### Size-independent check ($20,000 start so the 0.01 minimum lot rarely binds; 7 starts; medians; `stop_out`)
+Dollar results at $2,000 are chaotic (minimum-lot skips and compounding make runs diverge), so R (profit in units of risk) is the better yardstick. Includes the cycle-2 filters and the strong-1h-setup test below.
+| Idea | Median trades | Median WR | Median avg R | Median total R | Min total R | Median profit | Median $7 profit | Min $7 profit | Max DD% |
+|---|---|---|---|---|---|---|---|---|---|
+| release-all -0/+15 + atr-spike>1.6x | 424 | 68.2% | 0.075 | 32.7 | 30.0 | 9,564 | 10,070 | 3,528 | 18.87 |
+| release-all -0/+15min | 473 | 68.6% | 0.068 | 32.0 | 30.3 | 11,097 | 8,862 | 4,988 | 19.59 |
+| release-all -0/+15 + atr-spike>1.6x + after-gap K4 | 399 | 69.7% | 0.083 | 31.9 | 31.6 | 6,934 | 7,266 | 6,896 | 23.08 |
+| release-all -0/+15 + prior-range>2.5ATR | 430 | 69.1% | 0.075 | 31.8 | 30.8 | 4,086 | 4,433 | 2,310 | 23.29 |
+| release-all -0/+15 + after-gap K4 | 454 | 70.2% | 0.069 | 31.6 | 28.7 | 9,653 | 7,117 | 3,112 | 21.92 |
+| atr-spike>1.6x + prior-range>2.5ATR | 406 | 68.2% | 0.078 | 31.4 | 30.2 | 6,707 | 4,487 | 1,836 | 20.86 |
+| release-high -15/+60min | 467 | 68.3% | 0.064 | 30.2 | 27.4 | 4,301 | 3,943 | -56 | 21.21 |
+| release-high -0/+15min | 482 | 68.3% | 0.06 | 29.1 | 26.7 | 1,626 | 1,006 | -211 | 19.62 |
+| atr-spike>1.6x | 441 | 67.1% | 0.064 | 28.9 | 26.6 | 3,554 | 4,024 | 2,415 | 18.8 |
+| default | 496 | 67.6% | 0.054 | 27.9 | 25.2 | 1,561 | 3,454 | 898 | 24.78 |
+| prior-range>2.5ATR | 447 | 68.3% | 0.062 | 27.9 | 27.0 | 3,417 | 2,430 | 942 | 22.95 |
+| prior-range>3.0ATR | 478 | 68.0% | 0.057 | 27.2 | 26.4 | 2,689 | 2,273 | 1,331 | 25.28 |
+| after-gap K4 | 469 | 68.7% | 0.055 | 27.0 | 23.5 | 5,250 | 4,983 | 866 | 26.21 |
+| strong-1h +1.0% risk | 484 | 67.1% | 0.053 | 26.7 | 24.3 | 3,492 | 894 | -536 | 20.47 |
+| release-all -15/+30min | 470 | 68.3% | 0.056 | 26.2 | 25.4 | 886 | 908 | 226 | 19.62 |
+| strong-1h +0.5% risk | 487 | 67.1% | 0.053 | 26.0 | 23.2 | 3,212 | 35 | -1,950 | 19.82 |
+| release-high -30/+90min | 455 | 67.9% | 0.057 | 25.9 | 25.0 | 1,552 | 1,685 | 1,327 | 21.2 |
+| release-all -15/+60min | 456 | 68.0% | 0.053 | 24.2 | 22.9 | 4,176 | 759 | -616 | 21.09 |
+| atr-spike>1.4x | 387 | 66.1% | 0.059 | 24.0 | 20.7 | 1,925 | 523 | 130 | 26.35 |
+| prior-range>2.0ATR | 434 | 68.4% | 0.053 | 22.6 | 21.5 | 726 | 693 | -366 | 25.57 |
+| after-gap K2 | 475 | 68.0% | 0.047 | 22.6 | 19.9 | 2,665 | 2,170 | 463 | 21.27 |
+| cooldown R2.5 K8 | 295 | 67.8% | 0.075 | 21.8 | 17.5 | 2,935 | 533 | -774 | 21.17 |
+| release-all -30/+90min | 428 | 67.8% | 0.051 | 21.7 | 21.1 | 679 | 561 | -293 | 21.03 |
+| atr-spike>1.2x | 299 | 66.1% | 0.068 | 21.3 | 19.6 | 88 | -1,237 | -2,254 | 26.01 |
+| stop-2.15xATR(stop>=2ATR beyond band) | 471 | 68.3% | 0.042 | 20.5 | 18.3 | 666 | 1,699 | -2,361 | 21.07 |
+| cooldown R2.5 K2 | 415 | 67.7% | 0.047 | 19.5 | 18.4 | -431 | 83 | -1,425 | 25.02 |
+| cycle1-default(near0.1) | 470 | 66.6% | 0.038 | 17.4 | 17.2 | 1,153 | -682 | -2,411 | 24.55 |
+| cooldown R3.0 K4 | 393 | 66.7% | 0.041 | 16.3 | 15.4 | -15 | 707 | -507 | 25.99 |
+| cooldown R2.0 K2 | 375 | 66.9% | 0.033 | 13.0 | -0.7 | -1,919 | -2,017 | -2,782 | 27.09 |
+| cooldown R2.5 K4 | 357 | 66.1% | 0.035 | 11.8 | 10.0 | 136 | -629 | -1,438 | 24.9 |
+| cooldown R2.0 K4 | 287 | 64.8% | 0.021 | 5.7 | 2.5 | -2,452 | -2,750 | -3,107 | 26.32 |
+| prior-range>1.5ATR | 289 | 67.1% | 0.007 | 2.0 | 1.2 | -4,492 | -2,703 | -5,019 | 27.39 |
+
+Reading it: the default's median total R is 27.9 (minimum over starts 25.2). `release-all -0/+15min` is 32.0 (minimum 30.3), and several combinations with it reach 31-33 R; the others are within noise or worse.
+That is a consistent but small improvement (about +4 R, avg R 0.054 -> 0.068) that does not show up reliably in dollars at $2,000, so by the adoption rule nothing changes. I'd treat `release-all -0/+15min` as a candidate to re-test when there is more history, not as an adopted setting.
+
+### (c) Monthly profit breakdown (requested by the user), `stop_out`, $2,000 start, one start Nov 9 2025
+Months are calendar months of the trade exit (UTC). The two edge months are partial (Nov 2025 = Nov 9-30, Nov 2026 = Nov 1-8) and are listed but excluded from the statistics, which use the 11 full months Dec 2025 - Oct 2026. Month % = month P&L / equity at the start of the month.
+| Case | Costs | Total P&L | Median month | Worst month | Best month | % profitable months | Median month % | Worst month % |
+|---|---|---|---|---|---|---|---|---|
+| default (near 0.15) | no commission | 729 | 80 | -212 | 444 | 63.6% | 3.51% | -8.8% |
+| default (near 0.15) | $7 | 34 | -32 | -187 | 288 | 36.4% | -1.67% | -8.97% |
+| cycle-1 default (near 0.1) | no commission | -247 | -28 | -205 | 139 | 36.4% | -1.64% | -9.85% |
+| cycle-1 default (near 0.1) | $7 | -312 | -30 | -213 | 126 | 36.4% | -1.78% | -10.26% |
+| release-all -0/+15min (NOT adopted) | no commission | 813 | 119 | -104 | 561 | 54.5% | 4.96% | -4.12% |
+| release-all -0/+15min (NOT adopted) | $7 | 528 | 26 | -149 | 469 | 63.6% | 1.13% | -6.39% |
+
+| Month (exit month, UTC) | default (near 0.15) / no commission | default (near 0.15) / $7 | cycle-1 default (near 0.1) / no commission | cycle-1 default (near 0.1) / $7 | release-all -0/+15min (NOT adopted) / no commission | release-all -0/+15min (NOT adopted) / $7 |
+|---|---|---|---|---|---|---|
+| 2025-11 | +82 (3) | +81 (3) | +82 (3) | +81 (3) | +82 (3) | +81 (3) |
+| 2025-12 | -114 (63) | -187 (54) | -205 (49) | -213 (49) | -78 (63) | -122 (62) |
+| 2026-01 | +141 (45) | -21 (29) | -27 (29) | -26 (28) | +183 (46) | +204 (44) |
+| 2026-02 | +180 (31) | +7 (15) | +61 (13) | +47 (13) | +202 (31) | +129 (29) |
+| 2026-03 | +80 (33) | -32 (12) | -48 (13) | -49 (13) | +182 (35) | +14 (32) |
+| 2026-04 | +41 (29) | -83 (11) | -91 (10) | -92 (10) | -75 (27) | +26 (29) |
+| 2026-05 | -212 (39) | -75 (31) | -118 (27) | -120 (27) | -99 (40) | -149 (37) |
+| 2026-06 | +84 (35) | +108 (21) | +66 (17) | +65 (17) | +119 (34) | +92 (32) |
+| 2026-07 | -44 (40) | -53 (27) | -28 (25) | -30 (25) | -104 (40) | -83 (36) |
+| 2026-08 | +424 (30) | +257 (27) | +139 (22) | +126 (22) | +226 (28) | +172 (27) |
+| 2026-09 | +444 (39) | +288 (37) | +95 (20) | +72 (20) | +561 (35) | +469 (35) |
+| 2026-10 | -147 (26) | -101 (26) | -65 (25) | -81 (24) | -93 (26) | -56 (26) |
+| 2026-11 | -230 (15) | -156 (8) | -108 (6) | -92 (6) | -293 (15) | -250 (12) |
+
+On the current default (no commission): median full month +$80 (+3.5%), worst month -$212 (-8.8%), 7 of 11 months profitable (63.6%). **After $7/lot the median month is -$32 (-1.7%), the worst is -$187, and only 4 of 11 months (36.4%) are profitable**; the whole year is carried by Aug and Sep 2026.
+The cycle-0 setting (near 0.1) is a losing median month on both cost bases. No adopted change this cycle, so the default row is the one that applies.
+
+### (d) Extra: more risk when the 1h setup is strong (requested by the user), `stop_out`
+New option `strong_setup_risk_bonus` (off by default; absolute risk added, scaled with half-risk mode): a trade counts as strong when it is not counter-trend, the 1h EMA 25/50/100 stack is aligned with the side, and
+the fill is at or beyond the last closed 1h Nadaraya-Watson band (same near-touch tolerance, same band multiple). Only 37 of 409 trades qualify (9%).
+| Idea | t/mo | Trades | WR | Profit | $7 profit | DD% | PF | Worst loss | H1 | H2 | Starts beating default ($7) | Min $7 over starts | Avg R | Entry-bar stops |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| default | 35.7 | 428 | 65.9% | 729 | 34 | 18.3 | 1.1 | -270 | 243 | 572 | 0/7 | 34 | 0.069 | 37 |
+| strong-1h +0.5% risk | 24.9 | 298 | 62.4% | -247 | -221 | 22.9 | 0.937 | -72 | -248 | 634 | 0/7 | -221 | 0.016 | 26 |
+| strong-1h +1.0% risk | 34.1 | 409 | 65.8% | 357 | 388 | 18.1 | 1.054 | -270 | 133 | 819 | 3/7 | -104 | 0.07 | 32 |
+
+In the sizing-free check the strong subset has **negative** expectancy: average R -0.12 (WR 62%) at $2,000 and -0.16 (WR 58%, 36 trades) at $20,000, against +0.07 to +0.09 for the other trades. Adding risk to them does not help
+(median total R 26.7 and 26.0 against 27.9 for the default; not adopted; sample is small, so it says "no evidence for", not "proven harmful").
+
+### Adopted this cycle
+* Default accounting `stop_out` (user-approved). Nothing else: no news-spike filter and no strong-setup bonus passed the rule. Defaults are otherwise unchanged (15m, mult 2.5, near 0.15, E4, counter-trend half, 3.5% risk, 27% halt, half-risk on, bias 1h+4h, ATR stop 2).
+
+### Caveats
+* Dollar results at $2,000 on `stop_out` depend heavily on the 0.01 minimum lot and on path; a one-trade change moves the whole equity curve. Prefer the R columns and the 7 starts.
+* The release calendar covers only the listed US releases; other news (central-bank speakers, geopolitics) is not modelled. Only 5-6 of 37 entry-bar stop-outs line up with a scheduled release.
+* One year of data, one market. Seven start dates are overlapping windows, not independent samples. Monthly statistics rest on 11 months.
+* The $7/lot round-turn commission is an assumption.
+
+### Files (cycle 2)
+`run_cycle2_grid.py` (stage1 | stage2 | strong) -> `cycle2_grid_*.json`; `run_cycle2_edge.py` -> `cycle2_edge_check.json`; `run_monthly_breakdown.py` -> `monthly_breakdown.json`;
+`make_cycle2_log.py` builds the tables above from the JSON. Engine: `src/ashtar_bot/historical_backtest.py`, `src/ashtar_bot/releases.py`. Tests: `tests/test_entry_filters.py` (11 new), full suite 131 passing.

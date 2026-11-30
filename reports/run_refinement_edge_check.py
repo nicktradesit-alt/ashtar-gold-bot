@@ -25,6 +25,7 @@ OUT = Path("/workspace/ashtar/extracted/reports/refinement_edge_check.json")
 OFFSETS = (0, 10, 20, 30, 40, 50, 60)
 BALANCE = 20000
 BASE_KW = {"near_touch_atr": 0.1}  # cycle-0 default, pinned
+CONVENTIONS = ("skip", "stop_out")
 VARIANTS = {
     "default(near0.1)": {},
     "near-0.15": {"near_touch_atr": 0.15},
@@ -64,13 +65,13 @@ def main() -> None:
     t0 = time.perf_counter()
     g._init()
     specs = [{"name": n, "kw": kw, "convention": c, "offset": o, "commission": com}
-             for n, kw in VARIANTS.items() for c in ("skip", "stop_out") for o in OFFSETS for com in (False, True)]
+             for n, kw in VARIANTS.items() for c in CONVENTIONS for o in OFFSETS for com in (False, True)]
     with ProcessPoolExecutor(max_workers=8, initializer=g._init) as pool:
         res = list(pool.map(run_one, specs, chunksize=4))
     by = {r["spec"]: r for r in res}
     rows = []
     for n in VARIANTS:
-        for c in ("skip", "stop_out"):
+        for c in CONVENTIONS:
             nets7 = [by[(n, c, o, True)]["net"] for o in OFFSETS]
             nets0 = [by[(n, c, o, False)]["net"] for o in OFFSETS]
             r0 = [by[(n, c, o, False)] for o in OFFSETS]
@@ -89,7 +90,7 @@ def main() -> None:
     OUT.write_text(json.dumps({"orders_sent": False, "balance": BALANCE, "offsets_days": list(OFFSETS),
                                "elapsed_seconds": round(time.perf_counter() - t0, 1), "rows": rows}, indent=1))
     print(len(specs), "runs", round(time.perf_counter() - t0, 1), "s")
-    for c in ("skip", "stop_out"):
+    for c in CONVENTIONS:
         print(c)
         for r in sorted([x for x in rows if x["convention"] == c], key=lambda x: -x["median_total_r"]):
             print(f"{r['variant']:38} n {r['median_trades']:5} WR {r['median_wr']:5} avgR {r['median_avg_r']:6} totR med {r['median_total_r']:6} min {r['min_total_r']:6} "

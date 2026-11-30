@@ -119,6 +119,7 @@ def run_one(spec: dict) -> dict:
         ema_source=source,
         ema_near_atr=0.5,
         near_touch_atr=0.0,
+        entry_bar_breach="skip",  # reports before refinement cycle 2 used the optimistic rule
     )
     row = dict(spec)
     row.update(_metrics(result, times, float(BALANCE), with_curve=spec.get("curve", False)))

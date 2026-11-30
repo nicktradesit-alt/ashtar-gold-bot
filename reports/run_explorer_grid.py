@@ -155,6 +155,7 @@ def run_combo(risk: str, halt: str, half: bool) -> dict[str, object]:
         ema_mode="none",
         ema_source="entry",
         near_touch_atr=0.0,
+        entry_bar_breach="skip",  # reports before refinement cycle 2 used the optimistic rule
     )
     trades = [trade for trade in result["trade_list"] if isinstance(trade, dict)]  # type: ignore[index]
     pnls = [float(trade["pnl"]) for trade in trades]

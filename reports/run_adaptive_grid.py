@@ -148,6 +148,7 @@ def _call(spec: dict) -> dict:
         ema_mode="E2",
         ema_source="1h",
         near_touch_atr=0.0,
+        entry_bar_breach="skip",  # reports before refinement cycle 2 used the optimistic rule
         ny_open_mode=spec.get("ny_open_mode", "off"),
         htf_select=spec.get("htf_select", "fixed"),
         regime_mode=spec.get("regime_mode", "off"),
