@@ -86,3 +86,25 @@ the refinement finds are added to `reports/bot_zoo/discovered.json`; nothing is 
 
 Paste the output of step 2 (it contains no password), and after a week, the shadow log and `reports/broker_parity.md`.
 Those are what unlock the next stage: placing real demo orders.
+
+## 7. Live chart (read-only)
+
+This signs in to the TradeLocker **demo** host only, reads XAUUSD quotes and candles, and opens a
+local page. It does not place orders.
+
+```bash
+export TL_EMAIL="your-demo-email"
+export TL_PASSWORD="your-demo-password"
+export TL_SERVER="GATESFX"   # the server name on the TradeLocker login screen
+.venv/bin/ashtar chart --account-id 1937926 --port 8765
+```
+
+Then open `http://127.0.0.1:8765`. The page shows 15-minute candles, NWE snapshot bands
+(h=8, mult=2.5), 1-hour EMA 25 and 50, and a 1-hour plus 4-hour HyperTrend bias label.
+If the quote or bar feed goes stale, or sign-in is lost, the page reports that and stops
+treating the feed as healthy. To print one snapshot as JSON and exit:
+
+```bash
+.venv/bin/ashtar chart --account-id 1937926 --once
+```
+
