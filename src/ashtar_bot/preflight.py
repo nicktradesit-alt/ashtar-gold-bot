@@ -37,7 +37,8 @@ def preflight(fixture: Mapping[str, object] | None = None) -> dict[str, object]:
             "name": "credentials",
             "ok": True,
             "detail": "no credential values are read into this report",
-            "ignored_env_names": present,
+            # A count, not names: setting names like TL_PASSWORD must not appear in a report either.
+            "ignored_credential_settings": len(present),
         }
     )
     checks.append(_environment_check(None if fixture is None else fixture.get("environment_url")))

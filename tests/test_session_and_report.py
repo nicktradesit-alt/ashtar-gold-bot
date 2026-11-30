@@ -4,6 +4,7 @@ import io
 import json
 from datetime import timedelta
 
+import pytest
 from tests.test_reference_sim import candle
 
 from ashtar_bot import BANNER
@@ -173,7 +174,8 @@ def test_restart_duplicate_conflict_gap_stale_and_kill_switch(tmp_path) -> None:
     gapped.close()
 
 
-def test_cli_report_is_labelled_synthetic_and_disarmed() -> None:
+def test_cli_report_is_labelled_synthetic_and_disarmed(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("TL_PASSWORD", "set-in-the-shell")  # as on a machine that ran `ashtar accounts`
     stdout = io.StringIO()
     code = main(
         ["simulate", "--stdin-json"],

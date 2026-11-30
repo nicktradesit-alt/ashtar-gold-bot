@@ -101,11 +101,12 @@ def main() -> None:
         log = [f"\n## Round {round_number} ({datetime.now(UTC):%Y-%m-%d %H:%M} UTC)\n"]
         parents: list[dict[str, object]] = []
         for engine in ("nwe", "nick_hft", "ht_flip"):
-            parents += [row for row in ranking if row["engine"] == engine][: args.parents]
+            usable = [row for row in ranking if row["engine"] == engine and not row.get("uses_future_data")]
+            parents += usable[: args.parents]
         kept_any = False
         for parent_row in parents:
             parent = by_name.get(str(parent_row["bot"]))
-            if parent is None:
+            if parent is None or parent.uses_future_data:
                 continue
             tried = []
             for child in neighbours(parent):

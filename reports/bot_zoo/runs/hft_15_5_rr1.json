@@ -1,0 +1,62 @@
+{
+ "bot": "hft_15_5_rr1",
+ "engine": "nick_hft",
+ "description": "HT scalper: 15m+5m structure, 1R target",
+ "skipped": null,
+ "uses_future_data": false,
+ "full": {
+  "trades": 0,
+  "net_pnl": 0,
+  "net_pct": 0.0,
+  "win_rate": null,
+  "profit_factor": null,
+  "avg_r": null,
+  "total_r": 0,
+  "max_drawdown": null,
+  "halted": null,
+  "skipped_min_lot": null,
+  "months": [],
+  "month_stats": {
+   "months": 0
+  }
+ },
+ "first_half": {
+  "trades": 0,
+  "net_pnl": 0,
+  "net_pct": 0.0,
+  "win_rate": null,
+  "profit_factor": null,
+  "avg_r": null,
+  "total_r": 0,
+  "max_drawdown": 0.0,
+  "halted": null,
+  "skipped_min_lot": null,
+  "months": [],
+  "month_stats": {
+   "months": 0
+  }
+ },
+ "second_half": {
+  "trades": 0,
+  "net_pnl": 0,
+  "net_pct": 0.0,
+  "win_rate": null,
+  "profit_factor": null,
+  "avg_r": null,
+  "total_r": 0,
+  "max_drawdown": 0.0,
+  "halted": null,
+  "skipped_min_lot": null,
+  "months": [],
+  "month_stats": {
+   "months": 0
+  }
+ },
+ "max_drawdown_pct": 0.0,
+ "halted": false,
+ "return_per_drawdown": 0.0,
+ "worst_half_pnl": 0.0,
+ "eligible": false,
+ "seconds": 0.0,
+ "trades_list": []
+}

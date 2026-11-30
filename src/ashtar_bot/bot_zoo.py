@@ -43,6 +43,12 @@ class Bot:
     def needs_m1(self) -> bool:
         return self.engine == "nick_hft"
 
+    @property
+    def uses_future_data(self) -> bool:
+        """``entry_bar_breach="skip"`` drops trades whose entry bar later hits the stop: it peeks ahead."""
+
+        return self.engine == "nwe" and self.options.get("entry_bar_breach") == "skip"
+
 
 def _nwe(name: str, description: str, base: dict[str, object] | None = None, **options: object) -> Bot:
     merged = dict(base or {})
@@ -58,6 +64,11 @@ BUILT_IN: tuple[Bot, ...] = (
     _nwe("readme_locked_1h4h", "README locked rule, 1h+4h HyperTrend filter", LEGACY, mode="1h+4h"),
     _nwe("default_1h", "Engine default (refined by Grok R2/R3), 1h filter", mode="1h"),
     _nwe("default_1h4h", "Engine default (refined by Grok R2/R3), 1h+4h filter", mode="1h+4h"),
+    # The README rule with the realistic entry-bar rule (a stop hit inside the entry bar is a loss).
+    _nwe("readme_locked_1h_real", "README locked rule, 1h filter, entry-bar stop counted as a loss", LEGACY,
+         mode="1h", entry_bar_breach="stop_out"),
+    _nwe("readme_locked_1h4h_real", "README locked rule, 1h+4h filter, entry-bar stop counted as a loss", LEGACY,
+         mode="1h+4h", entry_bar_breach="stop_out"),
     Bot("ht_flip_1h4h", "ht_flip", "HyperTrend flip, 1h+4h filter, margin target",
         {"htf_mode": "1h+4h", "exit_on_opposite_flip": False}),
     Bot("ht_flip_1h4h_flip_exit", "ht_flip", "HyperTrend flip, 1h+4h filter, exit on opposite flip",
@@ -77,6 +88,13 @@ BUILT_IN: tuple[Bot, ...] = (
     _nwe("nwe_two_positions", "Engine default, up to 2 same-side positions (2nd at half risk)",
          max_positions=2, second_position_risk_scale=Decimal("0.5")),
     _nwe("nwe_risk_2pct", "Engine default at 2% risk per trade", risk_fraction=Decimal("0.02")),
+    # Research winners (Task Z2): found by the refinement loop with $7/lot costs, then stress-tested.
+    _nwe("ashtar_v2", "Engine default with the 1h filter and a 0.2 x ATR near-touch (Z2 leader)",
+         mode="1h", near_touch_atr=0.2),
+    _nwe("ashtar_v2_safer", "ashtar_v2 at 2.5% risk per trade instead of 3.5%",
+         mode="1h", near_touch_atr=0.2, risk_fraction=Decimal("0.025")),
+    _nwe("ashtar_v2_target", "Engine default with the 1h filter and targets 20% further away (Z2 runner-up)",
+         mode="1h", target_scale=1.2),
     # Nick Trades HyperTrend scalpers on 1-minute entries.
     Bot("hft_15_5_rr1.5", "nick_hft", "HT scalper: 15m+5m structure, 1m entries, 1.5R target",
         {"structure": (15, 5), "reward_risk": 1.5}),
@@ -183,7 +201,8 @@ def score(bot: Bot, result: dict[str, object], market: Market, split: datetime) 
     h1 = float(str(halves["first_half"]["net_pnl"]))
     h2 = float(str(halves["second_half"]["net_pnl"]))
     eligible = (
-        not result.get("skipped_bot")
+        not bot.uses_future_data
+        and not result.get("skipped_bot")
         and int(str(full["trades"])) >= 50
         and h1 > 0 and h2 > 0
         and dd_pct <= 27.0
@@ -195,6 +214,7 @@ def score(bot: Bot, result: dict[str, object], market: Market, split: datetime) 
         "engine": bot.engine,
         "description": bot.description,
         "skipped": result.get("skipped_bot"),
+        "uses_future_data": bot.uses_future_data,
         "full": full,
         **halves,
         "max_drawdown_pct": round(dd_pct, 2),
