@@ -1,7 +1,8 @@
 """Save real Dukascopy XAUUSD 1-minute bid and ask bars.
 
 Missing days stay missing. Prices are not invented. The month in the URL is
-zero-based, matching the Dukascopy feed.
+zero-based, matching the Dukascopy feed. Downloads are throttled and resumable
+(day-side cache under data/dukascopy/m1_days) because the feed may return HTTP 429.
 """
 
 from __future__ import annotations
@@ -14,7 +15,13 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import UTC, datetime
 from pathlib import Path
 
+import threading
+
 import numpy as np
+
+_GATE = threading.Lock()
+_MIN_INTERVAL = 0.4
+_LAST_REQUEST = [0.0]
 
 _spec = importlib.util.spec_from_file_location(
     "download_dukascopy_xauusd", Path(__file__).with_name("download_dukascopy_xauusd.py")
@@ -31,16 +38,28 @@ END = _download.END
 
 
 def _retry(day: datetime, side: str) -> tuple[str | None, list[tuple[int, float, float, float, float]]]:
-    delay = 0.4
+    delay = 1.5
     last = "not tried"
     rows: list[tuple[int, float, float, float, float]] = []
-    for _attempt in range(3):
+    for attempt in range(6):
+        with _GATE:
+            now = time.monotonic()
+            wait = _MIN_INTERVAL - (now - _LAST_REQUEST[0])
+            if wait > 0:
+                time.sleep(wait)
+            _LAST_REQUEST[0] = time.monotonic()
         _day, _side, error, rows = _download._fetch(day, side)
         if error is None:
             return None, rows
         last = error
+        # 404/empty weekend files are not retried and are never invented.
+        if "404" in last or "Not Found" in last:
+            return last, rows
+        busy = any(token in last for token in ("429", "503", "502", "timed out", "Timeout", "Temporary"))
+        if not busy and attempt >= 1:
+            return last, rows
         time.sleep(delay)
-        delay *= 2
+        delay = min(delay * 2.0, 60.0)
     return last, rows
 
 
@@ -96,7 +115,7 @@ def _fetch_jobs(
     errors: list[str],
 ) -> tuple[list[str], dict[tuple[str, str], list[tuple[int, float, float, float, float]]]]:
     done = 0
-    with ThreadPoolExecutor(max_workers=8) as pool:
+    with ThreadPoolExecutor(max_workers=1) as pool:
         futures = {pool.submit(_retry, day, side): (day, side) for day, side in jobs}
         for future in as_completed(futures):
             day, side = futures[future]
@@ -108,7 +127,7 @@ def _fetch_jobs(
             else:
                 cached[key] = rows
                 _save_cached(CACHE / f"{key[0]}_{side}.npz", rows)
-            if done % 40 == 0:
+            if done % 20 == 0:
                 print(f"fetched {done}/{len(jobs)} errors {len(errors)}", flush=True)
     return errors, cached
 
