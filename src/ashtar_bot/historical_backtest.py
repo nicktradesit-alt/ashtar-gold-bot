@@ -57,6 +57,10 @@ SPIKE_LOOKBACK = 96
 # Pass release_times=() to turn it off.
 DEFAULT_RELEASE_BEFORE_MINUTES = 0
 DEFAULT_RELEASE_AFTER_MINUTES = 15
+# UTC hours (of the entry bar's open) with no new entries. Chosen on in-sample trades only
+# (Nov 9 2025 - Jul 9 2026; hours with sum R < -1 over >= 5 trades) and checked out of sample in
+# reports/indicator_research/README.md. Open positions are unaffected. () switches it off.
+DEFAULT_BLOCK_ENTRY_HOURS_UTC: tuple[int, ...] = (0, 2, 8, 20)
 DEFAULT_EMA_SOURCE = "1h"
 DEFAULT_BACKTEST_RISK_FRACTION = Decimal("0.035")
 DEFAULT_BACKTEST_HALT_FRACTION = Decimal("0.27")
@@ -224,6 +228,7 @@ def run_bidask_backtest(
     stop_clip_atr: tuple[float, float] = (0.5, 4.0),
     exit_signal: tuple[np.ndarray, np.ndarray] | None = None,
     time_stop_bars: int = 0,
+    block_entry_hours_utc: tuple[int, ...] = DEFAULT_BLOCK_ENTRY_HOURS_UTC,
 ) -> dict[str, object]:
     """Bid/ask backtest. Defaults are the recommended 15m / mult 2.5 / counter-trend half /
     near-touch 0.15 x ATR / E4 (EMA 25 > 50 buys, reverse sells) on closed 1h EMAs / 3.5% risk /
@@ -279,6 +284,8 @@ def run_bidask_backtest(
     - vol_size: scales the per-trade risk by (mean ATR of the last vol_size_lookback bars) / (last
       ATR), clipped. "inverse" 0.5-1.5, "cut_high" 0.5-1.0 (only trims risk in fast markets),
       "boost_low" 1.0-1.5 (only adds risk in quiet markets). "off" = unchanged.
+    - block_entry_hours_utc: no new entries on bars that open in these UTC hours (default
+      DEFAULT_BLOCK_ENTRY_HOURS_UTC = 0, 2, 8, 20; pass () for the previous behaviour).
     - Research hooks (all default off, used by reports/indicator_research; arrays are indexed like
       `times` and must be causal, i.e. the value at index i may only use bars before i):
       entry_gate {"buy", "sell", optional "buy_ct", "sell_ct"}: per-bar risk multiplier for a new
@@ -355,6 +362,8 @@ def run_bidask_backtest(
         raise ValueError("entry_gate needs buy and sell arrays")
     if time_stop_bars < 0:
         raise ValueError("time_stop_bars must be >= 0")
+    if any(not 0 <= int(hour) <= 23 for hour in block_entry_hours_utc):
+        raise ValueError("block_entry_hours_utc must be UTC hours 0-23")
     if not 0 < stop_clip_atr[0] <= stop_clip_atr[1]:
         raise ValueError("stop_clip_atr must be (low, high) with 0 < low <= high")
     skipped_gate = 0
@@ -387,6 +396,8 @@ def run_bidask_backtest(
         times, mid_h, mid_l, atr, bar_minutes, max_prior_range_atr, max_atr_spike, cooldown_range_atr,
         cooldown_bars, skip_after_gap_bars, release_times, release_before_minutes, release_after_minutes,
     )
+    bar_hours = (times.astype(np.int64) // 3600) % 24
+    hour_block = np.isin(bar_hours, np.array(sorted(set(block_entry_hours_utc)), dtype=np.int64))
     weights = gaussian_weights(8.0, KERNEL_LENGTH)
     denominator = float(weights.sum())
     candles = _mid_candles(times, bid, ask)
@@ -606,6 +617,7 @@ def run_bidask_backtest(
             len(positions) < max_positions
             and (not closed_this_bar or same_bar_reentry)
             and not entry_block[index]
+            and not hour_block[index]
         )
         if (
             record_missed
@@ -817,6 +829,8 @@ def run_bidask_backtest(
             "skip_after_gap_bars": skip_after_gap_bars, "release_events": len(release_times),
             "release_before_minutes": release_before_minutes, "release_after_minutes": release_after_minutes,
             "blocked_bars": int(entry_block.sum()),
+            "block_entry_hours_utc": sorted(set(block_entry_hours_utc)),
+            "blocked_hour_bars": int(hour_block.sum()),
         },
         "strong_setup_risk_bonus": float(strong_setup_risk_bonus),
         "strong_setup_trades": sum(1 for t in trades if t.get("strong_setup")),

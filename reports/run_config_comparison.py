@@ -92,6 +92,10 @@ COMMON: dict[str, object] = {
     "release_before_minutes": 0,
     "release_after_minutes": 15,
     "strong_setup_risk_bonus": Decimal("0"),
+    # Pinned to the behaviour before the UTC hour block became the engine default (Task R6), so the
+    # published config_comparison and indicator_research numbers reproduce. "current-default" here
+    # therefore means the pre-R6 default.
+    "block_entry_hours_utc": (),
 }
 
 # Strategy shared by the original explorer / snapshot-default family.
