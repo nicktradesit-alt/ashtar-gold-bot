@@ -62,7 +62,9 @@ class VirtualPosition:
 
 @dataclass
 class ShadowEngine:
-    spec: InstrumentSpec
+    """``spec`` None means signals-only: touches, filter and stop are logged, sizing and targets are not."""
+
+    spec: InstrumentSpec | None
     account: AccountCheck
     base_url: str
     equity: Decimal
@@ -77,6 +79,8 @@ class ShadowEngine:
     completed_trades: int = 0
     last_signal_bar: datetime | None = None
     log: list[dict[str, object]] = field(default_factory=list)
+    symbol: str = ""
+    spec_problem: str | None = None
 
     def add_closed_bars(self, bars: tuple[dict[str, object], ...] | list[dict[str, object]]) -> int:
         added = 0
@@ -105,7 +109,9 @@ class ShadowEngine:
         row.setdefault("bid", quote.bid)
         row.setdefault("ask", quote.ask)
         row["orders_sent"] = False
-        row["symbol"] = self.spec.name
+        row["symbol"] = self.symbol if self.spec is None else self.spec.name
+        if self.spec is None:
+            row["signals_only"] = self.spec_problem
         if self.market != "gold":
             row["rule_untested_on_market"] = True
         if row.get("event") != "none":
@@ -186,6 +192,15 @@ class ShadowEngine:
         entry = Decimal(str(quote.ask if side == "buy" else quote.bid))
         distance = STOP_ATR_MULT * Decimal(str(round(atr, 6)))
         stop = entry - distance if side == "buy" else entry + distance
+        if self.spec is None:
+            return {
+                "event": "would_signal",
+                **base,
+                "entry": float(entry),
+                "stop": float(stop),
+                "atr14": round(atr, 4),
+                "sizing": f"unavailable: {self.spec_problem}",
+            }
         size = size_by_risk(
             equity=self.equity,
             entry=entry,
@@ -250,6 +265,7 @@ class ShadowEngine:
         if exit_price is None:
             return {"event": "none"}
         direction = 1 if position.side == "buy" else -1
+        assert self.spec is not None, "virtual positions exist only with a full spec"
         per_price = position.lots * self.spec.tick_cost / self.spec.tick_size
         pnl = Decimal(str(exit_price - position.entry)) * direction * per_price
         self.equity += pnl
@@ -287,19 +303,25 @@ def run_shadow(
     now_fn = clock or (lambda: datetime.now(UTC))
     pause = sleep or time.sleep
     say = echo or (lambda text: None)
-    if read.spec is None or read.instrument is None or read.closed_bars is None or not read.account.ok:
+    full = read.spec is not None and not read.problems and read.account.ok and read.closed_bars is not None
+    signals_only = read.signal_only_ready()
+    if not (full or signals_only) or read.instrument is None or read.closed_bars is None:
         return {"ok": False, "reason": "preflight_not_ready", "problems": list(read.problems)}
     balance = _balance(read)
-    if balance is None:
+    if full and balance is None:
         return {"ok": False, "reason": "account_balance_unknown"}
     shadow = ShadowEngine(
-        spec=read.spec,
+        spec=read.spec if full else None,
         account=read.account,
         base_url=client.base_url,
-        equity=balance,
+        equity=balance if balance is not None else Decimal("0"),
         entry_timeframe=entry_timeframe,
         market=read.market,
+        symbol=read.instrument.name,
+        spec_problem=None if full else read.spec_problem,
     )
+    if signals_only:
+        say(f"signals-only shadow mode: contract spec unavailable ({read.spec_problem}); no sizing, no orders")
     shadow.add_closed_bars(read.closed_bars.bars)
     spacing = max(quote_every, strictest_spacing_seconds(read.config) if read.config else quote_every)
     gold = read.instrument
@@ -346,6 +368,8 @@ def run_shadow(
         "orders_sent": False,
         "stopped": stop_reason,
         "events": counts,
+        "mode": "full" if full else "signals_only",
+        "spec_problem": None if full else read.spec_problem,
         "completed_trades": shadow.completed_trades,
         "virtual_equity": str(shadow.equity.quantize(Decimal("0.01"))),
         "log": str(path),

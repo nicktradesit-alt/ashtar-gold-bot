@@ -119,6 +119,46 @@ def _select_band(bands: object, price: Decimal, value_key: str) -> Decimal | Non
     return best_value
 
 
+def tick_band_report(payload: object, price: Decimal) -> dict[str, object]:
+    """Describe the shape of ``tickSize`` and ``tickCost`` so a refusal can be traced to the field.
+
+    Reports keys, types and whether a band covers ``price``. It never fills in a value.
+    """
+
+    details = payload.get("d", payload) if isinstance(payload, dict) else None
+    if not isinstance(details, dict):
+        return {"readable": False}
+    report: dict[str, object] = {"readable": True, "price": str(price)}
+    for key in ("tickSize", "tickCost"):
+        bands = details.get(key)
+        entry: dict[str, object] = {"present": key in details, "type": type(bands).__name__}
+        if isinstance(bands, list):
+            entry["count"] = len(bands)
+            item_keys: set[str] = set()
+            limits: list[Decimal] = []
+            unreadable = 0
+            for band in bands:
+                if not isinstance(band, Mapping):
+                    unreadable += 1
+                    continue
+                item_keys.update(str(k) for k in band)
+                limit = _decimal(band.get("leftRangeLimit"))
+                value = _decimal(band.get(key))
+                if limit is None or value is None:
+                    unreadable += 1
+                else:
+                    limits.append(limit)
+            entry["item_keys"] = sorted(item_keys)
+            entry["unreadable_items"] = unreadable
+            entry["lowest_left_range_limit"] = str(min(limits)) if limits else None
+            entry["covers_price"] = any(limit <= price for limit in limits)
+            entry["selected"] = None if (chosen := _select_band(bands, price, key)) is None else str(chosen)
+        report[key] = entry
+    for key in ("lotSize", "lotStep", "minLot", "maxLot", "leverage", "quotingCurrency", "symbolStatus", "type"):
+        report[key] = details.get(key) if key in details else "absent"
+    return report
+
+
 def parse_instrument(
     payload: object,
     *,

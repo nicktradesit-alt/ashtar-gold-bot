@@ -195,6 +195,10 @@ def live_preflight(read: AccountRead, base_url: str) -> dict[str, object]:
         },
         rate_limit_spacing_seconds=None if read.config is None else strictest_spacing_seconds(read.config),
         instrument_summary=_spec_summary(read),
+        instrument_diagnostics=read.spec_diagnostics,
+        shadow_mode="full" if read.spec is not None and not read.problems else (
+            "signals_only" if read.signal_only_ready() else "blocked"
+        ),
     )
     return report
 

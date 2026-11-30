@@ -138,7 +138,10 @@ def test_duplicate_and_incomplete_bars_are_ignored(bars: list[dict[str, object]]
     assert shadow.add_closed_bars([{**bars[10], "complete": False}]) == 0
 
 
-def test_run_shadow_polls_with_get_only_and_logs_events(tmp_path, bars) -> None:  # type: ignore[no-untyped-def]
+@pytest.mark.parametrize("tick_bands_usable", [True, False])
+def test_run_shadow_polls_with_get_only_and_logs_events(  # type: ignore[no-untyped-def]
+    tmp_path, bars, tick_bands_usable: bool
+) -> None:
     import json
 
     from ashtar_bot.shadow import run_shadow
@@ -152,6 +155,8 @@ def test_run_shadow_polls_with_get_only_and_logs_events(tmp_path, bars) -> None:
         "leverage": 100, "quotingCurrency": "USD", "symbolStatus": "FULLY_OPEN",
         "tickSize": [{"leftRangeLimit": 0, "tickSize": 0.01}], "tickCost": [{"leftRangeLimit": 0, "tickCost": 1}],
     }
+    if not tick_bands_usable:
+        detail["tickSize"] = [{"tickSize": 0.01}]  # no leftRangeLimit: the spec can't be built
     routes: dict[str, object] = {
         "/auth/jwt/all-accounts": {"accounts": [{"id": "77", "accNum": "1", "aaccountBalance": "2000"}]},
         "/trade/accounts": {"s": "ok", "d": [{"id": "77", "type": "demo", "status": "ACTIVE", "currency": "USD"}]},
@@ -181,7 +186,7 @@ def test_run_shadow_polls_with_get_only_and_logs_events(tmp_path, bars) -> None:
     client = ReadClient("https://demo.tradelocker.com", Credentials("e", "p", "s"), transport=broker, clock=clock)
     client.login()
     read = read_account(client, clock=clock)
-    assert read.problems == (), read.problems
+    assert read.problems == (() if tick_bands_usable else ("tick_band_missing",)), read.problems
 
     def sleep(seconds: float) -> None:
         state["now"] = state["now"] + timedelta(seconds=seconds)  # type: ignore[operator]
@@ -195,3 +200,24 @@ def test_run_shadow_polls_with_get_only_and_logs_events(tmp_path, bars) -> None:
     rows = [json.loads(line) for line in log.read_text().splitlines()]
     assert rows and all(row["orders_sent"] is False for row in rows)
     assert rows[0]["side"] == "buy"
+    assert summary["mode"] == ("full" if tick_bands_usable else "signals_only")
+    if not tick_bands_usable:
+        assert rows[0]["event"] == "would_signal" and summary["completed_trades"] == 0
+        assert all("lots" not in row for row in rows)
+
+
+def test_signals_only_engine_logs_signals_without_sizing_or_positions(bars: list[dict[str, object]]) -> None:
+    account = AccountCheck(True, "demo_active", account_id="77", currency="USD", status="ACTIVE")
+    shadow = ShadowEngine(
+        spec=None, account=account, base_url="https://demo.tradelocker.com", equity=Decimal("0"),
+        htf_mode="none", symbol="XAUUSD", spec_problem="tick_band_missing",
+    )
+    shadow.add_closed_bars(bars)
+    now = after_last(bars)
+    last = float(str(bars[-1]["c"]))
+    row = shadow.on_quote(Quote(last - 200, last - 199.7, now), now)
+    assert row["event"] == "would_signal" and row["side"] == "buy"
+    assert row["signals_only"] == "tick_band_missing" and row["sizing"] == "unavailable: tick_band_missing"
+    assert "lots" not in row and "target" not in row and "preview_blocked" not in row
+    assert shadow.position is None and row["orders_sent"] is False
+    assert row["stop"] < row["entry"]  # type: ignore[operator]
