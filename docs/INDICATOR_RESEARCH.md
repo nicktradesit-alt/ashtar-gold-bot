@@ -1,0 +1,26 @@
+# Indicator research (backtest only)
+
+`reports/indicator_research/` holds a win/loss attribution of the current gold default and a sweep of
+about 150 one-change candidates (EMA pairs and timeframes, Supertrend, MACD, ADX, RSI, Stochastic, CCI,
+Bollinger, Keltner, Donchian, Ichimoku, session TWAP, daily pivots, ATR percentile, spread, hours,
+weekdays, news windows, band settings, 5m entries, extra positions, exits, stops and sizing), plus
+greedy combinations.
+
+- Results and every assumption: `reports/indicator_research/README.md`.
+- Rerun (about 15 minutes on 4 cores):
+
+```bash
+.venv/bin/python reports/indicator_research/attribution.py
+.venv/bin/python reports/indicator_research/run_research.py --workers 4
+.venv/bin/python reports/indicator_research/sensitivity.py
+.venv/bin/python reports/indicator_research/account_size.py
+.venv/bin/python reports/indicator_research/make_report.py
+```
+
+Protocol: changes are chosen on entries Nov 9 2025 – Jul 9 2026 (median of 7 start dates) and judged
+on Jul 9 – Nov 8 2026 with a fresh $2,000, after a $7/lot commission assumption. One year of data
+gives a single split, so treat the out-of-sample check as a screen, not proof.
+
+The engine hooks the sweep uses (`entry_gate`, `stop_level_at`, `exit_signal`, `time_stop_bars` on
+`run_bidask_backtest`) are off by default and do not change the default backtest. Nothing here
+touches the shadow or broker path, and no orders are sent.
