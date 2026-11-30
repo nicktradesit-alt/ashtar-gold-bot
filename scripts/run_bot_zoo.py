@@ -115,7 +115,9 @@ def markdown(report: dict[str, object]) -> str:
         f"{data['last_bar'][:10]}. Halves split at {data['split'][:10]}. Start ${report['start_balance']}, "
         f"commission ${report['commission_per_side_per_lot']} per side per lot.",
         "",
-        "**Eligible** = 50+ trades, profitable in both halves, max drawdown 27% or less, never halted. "
+        "**Eligible** = 50+ trades, profitable in both halves, max drawdown 27% or less, never halted, and no "
+        "peeking at the future (bots marked *future data* skip trades whose entry bar later hits the stop, "
+        "which a live bot can't know; they are kept for comparison but never ranked eligible). "
         "Ranked by return per unit of drawdown. With this many bots tried on one year, the top of the table "
         "is partly luck; treat it as a shortlist for shadow mode, not a verdict.",
         "",
@@ -132,7 +134,8 @@ def markdown(report: dict[str, object]) -> str:
         lines.append(
             f"| {i} | {row['bot']} | {row['engine']} | {full['trades']} | {full['net_pnl']} | {full['net_pct']} | "
             f"{full['win_rate']} | {full['avg_r']} | {full['profit_factor']} | {row['max_drawdown_pct']} | "
-            f"{row['first_half']['net_pnl']} | {row['second_half']['net_pnl']} | {'yes' if row['eligible'] else 'no'} |"
+            f"{row['first_half']['net_pnl']} | {row['second_half']['net_pnl']} | "
+            f"{'yes' if row['eligible'] else ('no (future data)' if row.get('uses_future_data') else 'no')} |"
         )
     missed = report["missed_trades"]
     if isinstance(missed, dict) and missed:

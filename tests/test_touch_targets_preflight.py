@@ -151,7 +151,9 @@ def test_preflight_does_not_contact_or_echo_secrets(monkeypatch) -> None:
     assert report["ready_for_arming"] is False
     blob = json.dumps(report)
     assert "super-secret-value" not in blob
-    assert "TL_PASSWORD" in blob
+    assert "password" not in blob.lower()
+    credentials = next(item for item in report["checks"] if item["name"] == "credentials")
+    assert credentials["ignored_credential_settings"] >= 1
     live = preflight({"environment_url": "https://live.tradelocker.com/backend-api"})
     environment = next(item for item in live["checks"] if item["name"] == "environment")
     assert environment["ok"] is False

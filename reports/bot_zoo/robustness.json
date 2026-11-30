@@ -1,0 +1,437 @@
+{
+ "orders_sent": false,
+ "bots": {
+  "default_1h4h": {
+   "full": {
+    "trades": 404,
+    "net_pnl": 528.3,
+    "win_rate": 66.6,
+    "avg_r": 0.073,
+    "profit_factor": 1.08,
+    "max_drawdown_pct": 16.86,
+    "month_stats": {
+     "months": 13,
+     "median_pct": 1.13,
+     "worst_pct": -9.0,
+     "best_pct": 19.84,
+     "pct_profitable": 61.5
+    }
+   },
+   "starts": [
+    {
+     "start": "data start",
+     "trades": 404,
+     "net": 528.3,
+     "dd_pct": 16.86,
+     "halted": false
+    },
+    {
+     "start": "2025-12-09",
+     "trades": 398,
+     "net": 728.77,
+     "dd_pct": 18.49,
+     "halted": false
+    },
+    {
+     "start": "2026-01-08",
+     "trades": 333,
+     "net": 600.81,
+     "dd_pct": 17.48,
+     "halted": false
+    },
+    {
+     "start": "2026-02-07",
+     "trades": 284,
+     "net": 617.13,
+     "dd_pct": 17.45,
+     "halted": false
+    },
+    {
+     "start": "2026-03-09",
+     "trades": 258,
+     "net": 600.34,
+     "dd_pct": 17.48,
+     "halted": false
+    },
+    {
+     "start": "2026-04-08",
+     "trades": 197,
+     "net": 12.39,
+     "dd_pct": 16.92,
+     "halted": false
+    },
+    {
+     "start": "2026-05-08",
+     "trades": 222,
+     "net": 742.55,
+     "dd_pct": 17.81,
+     "halted": false
+    }
+   ],
+   "starts_profitable": 7,
+   "starts_median_net": 600.81,
+   "costs": [
+    {
+     "round_trip": 7.0,
+     "net": 528.3,
+     "dd_pct": 16.86
+    },
+    {
+     "round_trip": 10.0,
+     "net": 49.83,
+     "dd_pct": 21.5
+    },
+    {
+     "round_trip": 14.0,
+     "net": -201.79,
+     "dd_pct": 21.98
+    }
+   ],
+   "neighbours": [
+    {
+     "bot": "default_1h4h [target_scale=0.9]",
+     "net": -241.74,
+     "dd_pct": 19.7,
+     "trades": 292
+    },
+    {
+     "bot": "default_1h4h [target_scale=1.1]",
+     "net": 8.27,
+     "dd_pct": 22.53,
+     "trades": 274
+    }
+   ],
+   "neighbours_profitable": 1
+  },
+  "ashtar_v2": {
+   "full": {
+    "trades": 481,
+    "net_pnl": 2314.69,
+    "win_rate": 67.8,
+    "avg_r": 0.071,
+    "profit_factor": 1.19,
+    "max_drawdown_pct": 17.17,
+    "month_stats": {
+     "months": 13,
+     "median_pct": 4.07,
+     "worst_pct": -11.78,
+     "best_pct": 36.89,
+     "pct_profitable": 76.9
+    }
+   },
+   "starts": [
+    {
+     "start": "data start",
+     "trades": 481,
+     "net": 2314.69,
+     "dd_pct": 17.17,
+     "halted": false
+    },
+    {
+     "start": "2025-12-09",
+     "trades": 454,
+     "net": 2212.12,
+     "dd_pct": 20.23,
+     "halted": false
+    },
+    {
+     "start": "2026-01-08",
+     "trades": 405,
+     "net": 2309.39,
+     "dd_pct": 17.19,
+     "halted": false
+    },
+    {
+     "start": "2026-02-07",
+     "trades": 349,
+     "net": 1428.58,
+     "dd_pct": 21.21,
+     "halted": false
+    },
+    {
+     "start": "2026-03-09",
+     "trades": 302,
+     "net": 1214.49,
+     "dd_pct": 19.11,
+     "halted": false
+    },
+    {
+     "start": "2026-04-08",
+     "trades": 273,
+     "net": 902.35,
+     "dd_pct": 20.62,
+     "halted": false
+    },
+    {
+     "start": "2026-05-08",
+     "trades": 233,
+     "net": 902.46,
+     "dd_pct": 20.62,
+     "halted": false
+    }
+   ],
+   "starts_profitable": 7,
+   "starts_median_net": 1428.58,
+   "costs": [
+    {
+     "round_trip": 7.0,
+     "net": 2314.69,
+     "dd_pct": 17.17
+    },
+    {
+     "round_trip": 10.0,
+     "net": 2234.0,
+     "dd_pct": 17.47
+    },
+    {
+     "round_trip": 14.0,
+     "net": 1624.38,
+     "dd_pct": 20.63
+    }
+   ],
+   "neighbours": [
+    {
+     "bot": "ashtar_v2 [near_touch_atr=0.15]",
+     "net": 711.71,
+     "dd_pct": 18.12,
+     "trades": 386
+    },
+    {
+     "bot": "ashtar_v2 [near_touch_atr=0.25]",
+     "net": 1006.14,
+     "dd_pct": 21.15,
+     "trades": 481
+    },
+    {
+     "bot": "ashtar_v2 [target_scale=0.9]",
+     "net": 872.86,
+     "dd_pct": 19.47,
+     "trades": 472
+    },
+    {
+     "bot": "ashtar_v2 [target_scale=1.1]",
+     "net": 1342.83,
+     "dd_pct": 19.66,
+     "trades": 454
+    }
+   ],
+   "neighbours_profitable": 4
+  },
+  "ashtar_v2_safer": {
+   "full": {
+    "trades": 460,
+    "net_pnl": 1642.0,
+    "win_rate": 67.4,
+    "avg_r": 0.077,
+    "profit_factor": 1.2,
+    "max_drawdown_pct": 15.36,
+    "month_stats": {
+     "months": 13,
+     "median_pct": 4.15,
+     "worst_pct": -9.62,
+     "best_pct": 23.32,
+     "pct_profitable": 69.2
+    }
+   },
+   "starts": [
+    {
+     "start": "data start",
+     "trades": 460,
+     "net": 1642.0,
+     "dd_pct": 15.36,
+     "halted": false
+    },
+    {
+     "start": "2025-12-09",
+     "trades": 434,
+     "net": 1688.35,
+     "dd_pct": 15.33,
+     "halted": false
+    },
+    {
+     "start": "2026-01-08",
+     "trades": 380,
+     "net": 1592.21,
+     "dd_pct": 15.57,
+     "halted": false
+    },
+    {
+     "start": "2026-02-07",
+     "trades": 328,
+     "net": 810.17,
+     "dd_pct": 14.57,
+     "halted": false
+    },
+    {
+     "start": "2026-03-09",
+     "trades": 284,
+     "net": 895.17,
+     "dd_pct": 14.53,
+     "halted": false
+    },
+    {
+     "start": "2026-04-08",
+     "trades": 268,
+     "net": 784.46,
+     "dd_pct": 14.62,
+     "halted": false
+    },
+    {
+     "start": "2026-05-08",
+     "trades": 231,
+     "net": 898.06,
+     "dd_pct": 12.99,
+     "halted": false
+    }
+   ],
+   "starts_profitable": 7,
+   "starts_median_net": 898.06,
+   "costs": [
+    {
+     "round_trip": 7.0,
+     "net": 1642.0,
+     "dd_pct": 15.36
+    },
+    {
+     "round_trip": 10.0,
+     "net": 1614.54,
+     "dd_pct": 15.5
+    },
+    {
+     "round_trip": 14.0,
+     "net": 1583.09,
+     "dd_pct": 13.22
+    }
+   ],
+   "neighbours": [
+    {
+     "bot": "ashtar_v2_safer [near_touch_atr=0.15]",
+     "net": 1588.74,
+     "dd_pct": 13.67,
+     "trades": 437
+    },
+    {
+     "bot": "ashtar_v2_safer [near_touch_atr=0.25]",
+     "net": 641.12,
+     "dd_pct": 17.57,
+     "trades": 452
+    },
+    {
+     "bot": "ashtar_v2_safer [target_scale=0.9]",
+     "net": 1359.35,
+     "dd_pct": 14.7,
+     "trades": 463
+    },
+    {
+     "bot": "ashtar_v2_safer [target_scale=1.1]",
+     "net": 1866.14,
+     "dd_pct": 16.51,
+     "trades": 450
+    }
+   ],
+   "neighbours_profitable": 4
+  },
+  "ashtar_v2_target": {
+   "full": {
+    "trades": 442,
+    "net_pnl": 1919.2,
+    "win_rate": 64.7,
+    "avg_r": 0.089,
+    "profit_factor": 1.17,
+    "max_drawdown_pct": 17.3,
+    "month_stats": {
+     "months": 13,
+     "median_pct": 2.73,
+     "worst_pct": -12.65,
+     "best_pct": 32.89,
+     "pct_profitable": 69.2
+    }
+   },
+   "starts": [
+    {
+     "start": "data start",
+     "trades": 442,
+     "net": 1919.2,
+     "dd_pct": 17.3,
+     "halted": false
+    },
+    {
+     "start": "2025-12-09",
+     "trades": 388,
+     "net": 1280.23,
+     "dd_pct": 17.9,
+     "halted": false
+    },
+    {
+     "start": "2026-01-08",
+     "trades": 348,
+     "net": 1303.28,
+     "dd_pct": 17.8,
+     "halted": false
+    },
+    {
+     "start": "2026-02-07",
+     "trades": 306,
+     "net": 1288.09,
+     "dd_pct": 18.72,
+     "halted": false
+    },
+    {
+     "start": "2026-03-09",
+     "trades": 280,
+     "net": 1994.78,
+     "dd_pct": 18.59,
+     "halted": false
+    },
+    {
+     "start": "2026-04-08",
+     "trades": 261,
+     "net": 1754.68,
+     "dd_pct": 17.71,
+     "halted": false
+    },
+    {
+     "start": "2026-05-08",
+     "trades": 225,
+     "net": 1387.78,
+     "dd_pct": 16.72,
+     "halted": false
+    }
+   ],
+   "starts_profitable": 7,
+   "starts_median_net": 1387.78,
+   "costs": [
+    {
+     "round_trip": 7.0,
+     "net": 1919.2,
+     "dd_pct": 17.3
+    },
+    {
+     "round_trip": 10.0,
+     "net": 1978.08,
+     "dd_pct": 18.54
+    },
+    {
+     "round_trip": 14.0,
+     "net": 1888.24,
+     "dd_pct": 17.68
+    }
+   ],
+   "neighbours": [
+    {
+     "bot": "ashtar_v2_target [target_scale=1.1]",
+     "net": 1167.23,
+     "dd_pct": 18.04,
+     "trades": 437
+    },
+    {
+     "bot": "ashtar_v2_target [target_scale=1.3]",
+     "net": 789.57,
+     "dd_pct": 17.27,
+     "trades": 364
+    }
+   ],
+   "neighbours_profitable": 2
+  }
+ }
+}

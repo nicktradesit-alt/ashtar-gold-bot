@@ -147,3 +147,19 @@ def test_discovered_bots_are_only_appended(tmp_path: Path) -> None:
     assert loaded["x1"].options["structure"] == (15, 5)
     assert loaded["x2"].options["risk_fraction"] == Decimal("0.01")
     assert all(bot.name in loaded for bot in BUILT_IN)
+
+
+def test_bots_that_peek_at_the_future_are_never_eligible(market: Market) -> None:
+    peeking = [bot for bot in BUILT_IN if bot.uses_future_data]
+    assert {bot.name for bot in peeking} == {"readme_locked_1h", "readme_locked_1h4h"}
+    assert all(not bot.uses_future_data for bot in BUILT_IN if bot.name.endswith("_real"))
+    split = datetime.fromtimestamp(int(market.m5[0][market.m5[0].shape[0] // 2]), tz=UTC)
+    fake = {"trade_list": [
+        {"pnl": 50.0, "stop_distance": 1.0, "lots": 0.1, "entry_time": "2026-03-03T00:00:00+00:00",
+         "exit_time": "2026-03-03T01:00:00+00:00"},
+    ] * 60 + [
+        {"pnl": 50.0, "stop_distance": 1.0, "lots": 0.1, "entry_time": "2026-04-20T00:00:00+00:00",
+         "exit_time": "2026-04-20T01:00:00+00:00"},
+    ] * 60, "max_drawdown_pct_of_peak": 0.05, "halted": False}
+    row = score(peeking[0], fake, market, split)
+    assert row["uses_future_data"] is True and row["eligible"] is False
