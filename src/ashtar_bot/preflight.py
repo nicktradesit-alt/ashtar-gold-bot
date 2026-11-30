@@ -179,11 +179,12 @@ def live_preflight(read: AccountRead, base_url: str) -> dict[str, object]:
         contacted=True,
         problems=list(read.problems),
         checks_passing_except_contact=bool(report["checks_passing_except_contact"]) and not read.problems,
-        gold=None if read.gold is None else {
-            "name": read.gold.name,
-            "tradable_instrument_id": read.gold.tradable_instrument_id,
-            "bar_source": read.gold.bar_source,
-            "type": read.gold.instrument_type,
+        market=read.market,
+        symbol=None if read.instrument is None else {
+            "name": read.instrument.name,
+            "tradable_instrument_id": read.instrument.tradable_instrument_id,
+            "bar_source": read.instrument.bar_source,
+            "type": read.instrument.instrument_type,
         },
         quote=None if read.quote is None else {"bid": read.quote.bid, "ask": read.quote.ask},
         closed_bars=None if closed is None else {

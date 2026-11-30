@@ -4,7 +4,7 @@ Shared rules for every coding agent working on this repository (Claude, Grok, or
 
 ## What this project is
 
-ASHTAR trades GOLD (XAUUSD CFD) on any broker that runs the TradeLocker platform (GatesFX is the recommended one), using the NWE snapshot-band strategy in `src/ashtar_bot/`. The target product is a paid desktop app for Windows and macOS with a black-and-gold interface. Direction and scope are in `docs/ideas/ashtar-app.md`; the build plan is in `tasks/plan.md`.
+ASHTAR trades GOLD (XAUUSD CFD) and the Nasdaq 100 index CFD (NAS100/US100/USTEC, name varies by broker) on any broker that runs the TradeLocker platform (GatesFX is the recommended one), using the NWE snapshot-band strategy in `src/ashtar_bot/`. The target product is a paid desktop app for Windows and macOS with a black-and-green interface. The strategy was developed on gold; on Nasdaq it runs in shadow mode only until a Nasdaq backtest (Task P11) passes. Direction and scope are in `docs/ideas/ashtar-app.md`; the build plan is in `tasks/plan.md`.
 
 The project does not trade futures and does not integrate Tradovate, NinjaTrader or any non-TradeLocker API.
 

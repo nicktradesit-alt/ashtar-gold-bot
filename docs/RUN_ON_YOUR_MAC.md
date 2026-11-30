@@ -34,8 +34,9 @@ You should see your demo account listed. If you have more than one, note the `id
 .venv/bin/ashtar preflight --live --record data/runtime/gatesfx
 ```
 
-Add `--account-id <id>` if you have several accounts, or `--gold-name <symbol>` if it says `gold_ambiguous`.
-The report's `problems` list should be empty. It also shows your broker's gold contract details and how much
+Add `--account-id <id>` if you have several accounts, or `--symbol <name>` if it says `symbol_ambiguous`.
+For Nasdaq, add `--market nasdaq` (to this command and to `ashtar shadow`).
+The report's `problems` list should be empty. It also shows your broker's contract details for the market and how much
 the smallest trade would lose at a normal stop. The saved files in `data/runtime/gatesfx` have no password in them;
 they're what lets the next tasks be built against your broker's real responses.
 

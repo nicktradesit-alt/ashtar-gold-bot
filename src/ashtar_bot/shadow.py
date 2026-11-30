@@ -1,5 +1,8 @@
 """Shadow mode: run the entry rule on live quotes and closed bars and log what it would do.
 
+The rule was developed and backtested on gold (XAUUSD). On any other market (Nasdaq) every
+row carries ``rule_untested_on_market`` until a backtest on that market exists.
+
 The rule is the README's locked snapshot rule: NWE bands h=8, mult=3 on closed
 entry-timeframe bars (15m by default, built from complete M5 groups); a buy when
 the ask reaches the lower band, a sell when the bid reaches the upper band; both
@@ -64,6 +67,7 @@ class ShadowEngine:
     base_url: str
     equity: Decimal
     entry_timeframe: str = "15m"
+    market: str = "gold"
     htf_mode: str = "1h+4h"
     risk_fraction: Decimal = DEFAULT_RISK_FRACTION
     h: float = FIRST_SCRIPT_H
@@ -101,6 +105,9 @@ class ShadowEngine:
         row.setdefault("bid", quote.bid)
         row.setdefault("ask", quote.ask)
         row["orders_sent"] = False
+        row["symbol"] = self.spec.name
+        if self.market != "gold":
+            row["rule_untested_on_market"] = True
         if row.get("event") != "none":
             self.log.append(row)
         return row
@@ -280,17 +287,22 @@ def run_shadow(
     now_fn = clock or (lambda: datetime.now(UTC))
     pause = sleep or time.sleep
     say = echo or (lambda text: None)
-    if read.spec is None or read.gold is None or read.closed_bars is None or not read.account.ok:
+    if read.spec is None or read.instrument is None or read.closed_bars is None or not read.account.ok:
         return {"ok": False, "reason": "preflight_not_ready", "problems": list(read.problems)}
     balance = _balance(read)
     if balance is None:
         return {"ok": False, "reason": "account_balance_unknown"}
     shadow = ShadowEngine(
-        spec=read.spec, account=read.account, base_url=client.base_url, equity=balance, entry_timeframe=entry_timeframe
+        spec=read.spec,
+        account=read.account,
+        base_url=client.base_url,
+        equity=balance,
+        entry_timeframe=entry_timeframe,
+        market=read.market,
     )
     shadow.add_closed_bars(read.closed_bars.bars)
     spacing = max(quote_every, strictest_spacing_seconds(read.config) if read.config else quote_every)
-    gold = read.gold
+    gold = read.instrument
     ids: dict[str, str | int] = {"tradableInstrumentId": gold.tradable_instrument_id, "routeId": gold.info_route_id}
     path = Path(log_path)
     path.parent.mkdir(parents=True, exist_ok=True)
