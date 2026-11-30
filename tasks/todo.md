@@ -216,6 +216,21 @@ Claimed: Claude (claude/read-only-client). Status: `ashtar shadow` and `scripts/
 
 ---
 
+## Task N1: Nasdaq 100 CFD on the connection side
+Claimed: Claude (claude/read-only-client). Status: done; real-account check pending.
+
+**Description:** Let preflight and shadow mode find and read the broker's Nasdaq 100 index CFD (NAS100, US100, USTEC, USTECH100, NDX; names vary by broker) with `--market nasdaq`. Futures and options listings are refused. The strategy itself is unchanged and untested on Nasdaq: shadow rows carry `rule_untested_on_market`, and no Nasdaq order work starts until Task P11 (Nasdaq backtest) passes.
+
+**Acceptance criteria:**
+- [x] `find_instrument(payload, "nasdaq")` finds the CFD under broker spellings and refuses ambiguity, futures and unknown markets (tests)
+- [x] `ashtar preflight --live --market nasdaq` and `ashtar shadow --market nasdaq` run the same read-only sequence
+- [ ] Manual check: preflight on the owner's demo account lists the Nasdaq contract details
+
+**Dependencies:** Tasks 1–6. Trading on Nasdaq also depends on Task P11.
+**Files touched:** `src/ashtar_bot/tl_reader.py`, `preflight.py`, `shadow.py`, `cli.py`, `tests/test_tl_reader.py`
+
+---
+
 ## Task R2: Backtest accounting and news-spike entry-bar stop-outs (research)
 Claimed: Grok (grok/news-spike-stopouts)
 Status: done (merged in PR #3; release-skip default follow-up in `grok/release-skip-default`)

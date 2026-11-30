@@ -43,12 +43,14 @@ def main(
     check.add_argument("--live", action="store_true", help="sign in read-only and check the real account")
     check.add_argument("--url", default="https://demo.tradelocker.com")
     check.add_argument("--account-id", default=None)
-    check.add_argument("--gold-name", default=None, help="exact symbol name if the broker lists more than one")
+    check.add_argument("--market", default="gold", choices=["gold", "nasdaq"])
+    check.add_argument("--symbol", "--gold-name", dest="symbol_name", default=None, help="exact symbol name")
     check.add_argument("--record", default=None, help="folder to save redacted broker responses for offline tests")
     shadow = sub.add_parser("shadow", help="log what the rule would do on live quotes")
     shadow.add_argument("--url", default="https://demo.tradelocker.com")
     shadow.add_argument("--account-id", default=None)
-    shadow.add_argument("--gold-name", default=None)
+    shadow.add_argument("--market", default="gold", choices=["gold", "nasdaq"])
+    shadow.add_argument("--symbol", "--gold-name", dest="symbol_name", default=None)
     shadow.add_argument("--entry-timeframe", default="15m", choices=["5m", "15m"])
     shadow.add_argument("--minutes", type=float, default=None, help="stop after N minutes (default: Ctrl-C)")
     shadow.add_argument("--log", default=None, help="JSONL log path (default: data/runtime/shadow-<date>.jsonl)")
@@ -119,7 +121,9 @@ def _live_preflight(args: argparse.Namespace, out: TextIO, transport: Transport 
         client = ReadClient(args.url, Credentials.from_env(), transport=transport)
         contacted = True
         client.login()
-        read = read_account(client, account_id=args.account_id, gold_name=args.gold_name)
+        read = read_account(
+            client, account_id=args.account_id, symbol_name=args.symbol_name, market=args.market
+        )
     except (AuthLost, UpstreamError) as exc:
         json.dump({"ok": False, "contacted": contacted, "orders_sent": False, "error": str(exc)}, out)
         out.write("\n")
@@ -142,12 +146,14 @@ def _shadow(args: argparse.Namespace, out: TextIO, transport: Transport | None) 
     try:
         client = ReadClient(args.url, Credentials.from_env(), transport=transport)
         client.login()
-        read = read_account(client, account_id=args.account_id, gold_name=args.gold_name)
+        read = read_account(
+            client, account_id=args.account_id, symbol_name=args.symbol_name, market=args.market
+        )
     except (AuthLost, UpstreamError) as exc:
         json.dump({"ok": False, "orders_sent": False, "error": str(exc)}, out)
         out.write("\n")
         return 1
-    log_path = args.log or f"data/runtime/shadow-{datetime.now(UTC):%Y%m%d}.jsonl"
+    log_path = args.log or f"data/runtime/shadow-{args.market}-{datetime.now(UTC):%Y%m%d}.jsonl"
 
     def echo(line: str) -> None:
         print(line, file=sys.stderr, flush=True)

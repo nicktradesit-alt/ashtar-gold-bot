@@ -13,9 +13,9 @@ from ashtar_bot.tl_reader import (
     M5_MS,
     DataRefused,
     confirm_closed_bars,
-    find_gold,
+    find_instrument,
     parse_config,
-    parse_gold_spec,
+    parse_market_spec,
     parse_quote,
     read_account,
     strictest_spacing_seconds,
@@ -133,7 +133,7 @@ def test_config_fails_closed(mutate, reason: str) -> None:  # type: ignore[no-un
 
 @pytest.mark.parametrize("name", ["XAUUSD", "XAUUSD.", "XAUUSD+", "xauusd.m", "GOLD"])
 def test_gold_found_under_broker_spellings(name: str) -> None:
-    gold = find_gold(instruments_payload(gold_row(name), gold_row("EURUSD", tradableInstrumentId=1)))
+    gold = find_instrument(instruments_payload(gold_row(name), gold_row("EURUSD", tradableInstrumentId=1)))
     assert (gold.tradable_instrument_id, gold.info_route_id, gold.trade_route_id) == ("316", "451", "452")
     assert gold.bar_source == "BID"
 
@@ -141,29 +141,29 @@ def test_gold_found_under_broker_spellings(name: str) -> None:
 def test_two_gold_symbols_are_refused_unless_named() -> None:
     payload = instruments_payload(gold_row("XAUUSD"), gold_row("XAUUSD.pro", tradableInstrumentId=999))
     with pytest.raises(DataRefused) as exc:
-        find_gold(payload)
-    assert exc.value.reason == "gold_ambiguous"
-    assert find_gold(payload, "XAUUSD.pro").tradable_instrument_id == "999"
+        find_instrument(payload)
+    assert exc.value.reason == "symbol_ambiguous"
+    assert find_instrument(payload, preferred_name="XAUUSD.pro").tradable_instrument_id == "999"
 
 
 @pytest.mark.parametrize(
     "row,reason",
     [
-        (gold_row("EURUSD"), "gold_not_found"),
-        (gold_row(type="FUTURES"), "gold_is_futures"),
-        (gold_row(routes=[{"id": 451, "type": "INFO"}]), "gold_route_missing"),
-        (gold_row(tradableInstrumentId=None), "gold_id_missing"),
+        (gold_row("EURUSD"), "symbol_not_found"),
+        (gold_row(type="FUTURES"), "symbol_is_futures"),
+        (gold_row(routes=[{"id": 451, "type": "INFO"}]), "symbol_route_missing"),
+        (gold_row(tradableInstrumentId=None), "symbol_id_missing"),
     ],
 )
 def test_gold_lookup_fails_closed(row: dict[str, object], reason: str) -> None:
     with pytest.raises(DataRefused) as exc:
-        find_gold(instruments_payload(row))
+        find_instrument(instruments_payload(row))
     assert exc.value.reason == reason
 
 
 def test_spec_uses_ids_from_the_instrument_list_and_is_not_an_example() -> None:
-    gold = find_gold(instruments_payload(gold_row()))
-    spec = parse_gold_spec(
+    gold = find_instrument(instruments_payload(gold_row()))
+    spec = parse_market_spec(
         details_payload(), gold, price=Decimal("2600"), account_currency="USD", source="tradelocker_instrument_details"
     )
     assert spec.tradable_instrument_id == "316" and spec.route_id == "452"
@@ -171,13 +171,13 @@ def test_spec_uses_ids_from_the_instrument_list_and_is_not_an_example() -> None:
 
 
 def test_spec_refuses_missing_metadata_and_currency_mismatch() -> None:
-    gold = find_gold(instruments_payload(gold_row()))
+    gold = find_instrument(instruments_payload(gold_row()))
     broken = details_payload()
     del broken["d"]["minLot"]  # type: ignore[attr-defined]
     with pytest.raises(DataRefused, match="instrument_metadata_incomplete"):
-        parse_gold_spec(broken, gold, price=Decimal("2600"), account_currency="USD", source="x")
+        parse_market_spec(broken, gold, price=Decimal("2600"), account_currency="USD", source="x")
     with pytest.raises(DataRefused, match="currency_conversion_unavailable"):
-        parse_gold_spec(details_payload(), gold, price=Decimal("2600"), account_currency="EUR", source="x")
+        parse_market_spec(details_payload(), gold, price=Decimal("2600"), account_currency="EUR", source="x")
 
 
 # --- quotes -----------------------------------------------------------------
@@ -334,7 +334,7 @@ def test_preflight_live_command_reports_ready_reads_and_records_redacted(
     assert code == 0, report["problems"]
     assert report["contacted"] is True and report["orders_sent"] is False
     assert report["ready_for_arming"] is False
-    assert report["gold"]["name"] == "XAUUSD"
+    assert report["symbol"]["name"] == "XAUUSD" and report["market"] == "gold"
     assert report["instrument_summary"]["min_lot"] == "0.01"
     assert "min_lot_loss_at_2atr_stop" in report["instrument_summary"]
     assert {method for method, _ in broker.calls} <= {"POST", "GET"}
@@ -357,3 +357,32 @@ def test_preflight_live_fails_when_account_is_live() -> None:
         out = io.StringIO()
         assert main(["preflight", "--live"], stdout=out, transport=Broker(routes)) == 1
     assert "not_demo" in json.loads(out.getvalue())["problems"]
+
+
+@pytest.mark.parametrize("name", ["NAS100", "US100", "USTEC", "NAS100.cash", "ustech100", "NDX"])
+def test_nasdaq_found_under_broker_spellings(name: str) -> None:
+    payload = instruments_payload(gold_row(), gold_row(name, tradableInstrumentId=500, type="INDICES"))
+    found = find_instrument(payload, "nasdaq")
+    assert found.tradable_instrument_id == "500" and found.instrument_type == "INDICES"
+    assert find_instrument(payload, "gold").tradable_instrument_id == "316"
+
+
+def test_nasdaq_futures_and_unknown_markets_are_refused() -> None:
+    with pytest.raises(DataRefused) as exc:
+        find_instrument(instruments_payload(gold_row("NAS100", type="FUTURES")), "nasdaq")
+    assert exc.value.reason == "symbol_is_futures"
+    with pytest.raises(DataRefused, match="market_unknown"):
+        find_instrument(instruments_payload(gold_row()), "oil")
+
+
+def test_read_account_for_nasdaq() -> None:
+    routes = healthy_routes()
+    routes["/trade/accounts/77/instruments"] = instruments_payload(
+        gold_row(), gold_row("US100", tradableInstrumentId=500, type="INDICES")
+    )
+    nasdaq_details = details_payload()
+    nasdaq_details["d"]["name"] = "US100"  # type: ignore[index]
+    routes["/trade/instruments/500"] = nasdaq_details
+    result = read_account(client_for(Broker(routes)), market="nasdaq", clock=lambda: NOW)
+    assert result.problems == (), result.problems
+    assert result.market == "nasdaq" and result.instrument is not None and result.instrument.name == "US100"

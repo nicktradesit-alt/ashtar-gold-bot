@@ -99,7 +99,7 @@ GatesFX is the first broker, but nothing in Phases 1–4 may assume GatesFX. Hos
 - [ ] Task 12: Multi-broker check: run preflight and shadow mode on two more TradeLocker brokers, and record their XAUUSD symbol name, instrument specs and `qty` units
 - [ ] Task 13: Live environment: a reviewed live-host allowlist, unlocked only by an explicit user choice; the optional demo trial (on by default, skippable after a warning)
 - [ ] Task 14: User risk settings: conservative defaults; every setting past a default shows a warning with the worst-case loss at the stop
-- [ ] Task 15: Desktop shell (Tauri or Electron) bundling the engine; black-and-gold interface built from the approved design; credentials in the OS keychain
+- [ ] Task 15: Desktop shell (Tauri or Electron) bundling the engine; black-and-green interface built from the approved design; credentials in the OS keychain
 - [ ] Task 16: Signed and notarized Windows and macOS installers, auto-update
 - [ ] Task 17: One-time-purchase license key
 

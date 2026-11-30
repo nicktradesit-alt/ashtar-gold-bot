@@ -49,7 +49,7 @@ class TradeConfig:
 
 
 @dataclass(frozen=True)
-class GoldInstrument:
+class MarketInstrument:
     tradable_instrument_id: str
     name: str
     info_route_id: str
@@ -135,8 +135,25 @@ def strictest_spacing_seconds(config: TradeConfig, default: float = 1.0) -> floa
     return max([default, *spacings])
 
 
-def find_gold(payload: object, preferred_name: str | None = None) -> GoldInstrument:
-    """Pick the account's gold CFD. Ambiguity is refused rather than guessed."""
+MARKETS: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
+    # market: (exact normalized names, normalized prefixes)
+    "gold": (("GOLD",), ("XAUUSD",)),
+    "nasdaq": (("NASDAQ", "NDX", "USTEC", "USTECH"), ("NAS100", "US100", "USTEC", "NDX100", "USTECH100")),
+}
+REFUSED_TYPES = ("FUTURES", "OPTIONS")
+
+
+def matches_market(name: str, market: str) -> bool:
+    exact, prefixes = MARKETS[market]
+    normalized = _normalize(name)
+    return normalized in exact or any(normalized.startswith(prefix) for prefix in prefixes)
+
+
+def find_instrument(payload: object, market: str = "gold", preferred_name: str | None = None) -> MarketInstrument:
+    """Pick the account's CFD for ``market``. Ambiguity is refused rather than guessed."""
+
+    if market not in MARKETS:
+        raise DataRefused("market_unknown", market)
 
     body = _ok_body(payload, "instruments")
     rows = body.get("instruments") if isinstance(body, dict) else None
@@ -150,20 +167,20 @@ def find_gold(payload: object, preferred_name: str | None = None) -> GoldInstrum
         if preferred_name is not None:
             if name == preferred_name:
                 candidates.append(row)
-        elif _normalize(name) == "GOLD" or _normalize(name).startswith("XAUUSD"):
+        elif matches_market(name, market):
             candidates.append(row)
     if not candidates:
-        raise DataRefused("gold_not_found", preferred_name or "XAUUSD or GOLD")
+        raise DataRefused("symbol_not_found", preferred_name or market)
     if len(candidates) > 1:
         names = ", ".join(sorted(str(row["name"]) for row in candidates))
-        raise DataRefused("gold_ambiguous", f"pick one by name: {names}")
+        raise DataRefused("symbol_ambiguous", f"pick one by name: {names}")
     row = candidates[0]
     kind = row.get("type")
-    if kind == "FUTURES":
-        raise DataRefused("gold_is_futures", str(row.get("name")))
+    if kind in REFUSED_TYPES:
+        raise DataRefused("symbol_is_futures", f"{row.get('name')} is {kind}")
     instrument_id = row.get("tradableInstrumentId")
     if isinstance(instrument_id, bool) or not isinstance(instrument_id, (int, str)) or not str(instrument_id).isdigit():
-        raise DataRefused("gold_id_missing")
+        raise DataRefused("symbol_id_missing")
     routes = row.get("routes")
     route_ids: dict[str, str] = {}
     if isinstance(routes, list):
@@ -173,9 +190,9 @@ def find_gold(payload: object, preferred_name: str | None = None) -> GoldInstrum
                 if not isinstance(route_id, bool) and isinstance(route_id, (int, str)) and str(route_id).isdigit():
                     route_ids.setdefault(str(route["type"]), str(route_id))
     if "INFO" not in route_ids or "TRADE" not in route_ids:
-        raise DataRefused("gold_route_missing", "need both INFO and TRADE routes")
+        raise DataRefused("symbol_route_missing", "need both INFO and TRADE routes")
     bar_source = row.get("barSource")
-    return GoldInstrument(
+    return MarketInstrument(
         tradable_instrument_id=str(instrument_id),
         name=str(row["name"]),
         info_route_id=route_ids["INFO"],
@@ -185,8 +202,8 @@ def find_gold(payload: object, preferred_name: str | None = None) -> GoldInstrum
     )
 
 
-def parse_gold_spec(
-    payload: object, gold: GoldInstrument, *, price: Decimal, account_currency: str, source: str
+def parse_market_spec(
+    payload: object, gold: MarketInstrument, *, price: Decimal, account_currency: str, source: str
 ) -> InstrumentSpec:
     spec, reason = parse_instrument(payload, price=price, account_currency=account_currency, source=source)
     if spec is None:
@@ -258,7 +275,8 @@ class AccountRead:
     account: AccountCheck
     acc_num: str
     config: TradeConfig | None
-    gold: GoldInstrument | None
+    instrument: MarketInstrument | None
+    market: str
     spec: InstrumentSpec | None
     quote: Quote | None
     closed_bars: ClosedBars | None
@@ -269,7 +287,8 @@ def read_account(
     client: ReadClient,
     *,
     account_id: str | None = None,
-    gold_name: str | None = None,
+    symbol_name: str | None = None,
+    market: str = "gold",
     clock: Callable[[], datetime] | None = None,
 ) -> AccountRead:
     """Run the read-only sequence once, collecting every problem rather than stopping at the first."""
@@ -287,7 +306,7 @@ def read_account(
     if len(match) != 1 or not str(match[0].get("accNum", "")).isdigit():
         reason = "account_choice_needed" if account_id is None else "unknown_account"
         empty = AccountCheck(False, reason)
-        return AccountRead(raw, empty, "", None, None, None, None, None, (reason,))
+        return AccountRead(raw, empty, "", None, None, market, None, None, None, (reason,))
     acc_num = str(match[0]["accNum"])
     client.select_account(acc_num)
     try:
@@ -307,10 +326,10 @@ def read_account(
     except (DataRefused, UpstreamError) as exc:
         problems.append(_reason(exc))
 
-    gold: GoldInstrument | None = None
+    gold: MarketInstrument | None = None
     try:
         raw["instruments"] = client.get(f"/trade/accounts/{account_id}/instruments")
-        gold = find_gold(raw["instruments"], gold_name)
+        gold = find_instrument(raw["instruments"], market, symbol_name)
     except (DataRefused, UpstreamError) as exc:
         problems.append(_reason(exc))
 
@@ -332,7 +351,7 @@ def read_account(
             elif account.currency is None:
                 problems.append("account_currency_unknown")
             else:
-                spec = parse_gold_spec(
+                spec = parse_market_spec(
                     raw["instrument"],
                     gold,
                     price=Decimal(str(quote.ask)),
@@ -354,7 +373,7 @@ def read_account(
             closed = confirm_closed_bars(raw["history"], end)
         except (DataRefused, UpstreamError) as exc:
             problems.append(_reason(exc))
-    return AccountRead(raw, account, acc_num, config, gold, spec, quote, closed, tuple(problems))
+    return AccountRead(raw, account, acc_num, config, gold, market, spec, quote, closed, tuple(problems))
 
 
 def _reason(exc: DataRefused | UpstreamError) -> str:
@@ -398,4 +417,4 @@ def _finite(value: object) -> float | None:
 
 
 def _normalize(name: str) -> str:
-    return re.sub(r"[^A-Z]", "", name.upper())
+    return re.sub(r"[^A-Z0-9]", "", name.upper())
