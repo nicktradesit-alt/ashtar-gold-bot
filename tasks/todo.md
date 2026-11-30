@@ -206,6 +206,7 @@ Plan: `tasks/plan.md`. The standard checks for every task are `.venv/bin/pytest`
 
 ## Task R2: Backtest accounting and news-spike entry-bar stop-outs (research)
 Claimed: Grok (grok/news-spike-stopouts)
+Status: done (merged in PR #3; release-skip default follow-up in `grok/release-skip-default`)
 
 **Description:** Refinement cycle 2. Make `entry_bar_breach="stop_out"` the default backtest accounting (earlier reports used `skip`, which does not take trades whose entry bar already reaches the stop). Then test ways to avoid the entry-bar stop-outs caused by news-spike candles: a release-time blackout built from a public schedule, bar-range / ATR-spike filters, a minimum distance between the near-touch limit and the stop, and a cooldown after a large candle. Backtest research only; nothing here touches the live path or any broker.
 
