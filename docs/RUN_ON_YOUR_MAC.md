@@ -51,7 +51,7 @@ Everything is also saved to `data/runtime/shadow-<date>.jsonl`. Leave it running
 
 ## 4. Compare your broker's prices with the backtest data
 
-After downloading the Dukascopy data (`.venv/bin/python scripts/download_dukascopy_xauusd.py`):
+The 5-minute gold file is already in `data/dukascopy/xauusd_m5_bidask.npz` (see `docs/DUKASCOPY_DATA.md`). You can skip the download unless you want to refresh it:
 
 ```bash
 .venv/bin/python scripts/run_broker_parity.py data/runtime/gatesfx/history.json
@@ -61,9 +61,9 @@ This writes `reports/broker_parity.md`.
 
 ## 5. Nasdaq backtest (research only, no broker)
 
+The 5-minute Nasdaq and gold files are already in `data/dukascopy/` (`nas100_m5_bidask.npz` and `xauusd_m5_bidask.npz`). You can skip the downloads unless you want to refresh them:
+
 ```bash
-.venv/bin/python scripts/download_dukascopy_symbol.py      # downloads a year of Nasdaq 100 prices, ~15 minutes
-.venv/bin/python scripts/download_dukascopy_xauusd.py      # gold, if you don't have it yet (for the comparison)
 .venv/bin/python scripts/run_nas100_backtest.py
 ```
 
@@ -71,8 +71,9 @@ This writes `reports/nas100_backtest.md` with the results and a pass/fail verdic
 
 ## 6. Compare every bot (gold, backtest only)
 
+The 5-minute gold file is already in `data/dukascopy/xauusd_m5_bidask.npz`. The 1-minute gold file is not in the repository yet; download it if you need the scalper bots:
+
 ```bash
-.venv/bin/python scripts/download_dukascopy_xauusd.py    # 5-minute gold prices (skip if you have them)
 .venv/bin/python scripts/download_dukascopy_m1.py        # 1-minute gold prices, for the scalper bots (slow)
 .venv/bin/python scripts/run_bot_zoo.py                  # backtests every bot and ranks them
 .venv/bin/python scripts/refine_bots.py --rounds 0       # keeps trying small changes until nothing improves

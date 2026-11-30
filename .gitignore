@@ -6,7 +6,12 @@ __pycache__/
 .mypy_cache/
 .ruff_cache/
 data/runtime/
-data/dukascopy/
+# Dukascopy downloads stay ignored, except the committed M5 research files.
+data/dukascopy/*
+!data/dukascopy/xauusd_m5_bidask.npz
+!data/dukascopy/xauusd_m5_bidask.meta.json
+!data/dukascopy/nas100_m5_bidask.npz
+!data/dukascopy/nas100_m5_bidask.meta.json
 *.sqlite
 *.sqlite-wal
 *.sqlite-shm
