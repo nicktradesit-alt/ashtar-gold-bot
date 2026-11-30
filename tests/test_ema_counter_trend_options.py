@@ -71,7 +71,7 @@ def test_recommended_defaults_are_the_winning_setup() -> None:
     assert params["band_mult"].default == DEFAULT_BAND_MULT == 2.5
     assert params["counter_trend"].default == DEFAULT_COUNTER_TREND == "half"
     assert params["ema_mode"].default == DEFAULT_EMA_MODE == "E4"
-    assert params["near_touch_atr"].default == DEFAULT_NEAR_TOUCH_ATR == 0.1
+    assert params["near_touch_atr"].default == DEFAULT_NEAR_TOUCH_ATR == 0.15
     assert params["ema_source"].default == DEFAULT_EMA_SOURCE == "1h"
     assert params["risk_fraction"].default == DEFAULT_BACKTEST_RISK_FRACTION == Decimal("0.035")
     assert params["halt_fraction"].default == DEFAULT_BACKTEST_HALT_FRACTION == Decimal("0.27")

@@ -177,7 +177,7 @@ def main() -> None:
     _init()
     variants = [
         {"id": "baseline", "group": "baseline", "kw": {}},
-        {"id": "NEW-ENGINE-DEFAULT", "group": "default", "kw": {"__engine_default": True}},
+        {"id": "NEW-ENGINE-DEFAULT", "group": "default", "kw": {"__engine_default": True, "near_touch_atr": 0.1}},  # pinned: the cycle-0 default (near 0.1 + E4)
     ] + [{"id": i, "group": g, "kw": kw} for i, g, kw in SINGLES]
     with ProcessPoolExecutor(max_workers=6, initializer=_init) as pool:
         singles = _bundle(list(pool.map(_call, _expand(variants))), variants)

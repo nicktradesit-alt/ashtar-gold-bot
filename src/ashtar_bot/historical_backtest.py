@@ -8,6 +8,7 @@ and must be labeled by the caller when they are not a verified GatesFX spec.
 from __future__ import annotations
 
 import dataclasses
+import math
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from decimal import Decimal
@@ -46,11 +47,12 @@ RISK_PROGRESS_MODES = ("off", "add_after_loss", "add_after_win", "half_after_2_l
 DEFAULT_BAND_MULT = 2.5
 DEFAULT_COUNTER_TREND = "half"
 DEFAULT_EMA_MODE = "E4"
-DEFAULT_NEAR_TOUCH_ATR = 0.1
+DEFAULT_NEAR_TOUCH_ATR = 0.15
 DEFAULT_EMA_SOURCE = "1h"
 DEFAULT_BACKTEST_RISK_FRACTION = Decimal("0.035")
 DEFAULT_BACKTEST_HALT_FRACTION = Decimal("0.27")
 DEFAULT_SOFT_THROTTLE = True
+VOL_SIZE_MODES = ("off", "inverse", "cut_high", "boost_low")
 DEFAULT_VOL_LOOKBACK = 50
 DEFAULT_VOL_PERCENTILE = 70.0
 # Original snapshot backtest options, kept for comparisons and older tests.
@@ -94,6 +96,33 @@ class _Position:
     commission: float
     has_target: bool = True
     counter_trend: bool = False
+    # Exit-management state (all inert unless an exit option is switched on).
+    atr: float = 0.0
+    initial_stop: float = 0.0
+    max_favourable: float = 0.0
+    partial_gross: float = 0.0
+    partial_lots: float = 0.0
+    partial_done: bool = False
+    stop_moved: bool = False
+    stopped_on_entry: bool = False
+
+
+@dataclass(frozen=True)
+class _ExitConfig:
+    """Exit management beyond the fixed stop and target. All off by default."""
+
+    breakeven_at: float = 0.0
+    trail_start: float = 0.0
+    trail_atr: float = 0.0
+    partial_fraction: float = 0.0
+    partial_at: float = 0.5
+    partial_move_breakeven: bool = False
+    lot_step: float = 0.01
+    min_lot: float = 0.01
+
+    @property
+    def active(self) -> bool:
+        return self.breakeven_at > 0 or self.trail_atr > 0 or self.partial_fraction > 0
 
 
 def dukascopy_assumption() -> CostAssumptions:
@@ -158,9 +187,19 @@ def run_bidask_backtest(
     second_position_risk_scale: Decimal = Decimal("1"),
     same_bar_reentry: bool = False,
     record_missed: bool = False,
+    breakeven_at: float = 0.0,
+    trail_start: float = 0.0,
+    trail_atr: float = 0.0,
+    partial_tp_fraction: float = 0.0,
+    partial_tp_at: float = 0.5,
+    partial_move_breakeven: bool = False,
+    target_scale: float = 1.0,
+    vol_size: str = "off",
+    vol_size_lookback: int = 960,
+    entry_bar_breach: str = "skip",
 ) -> dict[str, object]:
     """Bid/ask backtest. Defaults are the recommended 15m / mult 2.5 / counter-trend half /
-    near-touch 0.1 x ATR / E4 (EMA 25 > 50 buys, reverse sells) on closed 1h EMAs / 3.5% risk /
+    near-touch 0.15 x ATR / E4 (EMA 25 > 50 buys, reverse sells) on closed 1h EMAs / 3.5% risk /
     27% trailing halt / half-risk ON setup. The previous default was exact touch + E2 (25>50>100).
     Higher-timeframe bias defaults to closed 1h+4h HyperTrend. Pass LEGACY_SNAPSHOT_OPTIONS
     to restore the older 3.0 / skip / no-EMA / 2.5% / 25% / half-risk off rules.
@@ -185,6 +224,22 @@ def run_bidask_backtest(
       subtracts the stop risk already open.
     - same_bar_reentry: allow a new entry on the bar where a position just closed. The bar's
       intrabar order is unknown, so this is optimistic. Next-bar re-entry is always allowed.
+    - breakeven_at: once price has travelled this fraction (0-1) of the way to the target, the stop
+      moves to the entry price. trail_atr / trail_start: after price has travelled trail_start of the
+      way to the target, the stop trails the best price by trail_atr x entry ATR (never loosens).
+      Both take effect from the NEXT bar (the bar's intrabar order is unknown), and the fixed target
+      stays. partial_tp_fraction / partial_tp_at: close that share of the lots (rounded down to the lot
+      step; skipped when the position is too small to split) once price has travelled partial_tp_at
+      of the way to the target; partial_move_breakeven then moves the stop on the remainder to entry.
+      All default off.
+    - entry_bar_breach: what to do when the entry bar's own range already reaches the stop. "skip"
+      (default, the historical convention) does not take the trade, which is OPTIMISTIC because a
+      limit fill that is followed by the stop in the same bar is really a loss. "stop_out" books it
+      as an immediate loss at the stop price (reason "entry_bar_stop").
+    - target_scale multiplies the margin-based target distance (1.0 = unchanged).
+    - vol_size: scales the per-trade risk by (mean ATR of the last vol_size_lookback bars) / (last
+      ATR), clipped. "inverse" 0.5-1.5, "cut_high" 0.5-1.0 (only trims risk in fast markets),
+      "boost_low" 1.0-1.5 (only adds risk in quiet markets). "off" = unchanged.
     - record_missed: return "missed_setups" (setups the run did not take, with the reason)
       and "entry_diag" for later hypothetical simulation. No effect on trading.
     - risk_progress: "add_after_loss" raises risk by the step after each loss, capped,
@@ -220,12 +275,39 @@ def run_bidask_backtest(
         raise ValueError("max_positions must be 1 to 3")
     if second_position_risk_scale <= 0 or second_position_risk_scale > 1:
         raise ValueError("second_position_risk_scale must be in (0, 1]")
+    if not 0 <= breakeven_at < 1:
+        raise ValueError("breakeven_at must be in [0, 1)")
+    if trail_atr < 0 or not 0 <= trail_start < 1:
+        raise ValueError("trail_atr must be >= 0 and trail_start in [0, 1)")
+    if not 0 <= partial_tp_fraction < 1 or not 0 < partial_tp_at < 1:
+        raise ValueError("partial_tp_fraction must be in [0, 1) and partial_tp_at in (0, 1)")
+    if target_scale <= 0:
+        raise ValueError("target_scale must be positive")
+    if entry_bar_breach not in {"skip", "stop_out"}:
+        raise ValueError("entry_bar_breach must be skip or stop_out")
+    if vol_size not in VOL_SIZE_MODES:
+        raise ValueError("vol_size is not supported")
+    if vol_size_lookback < 2:
+        raise ValueError("vol_size_lookback must be >= 2")
+    if atr_multiple <= 0:
+        raise ValueError("atr_multiple must be positive")
+    exit_cfg = _ExitConfig(
+        breakeven_at=breakeven_at,
+        trail_start=trail_start,
+        trail_atr=trail_atr,
+        partial_fraction=partial_tp_fraction,
+        partial_at=partial_tp_at,
+        partial_move_breakeven=partial_move_breakeven,
+        lot_step=costs.lot_step,
+        min_lot=costs.min_lot,
+    )
     mid_h = (bid[:, 1] + ask[:, 1]) / 2.0
     mid_l = (bid[:, 2] + ask[:, 2]) / 2.0
     mid_c = (bid[:, 3] + ask[:, 3]) / 2.0
     bands = nw_bands(mid_c, 8.0, 3.0)
     residual = np.abs(mid_c - bands.estimate)
     atr = atr_nz(mid_h, mid_l, mid_c, 14)
+    atr_ref = _rolling_mean(atr, vol_size_lookback) if vol_size != "off" else None
     weights = gaussian_weights(8.0, KERNEL_LENGTH)
     denominator = float(weights.sum())
     candles = _mid_candles(times, bid, ask)
@@ -285,6 +367,7 @@ def run_bidask_backtest(
     def mark(index: int) -> float:
         total = cash_equity()
         for held in positions:
+            total += held.partial_gross
             if held.side == "buy":
                 total += (float(bid[index, 3]) - held.entry) * held.ounces
             else:
@@ -303,7 +386,7 @@ def run_bidask_backtest(
             for held in positions:
                 closed = None
                 if index > held.entry_index:
-                    closed = _exit_on_bar(held, bid[index], ask[index], exit_index=index, exit_time=stamp.isoformat())
+                    closed = _manage_exit(held, bid[index], ask[index], index, stamp.isoformat(), exit_cfg)
                 if closed is None:
                     still_open.append(held)
                     continue
@@ -417,6 +500,8 @@ def run_bidask_backtest(
             ct_now = "skip"
         if regime_mode == "vol_half_size" and is_high_vol:
             risk_now = risk_now / Decimal("2")
+        if atr_ref is not None and index > 0:
+            risk_now = risk_now * _vol_size_scale(vol_size, float(atr[index - 1]), float(atr_ref[index - 1]))
         if regime_mode == "vol_wider_stop" and is_high_vol:
             atr_mult_now = high_vol_atr_multiple
         if open_mode == "flow_1h" and in_930_1030:
@@ -485,6 +570,8 @@ def run_bidask_backtest(
                     near_touch_atr=near_touch_atr,
                     required_side=positions[0].side if positions else None,
                     info=info,
+                    target_scale=target_scale,
+                    entry_bar_stop_out=entry_bar_breach == "stop_out",
                 )
                 if info is not None:
                     _record_open_attempt(
@@ -501,6 +588,15 @@ def run_bidask_backtest(
                             skipped_session += 1
                     elif opened[0] == "blocked_flow":
                         skipped_flow += 1
+                elif opened[0] == "opened" and isinstance(opened[1], _Position) and opened[1].stopped_on_entry:
+                    pos = opened[1]
+                    loss, record = _finish(pos, pos.stop, "entry_bar_stop", False, index, stamp.isoformat())
+                    realized += loss
+                    trades.append(record)
+                    completed += 1
+                    closed_this_bar = True
+                    if pos.counter_trend:
+                        counter_trend_opened += 1
                 elif opened[0] == "opened" and isinstance(opened[1], _Position):
                     positions.append(opened[1])
                     if opened[1].counter_trend:
@@ -607,6 +703,11 @@ def run_bidask_backtest(
         "near_touch_atr": near_touch_atr,
         "max_positions": max_positions,
         "same_bar_reentry": same_bar_reentry,
+        "exit_management": dataclasses.asdict(exit_cfg),
+        "entry_bar_breach": entry_bar_breach,
+        "target_scale": target_scale,
+        "vol_size": vol_size,
+        "atr_multiple": atr_multiple,
         "missed_setups": missed,
         "entry_diag": entry_diag,
         "ambiguous_bars": ambiguous,
@@ -650,6 +751,8 @@ def _maybe_open(
     near_touch_atr: float = 0.0,
     required_side: str | None = None,
     info: dict[str, object] | None = None,
+    target_scale: float = 1.0,
+    entry_bar_stop_out: bool = False,
 ) -> tuple[str, _Position | None]:
     if atr <= 0 or history.shape[0] < KERNEL_LENGTH - 1:
         return "skipped", None
@@ -690,7 +793,8 @@ def _maybe_open(
         info.update(risk=float(risk_fraction))
     return _build_position(
         index, stamp, side, fill, atr, equity, completed, risk_fraction, costs, bid_bar, ask_bar,
-        remaining_daily, atr_multiple, is_counter,
+        remaining_daily, atr_multiple, is_counter, target_scale=target_scale,
+        entry_bar_stop_out=entry_bar_stop_out,
     )
 
 
@@ -710,6 +814,8 @@ def _build_position(
     atr_multiple: float,
     is_counter: bool,
     force_min_lot: bool = False,
+    target_scale: float = 1.0,
+    entry_bar_stop_out: bool = False,
 ) -> tuple[str, _Position | None]:
     """Size, stop, and target a fill. Shared by live-path entries and hypothetical simulation."""
 
@@ -755,15 +861,14 @@ def _build_position(
         return "skipped_daily_precheck", None
     ounces = lots * costs.contract_oz
     stop = fill - distance if side == "buy" else fill + distance
-    if side == "buy" and float(bid_bar[2]) <= stop:
-        return "skipped", None
-    if side == "sell" and float(ask_bar[1]) >= stop:
+    breached = (side == "buy" and float(bid_bar[2]) <= stop) or (side == "sell" and float(ask_bar[1]) >= stop)
+    if breached and not entry_bar_stop_out:
         return "skipped", None
     margin = float(decision.margin or Decimal("0"))
     if margin <= 0:
         return "skipped", None
     rate = rate_for_completed_count(completed)
-    target_pnl = float(rate * _money(margin))
+    target_pnl = float(rate * _money(margin)) * target_scale
     move = target_pnl / ounces
     target = fill + move if side == "buy" else fill - move
     return "opened", _Position(
@@ -775,10 +880,14 @@ def _build_position(
         target=target,
         entry_index=index,
         entry_time=stamp.isoformat(),
-        rate=float(rate),
+        rate=float(rate) * target_scale,
         margin=margin,
         commission=2.0 * lots * costs.commission_per_side_per_lot,
         counter_trend=is_counter,
+        atr=atr,
+        initial_stop=stop,
+        max_favourable=fill,
+        stopped_on_entry=breached,
     )
 
 
@@ -866,6 +975,101 @@ def _sell_fill(
     return None
 
 
+def _rolling_mean(values: np.ndarray, window: int) -> np.ndarray:
+    """Trailing mean over `window` finite values ending at each index (NaN until the window fills)."""
+    finite = np.isfinite(values)
+    csum = np.cumsum(np.where(finite, values, 0.0))
+    ccount = np.cumsum(finite.astype(np.int64))
+    out = np.full(values.shape[0], np.nan)
+    if values.shape[0] > window:
+        total = csum[window:] - csum[:-window]
+        count = ccount[window:] - ccount[:-window]
+        with np.errstate(invalid="ignore", divide="ignore"):
+            out[window:] = np.where(count >= window // 2, total / np.maximum(count, 1), np.nan)
+    return out
+
+
+def _vol_size_scale(mode: str, atr_now: float, atr_ref: float) -> Decimal:
+    if not (np.isfinite(atr_now) and np.isfinite(atr_ref)) or atr_now <= 0 or atr_ref <= 0:
+        return Decimal("1")
+    ratio = atr_ref / atr_now
+    low, high = {"inverse": (0.5, 1.5), "cut_high": (0.5, 1.0), "boost_low": (1.0, 1.5)}[mode]
+    return Decimal(str(round(min(high, max(low, ratio)), 4)))
+
+
+def _manage_exit(
+    position: _Position,
+    bid_bar: np.ndarray,
+    ask_bar: np.ndarray,
+    exit_index: int,
+    exit_time: str,
+    cfg: _ExitConfig,
+) -> tuple[float, dict[str, object]] | None:
+    """One bar of exit handling. With no exit option on this is exactly `_exit_on_bar`.
+
+    Order of events inside a bar is unknown, so stop moves (breakeven / trail) only take effect from
+    the next bar, and a partial take-profit that shares a bar with the stop is only taken when the
+    candle path reaches it first (the same `resolve_protective` rule the fixed stop and target use).
+    """
+
+    if not cfg.active:
+        return _exit_on_bar(position, bid_bar, ask_bar, exit_index=exit_index, exit_time=exit_time)
+    sign = 1 if position.side == "buy" else -1
+    prices = bid_bar if position.side == "buy" else ask_bar
+    o, h, low, c = (float(prices[0]), float(prices[1]), float(prices[2]), float(prices[3]))
+    target_distance = abs(position.target - position.entry)
+    if cfg.partial_fraction > 0 and not position.partial_done:
+        close_lots = math.floor(position.lots * cfg.partial_fraction / cfg.lot_step + 1e-9) * cfg.lot_step
+        if close_lots < cfg.min_lot - 1e-9 or position.lots - close_lots < cfg.min_lot - 1e-9:
+            position.partial_done = True  # too small to split: runs as a single position
+        else:
+            level = position.entry + sign * cfg.partial_at * target_distance
+            first = resolve_protective(sign, o, h, low, c, position.stop, level)
+            if first is not None and first.kind in {"stop", "stop_gap"}:
+                return _finish(position, first.price, "stop", first.ambiguous, exit_index, exit_time)
+            if first is not None and first.kind in {"target", "target_gap"}:
+                fraction = close_lots / position.lots
+                position.partial_gross += sign * (first.price - position.entry) * position.ounces * fraction
+                position.ounces *= 1.0 - fraction
+                position.partial_lots = round(close_lots, 6)
+                position.partial_done = True
+                if cfg.partial_move_breakeven:
+                    _tighten(position, position.entry)
+    closed = _exit_on_bar(position, bid_bar, ask_bar, exit_index=exit_index, exit_time=exit_time)
+    if closed is not None:
+        return closed
+    favourable = h if sign > 0 else low
+    position.max_favourable = max(position.max_favourable, favourable) if sign > 0 else min(
+        position.max_favourable, favourable
+    )
+    travelled = sign * (position.max_favourable - position.entry)
+    if target_distance > 0:
+        if cfg.breakeven_at > 0 and travelled >= cfg.breakeven_at * target_distance:
+            _tighten(position, position.entry)
+        if cfg.trail_atr > 0 and travelled >= cfg.trail_start * target_distance:
+            _tighten(position, position.max_favourable - sign * cfg.trail_atr * position.atr)
+    return None
+
+
+def _tighten(position: _Position, new_stop: float) -> None:
+    """Move the stop only in the protective direction, and never through the target."""
+    if position.side == "buy":
+        better = new_stop > position.stop and new_stop < position.target
+    else:
+        better = new_stop < position.stop and new_stop > position.target
+    if better:
+        position.stop = new_stop
+        position.stop_moved = True
+
+
+def _finish(
+    position: _Position, price: float, reason: str, ambiguous: bool, exit_index: int, exit_time: str
+) -> tuple[float, dict[str, object]]:
+    pnl = _pnl(position, price)
+    resolution = "stop_first_same_bar" if ambiguous else "bar_path"
+    return pnl, _trade(position, price, reason, ambiguous, pnl, resolution, reason, exit_time, exit_index)
+
+
 def _exit_on_bar(
     position: _Position,
     bid_bar: np.ndarray,
@@ -916,7 +1120,7 @@ def _pnl(position: _Position, exit_price: float) -> float:
         gross = (exit_price - position.entry) * position.ounces
     else:
         gross = (position.entry - exit_price) * position.ounces
-    return gross - position.commission
+    return gross + position.partial_gross - position.commission
 
 
 def _trade(
@@ -938,7 +1142,10 @@ def _trade(
         "exit_index": exit_index,
         "entry": position.entry,
         "exit": exit_price,
-        "stop_distance": abs(position.entry - position.stop),
+        "stop_distance": abs(position.entry - (position.initial_stop or position.stop)),
+        "stop_moved": position.stop_moved,
+        "partial_pnl": position.partial_gross,
+        "partial_lots": position.partial_lots,
         "target_distance": abs(position.target - position.entry) if position.has_target else None,
         "reason": reason,
         "ambiguous_path": ambiguous,
