@@ -442,3 +442,29 @@ def test_tick_band_report_describes_shapes_without_inventing_values() -> None:
     }
     assert report["tickCost"] == {"present": True, "type": "str"}
     assert report["lotSize"] == "absent"
+
+
+
+def test_closed_bars_for_15m_1h_and_4h_drop_the_forming_bar() -> None:
+    """Same recorded barDetails shape as M5, with UTC-aligned stamps for each resolution."""
+
+    now = datetime(2026, 11, 30, 19, 18, tzinfo=UTC)
+    cases = {
+        "15m": (15 * 60 * 1000, datetime(2026, 11, 30, 18, 30, tzinfo=UTC), 4),
+        "1H": (60 * 60 * 1000, datetime(2026, 11, 30, 16, 0, tzinfo=UTC), 4),
+        "4H": (4 * 60 * 60 * 1000, datetime(2026, 11, 30, 4, 0, tzinfo=UTC), 4),
+    }
+    for resolution, (step, start, count) in cases.items():
+        rows = bars(start, count, step_ms=step)
+        closed = confirm_closed_bars(history_payload(rows), now, resolution)
+        # last bar is still forming at 19:18 for a 19:15 15m / 19:00 1H / 16:00 4H open.
+        assert closed.dropped_forming == 1
+        assert len(closed.bars) == count - 1
+        assert all(bar["complete"] is True for bar in closed.bars)
+
+
+def test_off_grid_15m_bar_is_refused() -> None:
+    rows = [{"t": 1_764_500_400_123, "o": 1.0, "h": 1.0, "l": 1.0, "c": 1.0}]
+    with pytest.raises(DataRefused) as exc:
+        confirm_closed_bars(history_payload(rows), NOW, "15m")
+    assert exc.value.reason == "bar_off_grid"

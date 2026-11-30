@@ -128,16 +128,27 @@ def check_demo_account(payload: object, expected_id: str) -> AccountCheck:
     return AccountCheck(True, "demo_active", account_id=str(expected_id), currency=currency, status="ACTIVE")
 
 
+# TradeLocker history resolutions used by the chart and the closed-bar feed.
+# 1-minute remains unsupported here until a dedicated task asks for it.
+HISTORY_RESOLUTIONS: dict[str, int] = {
+    "5m": 5 * 60 * 1000,
+    "15m": 15 * 60 * 1000,
+    "1H": 60 * 60 * 1000,
+    "4H": 4 * 60 * 60 * 1000,
+}
+
+
 def parse_history(payload: object, resolution: str) -> dict[str, object]:
     """Parse GET /trade/history. Bars are returned incomplete on purpose.
 
     The schema does not prove that ``t`` is the open rather than another stamp,
     and a request with ``to`` in the future can include the forming bar. This
-    parser never marks a broker bar closed.
+    parser never marks a broker bar closed. Supported resolutions are 5m, 15m,
+    1H and 4H (TradeLocker's spellings).
     """
 
-    if resolution != "5m":
-        return {"ok": False, "reason": "resolution_not_m5", "bars": []}
+    if resolution not in HISTORY_RESOLUTIONS:
+        return {"ok": False, "reason": "resolution_unsupported", "bars": []}
     if not isinstance(payload, dict) or payload.get("s") != "ok":
         return {"ok": False, "reason": "unusable_history", "bars": []}
     body = payload.get("d")

@@ -49,3 +49,7 @@ check_untyped_defs = true
 [[tool.mypy.overrides]]
 module = "numpy.*"
 ignore_missing_imports = true
+
+
+[tool.setuptools.package-data]
+ashtar_bot = ["py.typed", "chart_static/*"]

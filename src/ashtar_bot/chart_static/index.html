@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ASHTAR — XAUUSD (read-only)</title>
+  <style>
+    :root { --bg:#0b120d; --panel:#121a14; --text:#d4e8d6; --muted:#7a9a7e; --green:#2ecc71; --red:#e74c3c; --teal:#2aa8a8; --amber:#f1c40f; }
+    * { box-sizing: border-box; }
+    html, body { margin:0; height:100%; background:var(--bg); color:var(--text); font-family: ui-sans-serif, system-ui, sans-serif; }
+    header { display:flex; flex-wrap:wrap; gap:12px 24px; align-items:center; padding:10px 16px; background:var(--panel); border-bottom:1px solid #1c2a1f; }
+    h1 { font-size:16px; margin:0; letter-spacing:.04em; font-weight:600; }
+    .badge { font-size:12px; padding:3px 8px; border-radius:999px; background:#1c2a1f; color:var(--muted); }
+    .badge.ok { color:var(--green); background:#102416; }
+    .badge.bad { color:var(--red); background:#2a1212; }
+    .badge.warn { color:var(--amber); background:#2a2410; }
+    .meta { font-size:13px; color:var(--muted); display:flex; flex-wrap:wrap; gap:12px; }
+    .meta strong { color:var(--text); font-weight:600; }
+    #chart { height: calc(100% - 86px); }
+    #banner { display:none; padding:8px 16px; font-size:13px; background:#2a1212; color:#f5c6c6; }
+    #banner.show { display:block; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>ASHTAR XAUUSD</h1>
+    <span class="badge" id="mode">read-only · no orders</span>
+    <span class="badge" id="health">health…</span>
+    <span class="badge" id="bias">bias…</span>
+    <div class="meta">
+      <span>TF <strong id="tf">15m</strong></span>
+      <span>Bid <strong id="bid">—</strong></span>
+      <span>Ask <strong id="ask">—</strong></span>
+      <span>Last closed <strong id="lastbar">—</strong></span>
+      <span>Quote <strong id="quotetime">—</strong></span>
+    </div>
+  </header>
+  <div id="banner"></div>
+  <div id="chart"></div>
+  <script src="/static/lightweight-charts.standalone.production.js"></script>
+  <script src="/static/chart.js"></script>
+</body>
+</html>

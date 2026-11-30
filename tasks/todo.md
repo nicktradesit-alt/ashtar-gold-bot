@@ -126,6 +126,27 @@ Claimed: Claude (claude/read-only-client). Status: `ashtar shadow` and `scripts/
 
 ---
 
+## Task L1: Live TradeLocker chart and multi-timeframe feed (read-only)
+Claimed: Grok (grok/tl-feed-chart)
+
+**Description:** Widen `parse_history` / `confirm_closed_bars` to 15m, 1H and 4H, add a closed-bar feed and quote poller that fail closed on auth loss or staleness, and serve a local TradingView Lightweight Charts page of XAUUSD candles from the demo account (NWE snapshot bands, 1h EMA 25/50, 1h+4h bias). No orders. Depends on the merged Task 1–6 client (PR #2).
+
+**Acceptance criteria:**
+- [x] History parser accepts 15m/1H/4H and still never marks a bar closed; close confirmation is separate and grid-aligned
+- [x] Health check: stale quotes/bars and auth errors fail closed
+- [x] `ashtar chart` serves a local read-only page; `ashtar chart --once` prints a redacted snapshot
+- [x] Fixture tests use recorded-shape payloads with made-up prices and no secrets
+
+**Verification:**
+- [x] `.venv/bin/pytest` (268 passed), `.venv/bin/ruff check src tests` (17), `.venv/bin/mypy` (8, all in historical_backtest.py): no new errors vs the 632c37f baseline
+- [x] Live demo check on account 1937926 (2026-11-30, America/New_York): feed healthy, real XAUUSD quote and closed 15m bars; screenshot at `/workspace/ashtar/chart_screenshot.png`
+
+**Dependencies:** Tasks 1–3 (merged in PR #2)
+**Files likely touched:** `src/ashtar_bot/broker.py`, `src/ashtar_bot/tl_reader.py`, `src/ashtar_bot/tl_feed.py`, `src/ashtar_bot/chart_server.py`, `src/ashtar_bot/cli.py`, `tests/`, `docs/RUN_ON_YOUR_MAC.md`, `tasks/todo.md`
+**Estimated scope:** M
+
+---
+
 ## Task 7: Demo-only arming token replacing the constant latch
 
 **Description:** Replace `BROKER_TRANSMISSION_ENABLED` with an `ArmingToken` that can be created only from a passing live preflight result in the same process, the demo REST base, an `AccountCheck` with reason `demo_active`, a recorded D3 decision (`qty_unit: "lots" | "units"`), and an explicit `--arm-demo` CLI flag. It is never serialized, and a restart starts disarmed. `transmit()` requires the token. Update the dashboard `/api/arm` route to report status only.

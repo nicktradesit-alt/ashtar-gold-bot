@@ -171,15 +171,17 @@ def test_account_type_must_be_lowercase_demo_and_active() -> None:
     assert inactive.reason == "account_not_active"
 
 
-def test_history_parser_refuses_other_resolutions_and_never_marks_bars_closed() -> None:
+def test_history_parser_accepts_chart_resolutions_and_never_marks_bars_closed() -> None:
     payload = {"s": "ok", "d": {"barDetails": [{"t": 1, "o": 1, "h": 2, "l": 0.5, "c": 1.5, "v": 0}]}}
     refused = parse_history(payload, "1m")
-    assert refused["ok"] is False
-    parsed = parse_history(payload, "5m")
-    assert parsed["ok"] is True
-    bars = parsed["bars"]
-    assert isinstance(bars, list)
-    assert bars[0]["complete"] is False
+    assert refused["ok"] is False and refused["reason"] == "resolution_unsupported"
+    for resolution in ("5m", "15m", "1H", "4H"):
+        parsed = parse_history(payload, resolution)
+        assert parsed["ok"] is True
+        bars = parsed["bars"]
+        assert isinstance(bars, list)
+        assert bars[0]["complete"] is False
+        assert bars[0]["source"] == "tradelocker_history_unconfirmed"
 
 
 def test_order_lifecycle_fail_closed_and_idempotent_snapshot() -> None:

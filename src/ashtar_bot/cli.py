@@ -1,4 +1,7 @@
-"""Local commands. ``accounts``, ``preflight --live`` and ``shadow`` contact a broker, with GET requests only."""
+"""Local commands. ``accounts``, ``preflight --live``, ``shadow`` and ``chart`` contact a broker.
+
+Broker contact is GET-only aside from sign-in.
+"""
 
 from __future__ import annotations
 
@@ -12,6 +15,7 @@ from pathlib import Path
 from typing import TextIO
 
 from ashtar_bot.broker import EndpointRejected, demo_rest_base, redact
+from ashtar_bot.chart_server import serve
 from ashtar_bot.models import Candle, FillModel, ModificationFlags, StrategyParams
 from ashtar_bot.preflight import live_preflight, preflight
 from ashtar_bot.report import build_report
@@ -21,7 +25,8 @@ from ashtar_bot.shadow import run_shadow
 from ashtar_bot.simulate import prepare
 from ashtar_bot.synthetic import SYNTHETIC_BARS, synthetic_candles
 from ashtar_bot.tl_client import AuthLost, Credentials, ReadClient, Transport, UpstreamError
-from ashtar_bot.tl_reader import read_account
+from ashtar_bot.tl_feed import LiveFeed
+from ashtar_bot.tl_reader import DataRefused, read_account
 
 
 def main(
@@ -56,6 +61,17 @@ def main(
     shadow.add_argument("--log", default=None, help="JSONL log path (default: data/runtime/shadow-<date>.jsonl)")
     accounts = sub.add_parser("accounts", help="read-only sign-in with TL_EMAIL, TL_PASSWORD, TL_SERVER")
     accounts.add_argument("--url", default="https://demo.tradelocker.com")
+    chart = sub.add_parser("chart", help="read-only live XAUUSD chart from TradeLocker demo data")
+    chart.add_argument("--url", default="https://demo.tradelocker.com")
+    chart.add_argument("--account-id", default="1937926")
+    chart.add_argument(
+        "--symbol", dest="symbol_name", default=None,
+        help="exact symbol name if more than one gold CFD exists",
+    )
+    chart.add_argument("--timeframe", default="15m", choices=["5m", "15m", "1H", "4H"])
+    chart.add_argument("--host", default="127.0.0.1")
+    chart.add_argument("--port", type=int, default=8765)
+    chart.add_argument("--once", action="store_true", help="print one JSON snapshot and exit (no web server)")
     args = parser.parse_args(list(argv) if argv is not None else None)
     out = stdout or sys.stdout
     incoming = stdin or sys.stdin
@@ -69,6 +85,8 @@ def main(
             return _accounts(args.url, out, transport)
         if args.command == "shadow":
             return _shadow(args, out, transport)
+        if args.command == "chart":
+            return _chart(args, out, transport)
         if args.command == "preflight" and args.live:
             return _live_preflight(args, out, transport)
         payload = _read_payload(incoming) if args.stdin_json else {}
@@ -164,6 +182,46 @@ def _shadow(args: argparse.Namespace, out: TextIO, transport: Transport | None) 
     json.dump(summary, out)
     out.write("\n")
     return 0 if summary.get("ok") else 1
+
+
+def _chart(args: argparse.Namespace, out: TextIO, transport: Transport | None) -> int:
+    demo_rest_base(args.url)
+    try:
+        client = ReadClient(args.url, Credentials.from_env(), transport=transport)
+        client.login()
+        feed = LiveFeed.connect(
+            client,
+            account_id=args.account_id,
+            symbol_name=args.symbol_name,
+            chart_timeframe=args.timeframe,
+        )
+    except (AuthLost, UpstreamError, DataRefused) as exc:
+        json.dump({"ok": False, "orders_sent": False, "error": str(exc)}, out)
+        out.write("\n")
+        return 1
+    if args.once:
+        json.dump(feed.snapshot(), out)
+        out.write("\n")
+        return 0 if feed.health().ok else 1
+    message = None
+
+    def ready(host: str, port: int) -> None:
+        nonlocal message
+        message = f"http://{host}:{port}"
+        print(f"Read-only chart at {message}  (Ctrl-C to stop; no orders are sent)", file=sys.stderr, flush=True)
+
+    server, service = serve(feed, host=args.host, port=args.port, ready=ready)
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        service.stop()
+        server.shutdown()
+        server.server_close()
+    json.dump({"ok": True, "orders_sent": False, "stopped": True, "url": message}, out)
+    out.write("\n")
+    return 0
 
 
 def _read_payload(stdin: TextIO) -> dict[str, object]:

@@ -19,7 +19,7 @@ from dataclasses import dataclass, replace
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 
-from ashtar_bot.broker import AccountCheck, check_demo_account, parse_history
+from ashtar_bot.broker import HISTORY_RESOLUTIONS, AccountCheck, check_demo_account, parse_history
 from ashtar_bot.risk import InstrumentSpec, parse_instrument, tick_band_report
 from ashtar_bot.tl_client import ReadClient, UpstreamError
 
@@ -226,15 +226,20 @@ def parse_quote(payload: object, received_at: datetime) -> Quote:
     return Quote(bid=bid, ask=ask, received_at=received_at.astimezone(UTC))
 
 
-def confirm_closed_bars(payload: object, now: datetime) -> ClosedBars:
-    """Keep only M5 bars that are certainly closed at ``now``.
+def confirm_closed_bars(payload: object, now: datetime, resolution: str = "5m") -> ClosedBars:
+    """Keep only bars that are certainly closed at ``now``.
 
-    The reference doesn't say whether ``t`` is the bar's open or close. A bar is
-    kept only once ``t + 5 minutes`` has passed, which is safe either way: if
-    ``t`` is the close, the newest closed bar simply arrives one bar later.
+    ``resolution`` is a TradeLocker spelling (5m, 15m, 1H, 4H). The reference
+    doesn't say whether ``t`` is the bar's open or close. A bar is kept only
+    once ``t + period`` has passed, which is safe either way: if ``t`` is the
+    close, the newest closed bar simply arrives one bar later. Timestamps must
+    sit on the UTC grid for that period.
     """
 
-    parsed = parse_history(payload, "5m")
+    period = HISTORY_RESOLUTIONS.get(resolution)
+    if period is None:
+        raise DataRefused("resolution_unsupported", resolution)
+    parsed = parse_history(payload, resolution)
     if not parsed.get("ok"):
         raise DataRefused(str(parsed.get("reason")))
     raw = parsed.get("bars")
@@ -244,14 +249,15 @@ def confirm_closed_bars(payload: object, now: datetime) -> ClosedBars:
     dropped = 0
     gaps = 0
     previous: int | None = None
+    grid_reason = "bar_off_m5_grid" if resolution == "5m" else "bar_off_grid"
     for bar in rows:
         stamp = bar["t"]
-        if not isinstance(stamp, int) or stamp % M5_MS != 0:
-            raise DataRefused("bar_off_m5_grid", str(stamp))
+        if not isinstance(stamp, int) or stamp % period != 0:
+            raise DataRefused(grid_reason, str(stamp))
         if previous is not None:
             if stamp <= previous:
                 raise DataRefused("bar_order_or_duplicate", str(stamp))
-            if stamp - previous > M5_MS:
+            if stamp - previous > period:
                 gaps += 1
         previous = stamp
         prices = [bar["o"], bar["h"], bar["l"], bar["c"]]
@@ -260,7 +266,7 @@ def confirm_closed_bars(payload: object, now: datetime) -> ClosedBars:
         o, h, low, c = (float(p) for p in prices)
         if h < max(o, c, low) or low > min(o, c, h):
             raise DataRefused("bar_range_invalid", str(stamp))
-        if stamp + M5_MS > now_ms:
+        if stamp + period > now_ms:
             dropped += 1
             continue
         kept.append({**bar, "complete": True, "source": "tradelocker_history_closed_by_time"})
