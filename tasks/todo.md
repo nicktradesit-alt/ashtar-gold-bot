@@ -26,6 +26,7 @@ Claimed: Claude (claude/read-only-client). Status: code and tests done; manual c
 ## Task 2: `/trade/config` column mapping and real GOLD instrument parsing
 
 Claimed: Claude (claude/read-only-client). Status: code and tests done in `tl_reader.py`; check against a real account pending.
+Live run on the GatesFX demo (XAUUSD id 13660): everything passed except `tick_band_missing`. Preflight now reports `instrument_diagnostics` (the exact shape of `tickSize`/`tickCost`) and `shadow_mode`; shadow runs signals-only (no sizing, no virtual trades) when the spec is the only problem. Next: read the recorded `instrument.json` and parse whatever GatesFX actually sends.
 
 **Description:** Read `GET /trade/config` and use its column names with `broker.normalize_rows` for positions, orders and accounts. Find the GOLD `tradableInstrumentId` and `routeId` from `GET /trade/accounts/{id}/instruments`, then read `GET /trade/instruments/{id}` into `risk.parse_instrument` with `source="gatesfx_demo"` instead of the `EXAMPLE_ONLY_NOT_A_GATESFX_SPEC` fixture. Record rate limits from the config.
 

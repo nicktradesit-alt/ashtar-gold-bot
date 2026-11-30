@@ -260,7 +260,7 @@ class Broker:
         path = url.split("/backend-api", 1)[1].split("?", 1)[0]
         self.calls.append((method, url))
         if path == "/auth/jwt/token":
-            expire = (NOW + timedelta(hours=1)).isoformat().replace("+00:00", "Z")
+            expire = (NOW + timedelta(days=3650)).isoformat().replace("+00:00", "Z")
             return 201, json.dumps({"accessToken": "a", "refreshToken": "r", "expireDate": expire}).encode()
         if path not in self.routes:
             return 404, b"{}"
@@ -386,3 +386,59 @@ def test_read_account_for_nasdaq() -> None:
     result = read_account(client_for(Broker(routes)), market="nasdaq", clock=lambda: NOW)
     assert result.problems == (), result.problems
     assert result.market == "nasdaq" and result.instrument is not None and result.instrument.name == "US100"
+
+
+# --- missing or unusable tick bands --------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "tick_size",
+    [
+        [],
+        [{"tickSize": 0.01}],
+        [{"leftRangeLimit": 999999, "tickSize": 0.01}],
+        [{"leftRangeLimit": 0, "tickSize": None}],
+    ],
+)
+def test_unusable_tick_bands_allow_signals_only_and_explain_why(tick_size: list[object]) -> None:
+    from ashtar_bot.preflight import live_preflight
+
+    routes = healthy_routes()
+    details = details_payload()
+    details["d"]["tickSize"] = tick_size  # type: ignore[index]
+    routes["/trade/instruments/316"] = details
+    result = read_account(client_for(Broker(routes)), clock=lambda: NOW)
+    assert result.spec is None and result.problems == ("tick_band_missing",)
+    assert result.spec_problem == "tick_band_missing" and result.signal_only_ready()
+    diag = result.spec_diagnostics
+    assert diag is not None and diag["tickSize"]["selected"] is None  # type: ignore[index]
+    assert diag["tickCost"]["selected"] == "1"  # type: ignore[index]
+    report = live_preflight(result, "https://demo.tradelocker.com/backend-api")
+    assert report["shadow_mode"] == "signals_only"
+    assert report["checks_passing_except_contact"] is False and report["ready_for_arming"] is False
+    assert report["instrument_diagnostics"] == diag
+
+
+def test_signals_only_is_refused_when_anything_else_is_wrong() -> None:
+    routes = healthy_routes()
+    details = details_payload()
+    details["d"]["tickSize"] = []  # type: ignore[index]
+    routes["/trade/instruments/316"] = details
+    routes["/trade/accounts"] = {"s": "ok", "d": [{"id": "77", "type": "live", "status": "ACTIVE", "currency": "USD"}]}
+    result = read_account(client_for(Broker(routes)), clock=lambda: NOW)
+    assert "not_demo" in result.problems
+    assert not result.signal_only_ready()
+
+
+def test_tick_band_report_describes_shapes_without_inventing_values() -> None:
+    from ashtar_bot.risk import tick_band_report
+
+    report = tick_band_report(
+        {"s": "ok", "d": {"tickSize": [{"leftRangeLimit": 0, "tickSize": "0.01"}], "tickCost": "1"}}, Decimal("2600")
+    )
+    assert report["tickSize"] == {
+        "present": True, "type": "list", "count": 1, "item_keys": ["leftRangeLimit", "tickSize"],
+        "unreadable_items": 0, "lowest_left_range_limit": "0", "covers_price": True, "selected": "0.01",
+    }
+    assert report["tickCost"] == {"present": True, "type": "str"}
+    assert report["lotSize"] == "absent"

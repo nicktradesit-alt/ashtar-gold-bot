@@ -20,7 +20,7 @@ from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 
 from ashtar_bot.broker import AccountCheck, check_demo_account, parse_history
-from ashtar_bot.risk import InstrumentSpec, parse_instrument
+from ashtar_bot.risk import InstrumentSpec, parse_instrument, tick_band_report
 from ashtar_bot.tl_client import ReadClient, UpstreamError
 
 M5_MS = 5 * 60 * 1000
@@ -281,6 +281,21 @@ class AccountRead:
     quote: Quote | None
     closed_bars: ClosedBars | None
     problems: tuple[str, ...]
+    spec_problem: str | None = None
+    spec_diagnostics: dict[str, object] | None = None
+
+    def signal_only_ready(self) -> bool:
+        """True when everything but the contract spec is usable: enough for shadow signals, never for orders."""
+
+        return (
+            self.spec is None
+            and self.spec_problem is not None
+            and set(self.problems) == {self.spec_problem}
+            and self.account.ok
+            and self.instrument is not None
+            and self.quote is not None
+            and self.closed_bars is not None
+        )
 
 
 def read_account(
@@ -334,6 +349,8 @@ def read_account(
         problems.append(_reason(exc))
 
     spec: InstrumentSpec | None = None
+    spec_problem: str | None = None
+    spec_diagnostics: dict[str, object] | None = None
     quote: Quote | None = None
     closed: ClosedBars | None = None
     if gold is not None:
@@ -351,13 +368,18 @@ def read_account(
             elif account.currency is None:
                 problems.append("account_currency_unknown")
             else:
-                spec = parse_market_spec(
-                    raw["instrument"],
-                    gold,
-                    price=Decimal(str(quote.ask)),
-                    account_currency=account.currency,
-                    source="tradelocker_instrument_details",
-                )
+                try:
+                    spec = parse_market_spec(
+                        raw["instrument"],
+                        gold,
+                        price=Decimal(str(quote.ask)),
+                        account_currency=account.currency,
+                        source="tradelocker_instrument_details",
+                    )
+                except DataRefused as exc:
+                    spec_problem = exc.reason
+                    spec_diagnostics = tick_band_report(raw["instrument"], Decimal(str(quote.ask)))
+                    raise
         except (DataRefused, UpstreamError) as exc:
             problems.append(_reason(exc))
         end = now()
@@ -373,7 +395,10 @@ def read_account(
             closed = confirm_closed_bars(raw["history"], end)
         except (DataRefused, UpstreamError) as exc:
             problems.append(_reason(exc))
-    return AccountRead(raw, account, acc_num, config, gold, market, spec, quote, closed, tuple(problems))
+    return AccountRead(
+        raw, account, acc_num, config, gold, market, spec, quote, closed, tuple(problems),
+        spec_problem=spec_problem, spec_diagnostics=spec_diagnostics,
+    )
 
 
 def _reason(exc: DataRefused | UpstreamError) -> str:
