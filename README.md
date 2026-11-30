@@ -34,6 +34,8 @@ The live URL is rejected. The demo URL is recognized and still does not connect.
 
 ## Historical Dukascopy backtest
 
+The 5-minute gold and Nasdaq 100 bid/ask files for 9 Nov 2025 through 8 Nov 2026 are committed under `data/dukascopy/` so backtests can run without a fresh download. They are public Dukascopy historical data, for research use. See `docs/DUKASCOPY_DATA.md`. The 1-minute gold file is not in the repository yet.
+
 `scripts/download_dukascopy_xauusd.py` downloads public Dukascopy XAUUSD bid and ask 1-minute files and keeps only complete 5-minute buckets. It does not fill gaps. `scripts/run_xauusd_backtest.py` then runs the locked snapshot rules (h=8, mult=3, red lower buy at the ask, teal upper sell at the bid, one position, 2×ATR(14) stop, 1% risk, margin schedule 50/40/30/25). The default entry timeframe is 15 minutes, aggregated from complete 5-minute groups. Five minutes and one minute are options. One-minute entries use the Dukascopy minute bid and ask, not a split of the 5-minute bars. Direction bias stays `1h+4h`: both the closed 1-hour and the closed 4-hour HyperTrend must agree. It refuses to run if the file is not labeled as that feed.
 
 The leverage, 100 oz contract, 0.01 minimum lot, and $0 commission are labeled assumptions. They are not GatesFX specifications. The run does not log in and does not send an order. A past result is not a forecast. The written summary is `reports/xauusd_dukascopy_backtest.json` and the equity chart is `reports/xauusd_equity_curve.png`.

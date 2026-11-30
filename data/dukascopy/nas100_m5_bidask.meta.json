@@ -1,0 +1,26 @@
+{
+  "source": "https://datafeed.dukascopy.com/datafeed/USATECHIDXUSD",
+  "instrument": "USATECHIDXUSD",
+  "common_name": "Nasdaq 100 CFD",
+  "sides": [
+    "BID",
+    "ASK"
+  ],
+  "native_timeframe": "1 minute",
+  "aggregated_timeframe": "5 minutes",
+  "price_scale": 1000.0,
+  "start": "2025-11-09T00:00:00+00:00",
+  "end": "2026-11-08T00:00:00+00:00",
+  "m5_bars": 105120,
+  "incomplete_m5_buckets_dropped": 0,
+  "download_errors": [],
+  "gaps": [],
+  "unexpected_gap_count": 0,
+  "prices_are_real_feed": true,
+  "synthetic_fill": false,
+  "price_range_bid_close": {
+    "min": 22798.631,
+    "max": 31360.754
+  },
+  "also_written_as": "nas100_m5_bidask.npz"
+}
