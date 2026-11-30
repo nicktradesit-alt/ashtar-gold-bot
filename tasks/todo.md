@@ -231,6 +231,21 @@ Claimed: Claude (claude/read-only-client). Status: done; real-account check pend
 
 ---
 
+## Task Z1: Bot zoo, Nick Trades scalper and refinement loop
+Claimed: Claude (claude/bot-zoo). Status: built and tested on synthetic data; the real run needs the Dukascopy M5 and M1 downloads on the owner's machine.
+
+**Description:** Compare every bot side by side without changing any of them. `bot_zoo.py` registers the original bots (README locked rule 1h and 1h+4h, engine defaults 1h and 1h+4h, HyperTrend flip variants) plus new named variants, and `nick_hft.py` adds a Nick Trades HyperTrend scalper (15m+5m structure, 1-minute entries) with variants. `scripts/run_bot_zoo.py` backtests them all on the same year, splits each by half, ranks them (both halves profitable, drawdown <= 27%) and explains missed trades. `scripts/refine_bots.py` tries one-setting changes, picks on the first half, keeps only those that also win on the second half, and appends them to `reports/bot_zoo/discovered.json`.
+
+**Acceptance criteria:**
+- [x] Existing bots unchanged; new variants are separate named entries; discovered bots are append-only (tests)
+- [x] Scalper is causal (test: changing later prices doesn't change earlier trades) and books the stop when a bar hits both levels
+- [x] Leaderboard, per-bot JSON and missed-trade tables written; refinement log appended
+- [ ] Real run on the downloaded gold M5 and M1 data
+
+**Files touched:** `src/ashtar_bot/bot_zoo.py`, `nick_hft.py`, `market_research.py`, `scripts/run_bot_zoo.py`, `scripts/refine_bots.py`, `tests/test_bot_zoo.py`
+
+---
+
 ## Task R2: Backtest accounting and news-spike entry-bar stop-outs (research)
 Claimed: Grok (grok/news-spike-stopouts)
 Status: done (merged in PR #3; release-skip default follow-up in `grok/release-skip-default`)
