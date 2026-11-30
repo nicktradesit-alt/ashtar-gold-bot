@@ -6,19 +6,21 @@ Plan: `tasks/plan.md`. The standard checks for every task are `.venv/bin/pytest`
 
 ## Task 1: Read-only demo HTTP client and auth
 
+Claimed: Claude (claude/read-only-client). Status: code and tests done; manual check on a real demo account pending.
+
 **Description:** Add `src/ashtar_bot/tl_client.py` with a `ReadClient` that logs in with `POST /auth/jwt/token` (email, password, server read from `TL_EMAIL`, `TL_PASSWORD`, `TL_SERVER`), holds the access and refresh tokens in memory, refreshes before expiry, and can issue only the GET endpoints in `preflight.READ_ONLY_ENDPOINTS`. The base URL always comes from `demo_rest_base()`. The transport is injected, so tests use a fake.
 
 **Acceptance criteria:**
-- [ ] Any method other than GET, or any path outside the allowlist, raises before a socket opens
-- [ ] Tokens, email and password never appear in logs, exceptions or `repr` (checked with `redact()` and a test that greps the captured logs)
-- [ ] A failed refresh halts with `auth_lost`; it does not loop on login
+- [x] Any method other than GET, or any path outside the allowlist, raises before a socket opens
+- [x] Tokens, email and password never appear in logs, exceptions or `repr` (a test checks repr, errors, CLI output and captured logs)
+- [x] A failed refresh halts with `AuthLost`; it does not loop on login
 
 **Verification:**
-- [ ] Tests pass: `.venv/bin/pytest tests/test_tl_client.py`
-- [ ] Manual check: one login against your demo, then `GET /auth/jwt/all-accounts` returns 200 (needs D2)
+- [x] Tests pass: `.venv/bin/pytest tests/test_tl_client.py` (23 tests)
+- [ ] Manual check: `ashtar accounts` with `TL_EMAIL`, `TL_PASSWORD`, `TL_SERVER` set lists your demo account (needs D2)
 
 **Dependencies:** D2 (for the manual check only)
-**Files likely touched:** `src/ashtar_bot/tl_client.py`, `tests/test_tl_client.py`, `pyproject.toml` (an HTTP library, if one isn't already a dependency)
+**Files touched:** `src/ashtar_bot/tl_client.py`, `src/ashtar_bot/cli.py` (`accounts` command), `tests/test_tl_client.py`. Standard library only; no new dependency.
 **Estimated scope:** M
 
 ## Task 2: `/trade/config` column mapping and real GOLD instrument parsing

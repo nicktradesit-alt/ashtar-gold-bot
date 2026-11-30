@@ -1,4 +1,4 @@
-"""Local commands. Nothing here contacts a broker."""
+"""Local commands. Only ``accounts`` contacts a broker, and only with read-only GET requests."""
 
 from __future__ import annotations
 
@@ -19,10 +19,16 @@ from ashtar_bot.research_report import build_research_report
 from ashtar_bot.session import PaperBook
 from ashtar_bot.simulate import prepare
 from ashtar_bot.synthetic import SYNTHETIC_BARS, synthetic_candles
+from ashtar_bot.tl_client import AuthLost, Credentials, ReadClient, Transport, UpstreamError
 
 
-def main(argv: Sequence[str] | None = None, stdin: TextIO | None = None, stdout: TextIO | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="ashtar", description="Offline Gold M5 research commands")
+def main(
+    argv: Sequence[str] | None = None,
+    stdin: TextIO | None = None,
+    stdout: TextIO | None = None,
+    transport: Transport | None = None,
+) -> int:
+    parser = argparse.ArgumentParser(prog="ashtar", description="Gold M5 research commands")
     sub = parser.add_subparsers(dest="command", required=True)
     simulate = sub.add_parser("simulate")
     simulate.add_argument("--stdin-json", action="store_true")
@@ -32,6 +38,8 @@ def main(argv: Sequence[str] | None = None, stdin: TextIO | None = None, stdout:
     session.add_argument("--stdin-json", action="store_true")
     check = sub.add_parser("preflight")
     check.add_argument("--stdin-json", action="store_true")
+    accounts = sub.add_parser("accounts", help="read-only sign-in with TL_EMAIL, TL_PASSWORD, TL_SERVER")
+    accounts.add_argument("--url", default="https://demo.tradelocker.com")
     args = parser.parse_args(list(argv) if argv is not None else None)
     out = stdout or sys.stdout
     incoming = stdin or sys.stdin
@@ -41,6 +49,8 @@ def main(argv: Sequence[str] | None = None, stdin: TextIO | None = None, stdout:
             json.dump({"accepted": True, "rest_base": base, "contacted": False}, out)
             out.write("\n")
             return 0
+        if args.command == "accounts":
+            return _accounts(args.url, out, transport)
         payload = _read_payload(incoming) if args.stdin_json else {}
         if args.command == "preflight":
             raw_fixture = payload.get("fixture")
@@ -54,6 +64,31 @@ def main(argv: Sequence[str] | None = None, stdin: TextIO | None = None, stdout:
         json.dump({"ok": False, "error": str(exc)}, out)
         out.write("\n")
         return 2
+    json.dump(report, out)
+    out.write("\n")
+    return 0
+
+
+def _accounts(url: str, out: TextIO, transport: Transport | None) -> int:
+    demo_rest_base(url)
+    contacted = False
+    try:
+        client = ReadClient(url, Credentials.from_env(), transport=transport)
+        contacted = True
+        client.login()
+        payload = client.get("/auth/jwt/all-accounts")
+    except (AuthLost, UpstreamError) as exc:
+        json.dump({"ok": False, "contacted": contacted, "orders_sent": False, "error": str(exc)}, out)
+        out.write("\n")
+        return 1
+    rows = payload.get("accounts") if isinstance(payload, dict) else None
+    if not isinstance(rows, list):
+        json.dump({"ok": False, "contacted": True, "orders_sent": False, "error": "accounts list unreadable"}, out)
+        out.write("\n")
+        return 1
+    keep = ("id", "name", "currency", "status", "accNum")
+    listed = [{key: row.get(key) for key in keep} for row in rows if isinstance(row, dict)]
+    report = {"ok": True, "contacted": True, "orders_sent": False, "rest_base": client.base_url, "accounts": listed}
     json.dump(report, out)
     out.write("\n")
     return 0
