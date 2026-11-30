@@ -1,4 +1,4 @@
-"""Local commands. Only ``accounts`` contacts a broker, and only with read-only GET requests."""
+"""Local commands. Only ``accounts`` and ``preflight --live`` contact a broker, and only with read-only GET requests."""
 
 from __future__ import annotations
 
@@ -11,15 +11,16 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import TextIO
 
-from ashtar_bot.broker import EndpointRejected, demo_rest_base
+from ashtar_bot.broker import EndpointRejected, demo_rest_base, redact
 from ashtar_bot.models import Candle, FillModel, ModificationFlags, StrategyParams
-from ashtar_bot.preflight import preflight
+from ashtar_bot.preflight import live_preflight, preflight
 from ashtar_bot.report import build_report
 from ashtar_bot.research_report import build_research_report
 from ashtar_bot.session import PaperBook
 from ashtar_bot.simulate import prepare
 from ashtar_bot.synthetic import SYNTHETIC_BARS, synthetic_candles
 from ashtar_bot.tl_client import AuthLost, Credentials, ReadClient, Transport, UpstreamError
+from ashtar_bot.tl_reader import read_account
 
 
 def main(
@@ -38,6 +39,11 @@ def main(
     session.add_argument("--stdin-json", action="store_true")
     check = sub.add_parser("preflight")
     check.add_argument("--stdin-json", action="store_true")
+    check.add_argument("--live", action="store_true", help="sign in read-only and check the real account")
+    check.add_argument("--url", default="https://demo.tradelocker.com")
+    check.add_argument("--account-id", default=None)
+    check.add_argument("--gold-name", default=None, help="exact symbol name if the broker lists more than one")
+    check.add_argument("--record", default=None, help="folder to save redacted broker responses for offline tests")
     accounts = sub.add_parser("accounts", help="read-only sign-in with TL_EMAIL, TL_PASSWORD, TL_SERVER")
     accounts.add_argument("--url", default="https://demo.tradelocker.com")
     args = parser.parse_args(list(argv) if argv is not None else None)
@@ -51,6 +57,8 @@ def main(
             return 0
         if args.command == "accounts":
             return _accounts(args.url, out, transport)
+        if args.command == "preflight" and args.live:
+            return _live_preflight(args, out, transport)
         payload = _read_payload(incoming) if args.stdin_json else {}
         if args.command == "preflight":
             raw_fixture = payload.get("fixture")
@@ -92,6 +100,31 @@ def _accounts(url: str, out: TextIO, transport: Transport | None) -> int:
     json.dump(report, out)
     out.write("\n")
     return 0
+
+
+def _live_preflight(args: argparse.Namespace, out: TextIO, transport: Transport | None) -> int:
+    demo_rest_base(args.url)
+    contacted = False
+    try:
+        client = ReadClient(args.url, Credentials.from_env(), transport=transport)
+        contacted = True
+        client.login()
+        read = read_account(client, account_id=args.account_id, gold_name=args.gold_name)
+    except (AuthLost, UpstreamError) as exc:
+        json.dump({"ok": False, "contacted": contacted, "orders_sent": False, "error": str(exc)}, out)
+        out.write("\n")
+        return 1
+    report = live_preflight(read, client.base_url)
+    report["orders_sent"] = False
+    if args.record:
+        folder = Path(args.record)
+        folder.mkdir(parents=True, exist_ok=True)
+        for name, payload in read.raw.items():
+            (folder / f"{name}.json").write_text(json.dumps(redact(payload), indent=1))
+        report["recorded_to"] = str(folder)
+    json.dump(report, out)
+    out.write("\n")
+    return 0 if report["checks_passing_except_contact"] else 1
 
 
 def _read_payload(stdin: TextIO) -> dict[str, object]:
