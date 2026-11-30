@@ -486,6 +486,31 @@ Status: done
 **Files likely touched:** `reports/run_nas100_comparison.py`, `reports/nas100_backtest.md`, `reports/config_comparison.md`, `src/ashtar_bot/historical_backtest.py`, `src/ashtar_bot/market_research.py`, `tests/`, `tasks/todo.md`
 **Estimated scope:** M
 
+## Task P11c: All pinned configs on NAS100, ranked vs gold (research)
+
+Claimed: Grok (grok/nas100-all-configs)
+
+**Description:** Re-run every pinned gold-bot configuration from `reports/run_config_comparison.py` (36 unique configs), plus the published best scalper variant from PR #10, on the real Dukascopy USATECHIDXUSD bid/ask year (Nov 9 2025 – Nov 8 2026) under the same realistic test as gold (`stop_out`, $2,000 start, pinned risk, 27% halt, costs at $0 and $7/lot). Use both NAS100 research-spec assumptions from PR #11 (repo 0.1 lot / 1:20, and sensitivity 0.01 lot / 1:100) and the US cash-hours (9:30–16:00 ET) variant of each config. Rank eligible NAS100 rows with the same rule as the gold comparison, build a combined gold-vs-NAS100 table, flag that the cash-hours filter was chosen in-sample, and, if feasible, add a gold+NAS100 combined-portfolio drawdown check. Backtest research only; assumed CFD specs stay labelled; nothing arms the bot.
+
+**Acceptance criteria:**
+- [x] `reports/run_nas100_all_configs.py` writes `reports/nas100_all_configs.md` and `.json`
+- [x] Ranking uses max DD ≤ 27% and not halted; metrics match the gold comparison
+- [x] The report labels every number as a one-year backtest with assumed NAS100 CFD specs, and flags the cash-hours filter as in-sample
+- [x] Raw Dukascopy files stay out of git; no fabricated prices
+- [x] Tests, ruff and mypy introduce no new errors vs origin/main
+- [x] No engine-default change in this task
+
+**Verification:**
+- [x] `.venv/bin/pytest` (259 passed, including 8 new tests in `tests/test_nas100_all_configs.py`) after rebasing onto origin/main (PR #12). The simulate report test is sensitive to a `TL_PASSWORD` environment variable and was run with TradeLocker env vars unset.
+- [x] `.venv/bin/ruff check src tests` (17, same as origin/main)
+- [x] `.venv/bin/mypy` (8, all in historical_backtest.py, same as origin/main)
+
+**Result (2026-11-30, America/New_York):** 36 unique configs × 2 assumed NAS100 specs × 2 sessions (1,480 runs) plus the published best scalper variant, on real USATECHIDXUSD Nov 9 2025 – Nov 8 2026, stop_out, $2,000 start, $0 and $7/lot. 29 of 144 unique config×spec×session rows were eligible. Every eligible row used the in-sample US cash-hours filter; no all-hours row was eligible. Top after $7/lot: `near-0.2-E4` on the 0.01 lot / 1:100 assumption, cash hours, +$1,221.92, 26.4 trades/month, 23.0% max DD. `current-default` on the same spec and session reproduced the PR #11 figure of +$424.98 (25.2 trades/month, 24.0% max DD). The published gold `current-default` remains +$528.30 after $7/lot with 16.9% max DD. The scalper was not eligible on either spec (halted). Split $1,000/$1,000 books combined to +$451.54 after $7/lot and 15.7% combined DD, but the $1,000 gold book is not a linear half of the $2,000 gold book because of minimum-lot sizing. Side-by-side $2,000 books on a $4,000 start combined to +$1,750.22 after $7/lot and 10.6% combined DD, with monthly P&L correlation −0.292. Nothing adopted; engine default unchanged. See `reports/nas100_all_configs.md`.
+
+**Dependencies:** Task P11b, Task R4, Task S1
+**Files likely touched:** `reports/run_nas100_all_configs.py`, `reports/nas100_all_configs.md`, `reports/nas100_all_configs.json`, `tests/test_nas100_all_configs.py`, `tasks/todo.md`
+**Estimated scope:** M
+
 ## Task P11: H7 NAS100 data and backtest (research only)
 Claimed: Claude (claude/nas100-backtest). Status: downloader, research spec, backtest script and tests done by Claude. Addendum (Grok, grok/nas100-backtest): the one-year USATECHIDXUSD file was downloaded and reported in Task P11b. The four-year window still waits for P3.
 **Description:** Download Dukascopy NAS100 (US tech index) M5 bid/ask for the same four years with the P3 downloader, add a clearly labelled research-only instrument spec (assumed contract size, tick value and minimum lot, never used for live sizing), run the reference rule through the P4 harness, and report avg R after cost, monthly breakdown and the correlation of monthly returns with XAUUSD.
