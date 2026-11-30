@@ -447,6 +447,7 @@ All tasks are backtest research. Common verification for every P-task: `.venv/bi
 - [ ] Review with the user before Phase 3
 
 ## Task P11: H7 NAS100 data and backtest (research only)
+Claimed: Claude (claude/nas100-backtest). Status: downloader, research spec, backtest script and tests done; the real run needs the Dukascopy download, which only works from the owner's machine (the build environment has no access to the data feed). Uses the one-year window for now; the four-year window waits for P3.
 **Description:** Download Dukascopy NAS100 (US tech index) M5 bid/ask for the same four years with the P3 downloader, add a clearly labelled research-only instrument spec (assumed contract size, tick value and minimum lot, never used for live sizing), run the reference rule through the P4 harness, and report avg R after cost, monthly breakdown and the correlation of monthly returns with XAUUSD.
 
 **Acceptance criteria:**
