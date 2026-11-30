@@ -48,6 +48,8 @@ DEFAULT_BAND_MULT = 2.5
 DEFAULT_COUNTER_TREND = "half"
 DEFAULT_EMA_MODE = "E4"
 DEFAULT_NEAR_TOUCH_ATR = 0.15
+DEFAULT_ENTRY_BAR_BREACH = "stop_out"
+SPIKE_LOOKBACK = 96
 DEFAULT_EMA_SOURCE = "1h"
 DEFAULT_BACKTEST_RISK_FRACTION = Decimal("0.035")
 DEFAULT_BACKTEST_HALT_FRACTION = Decimal("0.27")
@@ -62,6 +64,7 @@ LEGACY_SNAPSHOT_OPTIONS: dict[str, object] = {
     "ema_mode": "none",
     "ema_source": "entry",
     "near_touch_atr": 0.0,
+    "entry_bar_breach": "skip",
     "risk_fraction": RISK_FRACTION,
     "halt_fraction": DRAWDOWN_CUTOFF_FRACTION,
     "soft_throttle": False,
@@ -105,6 +108,7 @@ class _Position:
     partial_done: bool = False
     stop_moved: bool = False
     stopped_on_entry: bool = False
+    strong_setup: bool = False
 
 
 @dataclass(frozen=True)
@@ -196,7 +200,16 @@ def run_bidask_backtest(
     target_scale: float = 1.0,
     vol_size: str = "off",
     vol_size_lookback: int = 960,
-    entry_bar_breach: str = "skip",
+    entry_bar_breach: str = DEFAULT_ENTRY_BAR_BREACH,
+    max_prior_range_atr: float = 0.0,
+    max_atr_spike: float = 0.0,
+    cooldown_range_atr: float = 0.0,
+    cooldown_bars: int = 0,
+    skip_after_gap_bars: int = 0,
+    release_times: tuple[int, ...] = (),
+    release_before_minutes: int = 0,
+    release_after_minutes: int = 0,
+    strong_setup_risk_bonus: Decimal = Decimal("0"),
 ) -> dict[str, object]:
     """Bid/ask backtest. Defaults are the recommended 15m / mult 2.5 / counter-trend half /
     near-touch 0.15 x ATR / E4 (EMA 25 > 50 buys, reverse sells) on closed 1h EMAs / 3.5% risk /
@@ -232,10 +245,18 @@ def run_bidask_backtest(
       step; skipped when the position is too small to split) once price has travelled partial_tp_at
       of the way to the target; partial_move_breakeven then moves the stop on the remainder to entry.
       All default off.
-    - entry_bar_breach: what to do when the entry bar's own range already reaches the stop. "skip"
-      (default, the historical convention) does not take the trade, which is OPTIMISTIC because a
-      limit fill that is followed by the stop in the same bar is really a loss. "stop_out" books it
-      as an immediate loss at the stop price (reason "entry_bar_stop").
+    - entry_bar_breach: what to do when the entry bar's own range already reaches the stop. "stop_out"
+      (default since refinement cycle 2) books it as an immediate loss at the stop price (reason
+      "entry_bar_stop"), which is what a live limit fill followed by the stop in the same bar is.
+      "skip" is the historical convention: the trade is not taken, which is OPTIMISTIC (it uses the
+      future). Reports before cycle 2 used "skip".
+    - Entry filters, all off by default and all causal (they look only at bars that have closed):
+      max_prior_range_atr skips entries when the previous bar's range was more than N x ATR;
+      max_atr_spike skips when ATR is more than N x its 96-bar average; cooldown_range_atr +
+      cooldown_bars skip K bars after a bar whose range exceeded R x the previous ATR;
+      skip_after_gap_bars skips K bars after a data/session gap; release_times (UTC epoch seconds,
+      see ashtar_bot.releases) with release_before_minutes / release_after_minutes skip bars that
+      overlap a window around a scheduled release. Open positions are never affected.
     - target_scale multiplies the margin-based target distance (1.0 = unchanged).
     - vol_size: scales the per-trade risk by (mean ATR of the last vol_size_lookback bars) / (last
       ATR), clipped. "inverse" 0.5-1.5, "cut_high" 0.5-1.0 (only trims risk in fast markets),
@@ -283,6 +304,16 @@ def run_bidask_backtest(
         raise ValueError("partial_tp_fraction must be in [0, 1) and partial_tp_at in (0, 1)")
     if target_scale <= 0:
         raise ValueError("target_scale must be positive")
+    for flag, value in (("max_prior_range_atr", max_prior_range_atr), ("max_atr_spike", max_atr_spike),
+                        ("cooldown_range_atr", cooldown_range_atr)):
+        if value < 0:
+            raise ValueError(f"{flag} must be >= 0")
+    if cooldown_bars < 0 or skip_after_gap_bars < 0 or release_before_minutes < 0 or release_after_minutes < 0:
+        raise ValueError("bar and minute counts must be >= 0")
+    if (cooldown_range_atr > 0) != (cooldown_bars > 0):
+        raise ValueError("cooldown_range_atr and cooldown_bars must be set together")
+    if not Decimal("0") <= strong_setup_risk_bonus < Decimal("0.05"):
+        raise ValueError("strong_setup_risk_bonus must be in [0, 0.05)")
     if entry_bar_breach not in {"skip", "stop_out"}:
         raise ValueError("entry_bar_breach must be skip or stop_out")
     if vol_size not in VOL_SIZE_MODES:
@@ -308,6 +339,10 @@ def run_bidask_backtest(
     residual = np.abs(mid_c - bands.estimate)
     atr = atr_nz(mid_h, mid_l, mid_c, 14)
     atr_ref = _rolling_mean(atr, vol_size_lookback) if vol_size != "off" else None
+    entry_block = _entry_block(
+        times, mid_h, mid_l, atr, bar_minutes, max_prior_range_atr, max_atr_spike, cooldown_range_atr,
+        cooldown_bars, skip_after_gap_bars, release_times, release_before_minutes, release_after_minutes,
+    )
     weights = gaussian_weights(8.0, KERNEL_LENGTH)
     denominator = float(weights.sum())
     candles = _mid_candles(times, bid, ask)
@@ -321,6 +356,7 @@ def run_bidask_backtest(
     aligned_4h = _align(times, bars_4h, direction_series(bars_4h, "hypertrend"))
     high_vol_at = _aligned_high_vol(times, bars_1h, vol_lookback, vol_percentile)
     stack_at = _aligned_ema_stack(times, bars_1h)
+    band_1h_at = _aligned_1h_bands(times, bars_1h, band_mult) if strong_setup_risk_bonus > 0 else None
     ema_at = (
         _ema_table(times, mid_c, _ema_source_bars(ema_source, candles, bar_minutes, bars_1h), ema_source)
         if ema_mode != "none"
@@ -515,7 +551,11 @@ def run_bidask_backtest(
                 flow_side = open15_dir.get(ny_local.date())
                 if flow_side is None or flow_side == 0:
                     flow_blocked = True
-        can_enter = len(positions) < max_positions and (not closed_this_bar or same_bar_reentry)
+        can_enter = (
+            len(positions) < max_positions
+            and (not closed_this_bar or same_bar_reentry)
+            and not entry_block[index]
+        )
         if (
             record_missed
             and not can_enter
@@ -572,6 +612,12 @@ def run_bidask_backtest(
                     info=info,
                     target_scale=target_scale,
                     entry_bar_stop_out=entry_bar_breach == "stop_out",
+                    strong_bonus=(
+                        strong_setup_risk_bonus * (risk_entry / risk_fraction)
+                        if band_1h_at is not None and risk_fraction > 0 else Decimal("0")
+                    ),
+                    stack_sign=stack_at[index],
+                    band_1h=None if band_1h_at is None else band_1h_at[index],
                 )
                 if info is not None:
                     _record_open_attempt(
@@ -705,6 +751,15 @@ def run_bidask_backtest(
         "same_bar_reentry": same_bar_reentry,
         "exit_management": dataclasses.asdict(exit_cfg),
         "entry_bar_breach": entry_bar_breach,
+        "entry_filters": {
+            "max_prior_range_atr": max_prior_range_atr, "max_atr_spike": max_atr_spike,
+            "cooldown_range_atr": cooldown_range_atr, "cooldown_bars": cooldown_bars,
+            "skip_after_gap_bars": skip_after_gap_bars, "release_events": len(release_times),
+            "release_before_minutes": release_before_minutes, "release_after_minutes": release_after_minutes,
+            "blocked_bars": int(entry_block.sum()),
+        },
+        "strong_setup_risk_bonus": float(strong_setup_risk_bonus),
+        "strong_setup_trades": sum(1 for t in trades if t.get("strong_setup")),
         "target_scale": target_scale,
         "vol_size": vol_size,
         "atr_multiple": atr_multiple,
@@ -753,6 +808,9 @@ def _maybe_open(
     info: dict[str, object] | None = None,
     target_scale: float = 1.0,
     entry_bar_stop_out: bool = False,
+    strong_bonus: Decimal = Decimal("0"),
+    stack_sign: int = 0,
+    band_1h: tuple[float, float] | None = None,
 ) -> tuple[str, _Position | None]:
     if atr <= 0 or history.shape[0] < KERNEL_LENGTH - 1:
         return "skipped", None
@@ -787,15 +845,47 @@ def _maybe_open(
             return "blocked_flow", None
     if ema_mode != "none" and not ema_confluence(side, fill, ema_mode, ema_values, atr, is_counter, ema_near_atr):
         return "blocked_ema", None
+    is_strong = False
     if is_counter:
         risk_fraction = risk_fraction * counter_trend_risk_scale
+    elif strong_bonus > 0 and band_1h is not None and _strong_setup(side, fill, near, stack_sign, band_1h):
+        risk_fraction = risk_fraction + strong_bonus
+        is_strong = True
+        if info is not None:
+            info.update(strong_setup=True)
     if info is not None:
         info.update(risk=float(risk_fraction))
-    return _build_position(
+    status, position = _build_position(
         index, stamp, side, fill, atr, equity, completed, risk_fraction, costs, bid_bar, ask_bar,
         remaining_daily, atr_multiple, is_counter, target_scale=target_scale,
         entry_bar_stop_out=entry_bar_stop_out,
     )
+    if position is not None:
+        position.strong_setup = is_strong
+    return status, position
+
+
+def _strong_setup(side: str, fill: float, near: float, stack_sign: int, band_1h: tuple[float, float]) -> bool:
+    """Strong 1h setup: aligned (not counter-trend) AND full 1h EMA stack AND price at the last closed 1h NWE band."""
+
+    lower, upper = band_1h
+    if side == "buy":
+        return stack_sign == 1 and np.isfinite(lower) and fill <= lower + near
+    return stack_sign == -1 and np.isfinite(upper) and fill >= upper - near
+
+
+def _aligned_1h_bands(times: np.ndarray, bars: list[HtfBar], mult: float) -> list[tuple[float, float]]:
+    """Last CLOSED 1h bar's NWE (lower, upper) band, aligned to each entry bar (causal)."""
+
+    nan = (float("nan"), float("nan"))
+    if not bars:
+        return [nan] * int(times.shape[0])
+    closes = np.array([bar.close for bar in bars], dtype=np.float64)
+    bands = nw_bands(closes, 8.0, mult)
+    pairs: list[tuple[float, float] | None] = [
+        (float(low), float(up)) for low, up in zip(bands.lower, bands.upper, strict=True)
+    ]
+    return [nan if item is None else item for item in _align_any(times, bars, pairs)]
 
 
 def _build_position(
@@ -973,6 +1063,53 @@ def _sell_fill(
     if np.isfinite(upper_high) and high >= upper_high - near:
         return float(upper_high - near)
     return None
+
+
+def _entry_block(
+    times: np.ndarray,
+    mid_h: np.ndarray,
+    mid_l: np.ndarray,
+    atr: np.ndarray,
+    bar_minutes: int,
+    max_prior_range_atr: float,
+    max_atr_spike: float,
+    cooldown_range_atr: float,
+    cooldown_bars: int,
+    skip_after_gap_bars: int,
+    release_times: tuple[int, ...],
+    before_minutes: int,
+    after_minutes: int,
+) -> np.ndarray:
+    """True for bars on which a new entry is not allowed. Every rule uses only closed bars."""
+    count = int(times.shape[0])
+    block = np.zeros(count, dtype=bool)
+    if count < 2:
+        return block
+    rng = mid_h - mid_l
+    prev_atr = np.concatenate(([np.nan], atr[:-1]))  # ATR as it stood when the bar opened
+    prev_rng = np.concatenate(([np.nan], rng[:-1]))
+    with np.errstate(invalid="ignore", divide="ignore"):
+        if max_prior_range_atr > 0:
+            block |= np.nan_to_num(prev_rng / prev_atr, nan=0.0) > max_prior_range_atr
+        if max_atr_spike > 0:
+            average = _rolling_mean(atr, SPIKE_LOOKBACK)
+            prev_avg = np.concatenate(([np.nan], average[:-1]))
+            block |= np.nan_to_num(prev_atr / prev_avg, nan=0.0) > max_atr_spike
+        if cooldown_bars > 0:
+            big = np.nan_to_num(rng / prev_atr, nan=0.0) > cooldown_range_atr
+            for j in np.flatnonzero(big):
+                block[j + 1 : j + 1 + cooldown_bars] = True
+    if skip_after_gap_bars > 0:
+        gaps = np.flatnonzero(np.diff(times) > bar_minutes * 60 * 1.5) + 1
+        for j in gaps:
+            block[j : j + skip_after_gap_bars] = True
+    if release_times:
+        bar_seconds = bar_minutes * 60
+        for moment in release_times:
+            first = int(np.searchsorted(times, moment - before_minutes * 60 - bar_seconds, side="right"))
+            last = int(np.searchsorted(times, moment + after_minutes * 60, side="right"))
+            block[first:last] = True
+    return block
 
 
 def _rolling_mean(values: np.ndarray, window: int) -> np.ndarray:
@@ -1156,6 +1293,7 @@ def _trade(
         "margin": position.margin,
         "target_rate": position.rate,
         "counter_trend": position.counter_trend,
+        "strong_setup": position.strong_setup,
         "order_sent": False,
     }
 
@@ -1198,6 +1336,17 @@ def _align(times: np.ndarray, bars: list[HtfBar], directions: list[int | None]) 
             cursor += 1
         aligned.append(None if cursor < 0 else directions[cursor])
     return aligned
+
+
+def _align_any(times: np.ndarray, bars: list[HtfBar], values: list) -> list:
+    out: list = []
+    cursor = -1
+    for stamp in times:
+        moment = datetime.fromtimestamp(int(stamp), tz=UTC)
+        while cursor + 1 < len(bars) and bars[cursor + 1].close_time <= moment:
+            cursor += 1
+        out.append(None if cursor < 0 else values[cursor])
+    return out
 
 
 def _ema_source_bars(

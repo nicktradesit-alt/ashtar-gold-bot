@@ -36,6 +36,7 @@ def _kw(**extra):
         mode="none", costs=dukascopy_assumption(), bar_minutes=15, starting_balance=Decimal("2000"),
         band_mult=3.0, counter_trend="skip", ema_mode="none", ema_source="entry", soft_throttle=False,
         risk_fraction=Decimal("0.025"), halt_fraction=Decimal("0.25"), near_touch_atr=0.0,
+        entry_bar_breach="skip",  # these fixtures predate the stop_out default
     )
     base.update(extra)
     return base

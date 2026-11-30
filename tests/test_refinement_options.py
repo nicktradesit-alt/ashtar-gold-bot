@@ -7,6 +7,7 @@ from decimal import Decimal
 
 import numpy as np
 import pytest
+from tests.test_missed_trade_options import I, _kw, _series  # noqa: F401
 
 from ashtar_bot.historical_backtest import (
     _ExitConfig,
@@ -16,7 +17,6 @@ from ashtar_bot.historical_backtest import (
     _vol_size_scale,
     run_bidask_backtest,
 )
-from tests.test_missed_trade_options import I, _kw, _series  # noqa: F401
 
 
 def _entry_geometry():
@@ -52,14 +52,14 @@ def test_new_options_default_to_off_and_do_not_change_trading() -> None:
     assert params["partial_tp_fraction"].default == 0.0
     assert params["target_scale"].default == 1.0
     assert params["vol_size"].default == "off"
-    assert params["entry_bar_breach"].default == "skip"
+    assert params["entry_bar_breach"].default == "stop_out"
     assert not _ExitConfig().active
     fill, sd, td, _ = _entry_geometry()
     times, bid, ask = _path([(0.0, 0.7 * td, -0.01, 0.3 * td), (0.2 * td, td + 1.0, 0.0, td)])
     plain = run_bidask_backtest(times, bid, ask, **_kw())
     explicit = run_bidask_backtest(
         times, bid, ask, **_kw(), breakeven_at=0.0, trail_atr=0.0, partial_tp_fraction=0.0, target_scale=1.0,
-        vol_size="off", entry_bar_breach="skip",
+        vol_size="off",
     )
     assert plain["trade_list"] == explicit["trade_list"]
     assert plain["net_pnl"] == explicit["net_pnl"]
@@ -182,8 +182,17 @@ def test_entry_bar_breach_skip_versus_stop_out() -> None:
     times, bid, ask = _path([(0.0, 0.2, 0.0, 0.1)], breach=True)
     skipped = run_bidask_backtest(times, bid, ask, **_kw())
     assert all(t["entry_index"] != I for t in skipped["trade_list"])
-    out = run_bidask_backtest(times, bid, ask, **_kw(), entry_bar_breach="stop_out")
+    out = run_bidask_backtest(times, bid, ask, **_kw(entry_bar_breach="stop_out"))
     first = out["trade_list"][0]
     assert first["entry_index"] == I and first["exit_index"] == I and first["reason"] == "entry_bar_stop"
     assert first["pnl"] < 0 and first["exit"] == pytest.approx(first["entry"] - first["stop_distance"])
     assert out["net_pnl"] < skipped["net_pnl"]
+
+
+def test_engine_default_books_entry_bar_breaches_as_losses() -> None:
+    times, bid, ask = _path([(0.0, 0.2, 0.0, 0.1)], breach=True)
+    kw = _kw()
+    kw.pop("entry_bar_breach")  # the fixtures pin "skip"; here use the engine default
+    default = run_bidask_backtest(times, bid, ask, **kw)
+    assert default["entry_bar_breach"] == "stop_out"
+    assert default["trade_list"][0]["reason"] == "entry_bar_stop"
