@@ -515,3 +515,21 @@ Claimed: Grok (grok/config-comparison)
 **Files likely touched:** `reports/run_config_comparison.py`, `reports/config_comparison.md`, `reports/config_comparison.json`, `tasks/todo.md`
 **Estimated scope:** M
 
+## Task S1: Fast scalper with reverse-on-flip (research)
+Claimed: Grok (grok/scalper-reversal)
+
+**Description:** Add an off-by-default 1-minute / 5-minute scalper module that takes small, quick profits on Nick Trades NWE band touches or HyperTrend flips and can reverse when short-term direction changes. Backtest it honestly on real Dukascopy XAUUSD bid/ask (stop_out, bid/ask spread, $0 / $3.5 / $7 per lot, $0 / $0.10 / $0.20 slippage). This is a separate research module from Task Z1's `nick_hft` (1-minute pullback-into-structure scalper). Do not change the 15-minute default and do not arm the broker.
+
+**Acceptance criteria:**
+- [x] Separate strategy module, off by default (`SCALPER_ENABLED_DEFAULT` is false); live path untouched
+- [x] Declared parameter grid and variant count logged; fills at bid/ask; reversal closes then opens the opposite side
+- [x] Report each variant against the current 15-minute default; if none are profitable after realistic costs, say so plainly
+- [x] 1-minute data is used when a complete real file is present; otherwise the finest complete real file is used and the gap is stated (prices are never invented)
+- [x] Tests cover disarm, stop_out, flip timing, reverse, session filter, daily cap, commission and slippage
+
+**Verification:**
+- [x] `.venv/bin/pytest` (239 passed), `.venv/bin/ruff check src tests` (17), `.venv/bin/mypy` (8, all in historical_backtest.py): no new errors vs the 632c37f baseline (17 ruff, 8 mypy)
+
+**Dependencies:** none (research; uses the current-year Dukascopy file)
+**Files likely touched:** `src/ashtar_bot/scalper_strategy.py`, `tests/test_scalper_strategy.py`, `scripts/run_scalper_reversal.py`, `scripts/download_dukascopy_m1.py`, `reports/scalper_reversal.md`, `tasks/todo.md`
+**Estimated scope:** M
