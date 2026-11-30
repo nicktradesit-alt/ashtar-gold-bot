@@ -219,6 +219,11 @@ def run_bidask_backtest(
     release_before_minutes: int = DEFAULT_RELEASE_BEFORE_MINUTES,
     release_after_minutes: int = DEFAULT_RELEASE_AFTER_MINUTES,
     strong_setup_risk_bonus: Decimal = Decimal("0"),
+    entry_gate: dict[str, np.ndarray] | None = None,
+    stop_level_at: tuple[np.ndarray, np.ndarray] | None = None,
+    stop_clip_atr: tuple[float, float] = (0.5, 4.0),
+    exit_signal: tuple[np.ndarray, np.ndarray] | None = None,
+    time_stop_bars: int = 0,
 ) -> dict[str, object]:
     """Bid/ask backtest. Defaults are the recommended 15m / mult 2.5 / counter-trend half /
     near-touch 0.15 x ATR / E4 (EMA 25 > 50 buys, reverse sells) on closed 1h EMAs / 3.5% risk /
@@ -274,6 +279,17 @@ def run_bidask_backtest(
     - vol_size: scales the per-trade risk by (mean ATR of the last vol_size_lookback bars) / (last
       ATR), clipped. "inverse" 0.5-1.5, "cut_high" 0.5-1.0 (only trims risk in fast markets),
       "boost_low" 1.0-1.5 (only adds risk in quiet markets). "off" = unchanged.
+    - Research hooks (all default off, used by reports/indicator_research; arrays are indexed like
+      `times` and must be causal, i.e. the value at index i may only use bars before i):
+      entry_gate {"buy", "sell", optional "buy_ct", "sell_ct"}: per-bar risk multiplier for a new
+      entry on that side (0 blocks it as "blocked_gate"; the *_ct arrays apply to counter-trend
+      entries and default to the plain side arrays). stop_level_at (buy_level, sell_level): a
+      structural stop price per bar; when it is at least stop_clip_atr[0] x ATR beyond the fill,
+      the stop is placed there (capped at stop_clip_atr[1] x ATR) instead of atr_multiple x ATR;
+      otherwise the ATR stop is kept. exit_signal
+      (exit_buys, exit_sells): close an open position of that side at this bar's close (reason
+      "signal_exit") when it was not stopped or targeted on the bar. time_stop_bars: close at the
+      bar close once a position has been held this many bars (reason "time_stop").
     - record_missed: return "missed_setups" (setups the run did not take, with the reason)
       and "entry_diag" for later hypothetical simulation. No effect on trading.
     - risk_progress: "add_after_loss" raises risk by the step after each loss, capped,
@@ -331,6 +347,17 @@ def run_bidask_backtest(
         release_times = load_release_times()
     if not Decimal("0") <= strong_setup_risk_bonus < Decimal("0.05"):
         raise ValueError("strong_setup_risk_bonus must be in [0, 0.05)")
+    n_bars = int(times.shape[0])
+    for hook in (*(entry_gate or {}).values(), *(stop_level_at or ()), *(exit_signal or ())):
+        if np.asarray(hook).shape[0] != n_bars:
+            raise ValueError("research hook arrays must align with times")
+    if entry_gate is not None and not {"buy", "sell"} <= set(entry_gate):
+        raise ValueError("entry_gate needs buy and sell arrays")
+    if time_stop_bars < 0:
+        raise ValueError("time_stop_bars must be >= 0")
+    if not 0 < stop_clip_atr[0] <= stop_clip_atr[1]:
+        raise ValueError("stop_clip_atr must be (low, high) with 0 < low <= high")
+    skipped_gate = 0
     if entry_bar_breach not in {"skip", "stop_out"}:
         raise ValueError("entry_bar_breach must be skip or stop_out")
     if vol_size not in VOL_SIZE_MODES:
@@ -440,6 +467,10 @@ def run_bidask_backtest(
                 closed = None
                 if index > held.entry_index:
                     closed = _manage_exit(held, bid[index], ask[index], index, stamp.isoformat(), exit_cfg)
+                    if closed is None:
+                        closed = _research_exit(
+                            held, index, stamp.isoformat(), bid[index], ask[index], exit_signal, time_stop_bars
+                        )
                 if closed is None:
                     still_open.append(held)
                     continue
@@ -638,6 +669,11 @@ def run_bidask_backtest(
                     ),
                     stack_sign=stack_at[index],
                     band_1h=None if band_1h_at is None else band_1h_at[index],
+                    gate=_gate_values(entry_gate, index),
+                    stop_levels=None if stop_level_at is None else (
+                        float(stop_level_at[0][index]), float(stop_level_at[1][index])
+                    ),
+                    stop_clip_atr=stop_clip_atr,
                 )
                 if info is not None:
                     _record_open_attempt(
@@ -673,6 +709,8 @@ def run_bidask_backtest(
                         )
                 elif opened[0] == "blocked_ema":
                     skipped_ema += 1
+                elif opened[0] == "blocked_gate":
+                    skipped_gate += 1
                 elif opened[0] == "skipped_min_lot":
                     skipped_min_lot += 1
                 elif opened[0] == "skipped_daily_precheck":
@@ -756,6 +794,7 @@ def run_bidask_backtest(
         "skipped_session": skipped_session,
         "skipped_ema": skipped_ema,
         "skipped_flow": skipped_flow,
+        "skipped_gate": skipped_gate,
         "counter_trend_opened": counter_trend_opened,
         "band_mult": band_mult,
         "counter_trend_mode": counter_trend,
@@ -832,6 +871,9 @@ def _maybe_open(
     strong_bonus: Decimal = Decimal("0"),
     stack_sign: int = 0,
     band_1h: tuple[float, float] | None = None,
+    gate: tuple[float, float, float, float] | None = None,
+    stop_levels: tuple[float, float] | None = None,
+    stop_clip_atr: tuple[float, float] = (0.5, 4.0),
 ) -> tuple[str, _Position | None]:
     if atr <= 0 or history.shape[0] < KERNEL_LENGTH - 1:
         return "skipped", None
@@ -866,6 +908,18 @@ def _maybe_open(
             return "blocked_flow", None
     if ema_mode != "none" and not ema_confluence(side, fill, ema_mode, ema_values, atr, is_counter, ema_near_atr):
         return "blocked_ema", None
+    if gate is not None:
+        scale = gate[(0 if side == "buy" else 1) + (2 if is_counter else 0)]
+        if not np.isfinite(scale) or scale <= 0:
+            return "blocked_gate", None
+        if scale != 1.0:
+            risk_fraction = risk_fraction * Decimal(str(round(scale, 4)))
+    if stop_levels is not None:
+        level = stop_levels[0] if side == "buy" else stop_levels[1]
+        distance = (fill - level) if side == "buy" else (level - fill)
+        # Price already through the level (or no level): keep the ATR stop.
+        if np.isfinite(level) and distance >= stop_clip_atr[0] * atr:
+            atr_multiple = min(stop_clip_atr[1], distance / atr)
     is_strong = False
     if is_counter:
         risk_fraction = risk_fraction * counter_trend_risk_scale
@@ -884,6 +938,34 @@ def _maybe_open(
     if position is not None:
         position.strong_setup = is_strong
     return status, position
+
+
+def _gate_values(gate: dict[str, np.ndarray] | None, index: int) -> tuple[float, float, float, float] | None:
+    if gate is None:
+        return None
+    buy = float(gate["buy"][index])
+    sell = float(gate["sell"][index])
+    buy_ct = float(gate["buy_ct"][index]) if "buy_ct" in gate else buy
+    sell_ct = float(gate["sell_ct"][index]) if "sell_ct" in gate else sell
+    return buy, sell, buy_ct, sell_ct
+
+
+def _research_exit(
+    position: _Position,
+    index: int,
+    exit_time: str,
+    bid_bar: np.ndarray,
+    ask_bar: np.ndarray,
+    exit_signal: tuple[np.ndarray, np.ndarray] | None,
+    time_stop_bars: int,
+) -> tuple[float, dict[str, object]] | None:
+    """Bar-close exits used only by research runs: a caller-supplied signal, or a time stop."""
+
+    if exit_signal is not None and bool(exit_signal[0 if position.side == "buy" else 1][index]):
+        return _flatten(position, float(bid_bar[3]), float(ask_bar[3]), "signal_exit", index, exit_time)
+    if time_stop_bars > 0 and index - position.entry_index >= time_stop_bars:
+        return _flatten(position, float(bid_bar[3]), float(ask_bar[3]), "time_stop", index, exit_time)
+    return None
 
 
 def _strong_setup(side: str, fill: float, near: float, stack_sign: int, band_1h: tuple[float, float]) -> bool:

@@ -586,6 +586,25 @@ Claimed: Grok (grok/config-comparison)
 **Files likely touched:** `reports/run_config_comparison.py`, `reports/config_comparison.md`, `reports/config_comparison.json`, `tasks/todo.md`
 **Estimated scope:** M
 
+## Task R5: Loss/profit attribution and indicator research (research)
+Claimed: Grok (grok/indicator-research)
+
+**Description:** Explain where the current gold default wins and loses (hour, session, weekday, month, trend vs counter-trend, ATR percentile, ADX, RSI, Supertrend, distance from TWAP, spread, news proximity, exit reason, holding time, MAE/MFE), then sweep indicator filters, EMA pairs/timeframes, band settings, more-trade options, exits, stops and sizing. Choose on in-sample (Nov 9 2025 – Jul 9 2026, median of 7 starts), judge on out-of-sample (Jul 9 – Nov 8 2026) after $7/lot. Covers the user's "more trades must beat the current rule out of sample" request (no separate R1 entry was found on this board). Backtest research only.
+
+**Acceptance criteria:**
+- [x] Off-by-default research hooks on `run_bidask_backtest` (`entry_gate`, `stop_level_at`, `exit_signal`, `time_stop_bars`); default backtest unchanged (baseline reproduces +$528 after $7/lot, 404 trades)
+- [x] `reports/indicator_research/` scripts, JSON and `README.md` with IS vs OOS tables and every assumption labelled; `docs/INDICATOR_RESEARCH.md`
+- [x] No engine-default change in this task (any default change goes in its own PR)
+
+**Verification:**
+- [x] `.venv/bin/pytest` (272 passed, 1 failed: `test_cli_report_is_labelled_synthetic_and_disarmed`, which also fails on main without this change), `.venv/bin/ruff check src tests` (17), `.venv/bin/mypy` (8): no new errors. Dashboard checks not run (no dashboard files).
+
+**Result (2026-11-30, America/New_York):** Single changes that met the out-of-sample rule: blocking new entries in UTC hours 0, 2, 8, 20 (chosen in-sample), a 20-bar swing stop, 1h-only HyperTrend bias, and two greedy combinations. Most indicator filters that looked good in-sample did not hold out of sample. At $2,000 many setups are skipped by the 0.01-lot minimum, which makes results path-dependent. Notes for related tasks: the time stop here closes at the bar close (P6 wants next open), the swing stop is a first look at P10, the hour block is evidence for P7, ADX gates for P8; none of these is a formal verdict on those tasks' declared grids or extra years. See `reports/indicator_research/README.md`.
+
+**Dependencies:** none
+**Files likely touched:** `src/ashtar_bot/historical_backtest.py`, `tests/test_research_hooks.py`, `reports/indicator_research/*`, `docs/INDICATOR_RESEARCH.md`, `tasks/todo.md`
+**Estimated scope:** M
+
 ## Task S1: Fast scalper with reverse-on-flip (research)
 Claimed: Grok (grok/scalper-reversal)
 
