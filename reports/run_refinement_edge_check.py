@@ -24,7 +24,7 @@ from ashtar_bot.historical_backtest import dukascopy_assumption, run_bidask_back
 OUT = Path("/workspace/ashtar/extracted/reports/refinement_edge_check.json")
 OFFSETS = (0, 10, 20, 30, 40, 50, 60)
 BALANCE = 20000
-BASE_KW = {"near_touch_atr": 0.1}  # cycle-0 default, pinned
+BASE_KW = {"near_touch_atr": 0.1, "release_times": ()}  # cycle-0 default, pinned
 CONVENTIONS = ("skip", "stop_out")
 VARIANTS = {
     "default(near0.1)": {},

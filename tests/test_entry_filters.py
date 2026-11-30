@@ -139,3 +139,35 @@ def test_strong_setup_bonus_is_off_by_default_and_validated() -> None:
         if not trade["strong_setup"] and trade["entry_index"] in first:
             assert trade["lots"] == first[trade["entry_index"]]["lots"]
             break
+
+
+def test_release_skip_is_on_by_default_and_can_be_pinned_off() -> None:
+    import inspect
+
+    params = inspect.signature(run_bidask_backtest).parameters
+    assert params["release_times"].default is None  # None = load the public schedule
+    assert params["release_before_minutes"].default == 0 and params["release_after_minutes"].default == 15
+    from ashtar_bot.historical_backtest import LEGACY_SNAPSHOT_OPTIONS
+
+    assert LEGACY_SNAPSHOT_OPTIONS["release_times"] == ()
+
+
+def test_default_release_skip_uses_the_schedule_and_blocks_only_release_bars() -> None:
+    schedule = load_release_times()
+    times = np.arange(schedule[10] - 3600, schedule[10] + 7200, 900, dtype=np.int64)
+    bid = np.column_stack([np.full(times.shape[0], 2000.0 + k) for k in (0, 0.5, -0.5, 0)])
+    default = run_bidask_backtest(times, bid, bid + 0.1, **_kw(near_touch_atr=0.15))
+    off = run_bidask_backtest(times, bid, bid + 0.1, **_kw(near_touch_atr=0.15), release_times=())
+    assert default["entry_filters"]["release_events"] == len(schedule)
+    assert off["entry_filters"]["release_events"] == 0
+    # bar containing the release plus the following 15 minutes: 2 bars of 15m
+    assert default["entry_filters"]["blocked_bars"] == 2 and off["entry_filters"]["blocked_bars"] == 0
+
+
+def test_default_release_skip_never_changes_runs_outside_the_schedule() -> None:
+    times, bid, ask = _series()  # fixtures are from Dec 2023, outside the Nov 2025 - Nov 2026 schedule
+    ask[I, 2] -= 8.0
+    pinned_off = run_bidask_backtest(times, bid, ask, **_kw(), release_times=())
+    default = run_bidask_backtest(times, bid, ask, **_kw())
+    assert [t["pnl"] for t in default["trade_list"]] == [t["pnl"] for t in pinned_off["trade_list"]]
+    assert default["entry_filters"]["blocked_bars"] == 0

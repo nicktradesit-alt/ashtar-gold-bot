@@ -21,7 +21,7 @@ import run_refinement_grid as rg  # noqa: E402
 from ashtar_bot.releases import HIGH_IMPACT, load_release_times  # noqa: E402
 
 rg.CONVENTIONS = ("stop_out",)
-rg.BASE_KW = {}  # the engine default is the baseline
+rg.BASE_KW = {"release_times": ()}  # the pre-addendum default (release skip off) is the baseline
 
 ALL = "all"
 HIGH = "high"

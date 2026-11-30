@@ -385,8 +385,8 @@ the fill is at or beyond the last closed 1h Nadaraya-Watson band (same near-touc
 In the sizing-free check the strong subset has **negative** expectancy: average R -0.12 (WR 62%) at $2,000 and -0.16 (WR 58%, 36 trades) at $20,000, against +0.07 to +0.09 for the other trades. Adding risk to them does not help
 (median total R 26.7 and 26.0 against 27.9 for the default; not adopted; sample is small, so it says "no evidence for", not "proven harmful").
 
-### Adopted this cycle
-* Default accounting `stop_out` (user-approved). Nothing else: no news-spike filter and no strong-setup bonus passed the rule. Defaults are otherwise unchanged (15m, mult 2.5, near 0.15, E4, counter-trend half, 3.5% risk, 27% halt, half-risk on, bias 1h+4h, ATR stop 2).
+### Adopted this cycle (see the addendum below: the user then also chose the release skip)
+* Default accounting `stop_out` (user-approved). By the adoption rule nothing else: no news-spike filter and no strong-setup bonus passed the rule. Defaults are otherwise unchanged (15m, mult 2.5, near 0.15, E4, counter-trend half, 3.5% risk, 27% halt, half-risk on, bias 1h+4h, ATR stop 2).
 
 ### Caveats
 * Dollar results at $2,000 on `stop_out` depend heavily on the 0.01 minimum lot and on path; a one-trade change moves the whole equity curve. Prefer the R columns and the 7 starts.
@@ -394,6 +394,62 @@ In the sizing-free check the strong subset has **negative** expectancy: average 
 * One year of data, one market. Seven start dates are overlapping windows, not independent samples. Monthly statistics rest on 11 months.
 * The $7/lot round-turn commission is an assumption.
 
+### Cycle 2 addendum — 2026-11-29 (10:30 PM EST): release skip turned ON by default (user decision)
+The user chose to adopt `release-all -0/+15min` as the engine default **even though it does not pass the adoption rule** (it beats the previous default after $7/lot on only 4 of 7 start dates).
+This is a user override of the rule, not a result of it. Setting: no new entries in the 15m bar that contains a scheduled US release (CPI, PPI, NFP, retail sales, FOMC statement, weekly jobless claims; 108 events, `data/releases/us_releases_2025_2026.csv`) or in the 15 minutes after it. Open positions are never affected.
+Engine: `release_times=None` (default) loads that schedule, `release_before_minutes=0`, `release_after_minutes=15`; pass `release_times=()` to turn it off. Only runs that overlap Nov 2025 - Nov 2026 can be affected (the schedule has no other dates).
+Every older script and test that must reproduce saved numbers pins `release_times=()` (as it pins `entry_bar_breach="skip"`, near-touch etc.); `LEGACY_SNAPSHOT_OPTIONS` pins it too. The cycle-2 grid, edge-check and monthly scripts now use "release off" as their baseline,
+and I re-ran stage 1 after the change: its JSON is identical (numbers unchanged).
+
+**New default on `stop_out` (near 0.15, $2,000, one start Nov 9 2025) against the previous default:**
+
+| | Trades/mo | Trades | WR | Profit | $7 profit | DD% | PF | Avg R | Worst loss | H1 | H2 | Entry-bar stops |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Previous default (release skip off) | 35.7 | 428 | 65.9% | 729 | 34 | 18.3 | 1.10 | 0.069 | -270 | 243 | 572 | 37 |
+| **New default (release skip 0/+15min)** | 35.3 | 423 | 66.9% | 813 | 528 | 17.7 | 1.12 | 0.076 | -338 | 332 | 819 | 34 |
+
+**Start dates (the caveat).** Profit after $7/lot on the 7 starts (0,10,...,60 days after Nov 9 2025), new vs previous: 528 vs 34, 528 vs 34, -31 vs 953, 517 vs 952, 523 vs 370, 894 vs 825, 688 vs 814.
+It wins on 4 of 7 and loses on the starts at +20, +30 and +60 days (the previous default's best starts); the worst start is -$31 against +$34. Max DD over the 7 starts is 18.2% (previous 21.5%), no start halts.
+In R (total R per start, new vs previous: 32.2 vs 29.4, 32.2 vs 29.4, 15.5 vs 6.5, 30.3 vs 29.7, 29.9 vs 21.7, 30.5 vs 26.9, 33.3 vs 29.2) it is ahead on all 7, and at a $20,000 start (where the minimum lot rarely binds) the median total R over 7 starts is 32.0 against 27.9 (minimum 30.3 against 25.2).
+So the dollar result at $2,000 is path-dependent (minimum-lot skips, compounding), while the R edge is small but consistent. The worst single loss is larger (-$338 vs -$270) because the trade path changes once trades are skipped; DD is lower.
+
+**Monthly breakdown, 11 full months Dec 2025 - Oct 2026, `stop_out`, $2,000 start** (the two partial months are listed in the table but excluded from the statistics):
+
+| Setting | Median month | Worst month | Profitable months |
+|---|---|---|---|
+| New default, no commission | +$119 (+5.0%) | -$104 (-4.1%) | 6 of 11 (54.5%) |
+| New default, after $7/lot | +$26 (+1.1%) | -$149 (-6.4%) | 7 of 11 (63.6%) |
+| Previous default, no commission | +$80 (+3.5%) | -$212 (-8.8%) | 7 of 11 (63.6%) |
+| Previous default, after $7/lot | -$32 (-1.7%) | -$187 (-9.0%) | 4 of 11 (36.4%) |
+
+| Case | Costs | Total P&L | Median month | Worst month | Best month | % profitable months | Median month % | Worst month % |
+|---|---|---|---|---|---|---|---|---|
+| pre-addendum default (near 0.15, release skip off) | no commission | 729 | 80 | -212 | 444 | 63.6% | 3.51% | -8.8% |
+| pre-addendum default (near 0.15, release skip off) | $7 | 34 | -32 | -187 | 288 | 36.4% | -1.67% | -8.97% |
+| current default (near 0.15, release skip 0/+15min) | no commission | 813 | 119 | -104 | 561 | 54.5% | 4.96% | -4.12% |
+| current default (near 0.15, release skip 0/+15min) | $7 | 528 | 26 | -149 | 469 | 63.6% | 1.13% | -6.39% |
+| cycle-1 default (near 0.1, release skip off) | no commission | -247 | -28 | -205 | 139 | 36.4% | -1.64% | -9.85% |
+| cycle-1 default (near 0.1, release skip off) | $7 | -312 | -30 | -213 | 126 | 36.4% | -1.78% | -10.26% |
+
+| Month (exit month, UTC) | pre-addendum default (near 0.15, release skip off) / no commission | pre-addendum default (near 0.15, release skip off) / $7 | current default (near 0.15, release skip 0/+15min) / no commission | current default (near 0.15, release skip 0/+15min) / $7 | cycle-1 default (near 0.1, release skip off) / no commission | cycle-1 default (near 0.1, release skip off) / $7 |
+|---|---|---|---|---|---|---|
+| 2025-11 | +82 (3) | +81 (3) | +82 (3) | +81 (3) | +82 (3) | +81 (3) |
+| 2025-12 | -114 (63) | -187 (54) | -78 (63) | -122 (62) | -205 (49) | -213 (49) |
+| 2026-01 | +141 (45) | -21 (29) | +183 (46) | +204 (44) | -27 (29) | -26 (28) |
+| 2026-02 | +180 (31) | +7 (15) | +202 (31) | +129 (29) | +61 (13) | +47 (13) |
+| 2026-03 | +80 (33) | -32 (12) | +182 (35) | +14 (32) | -48 (13) | -49 (13) |
+| 2026-04 | +41 (29) | -83 (11) | -75 (27) | +26 (29) | -91 (10) | -92 (10) |
+| 2026-05 | -212 (39) | -75 (31) | -99 (40) | -149 (37) | -118 (27) | -120 (27) |
+| 2026-06 | +84 (35) | +108 (21) | +119 (34) | +92 (32) | +66 (17) | +65 (17) |
+| 2026-07 | -44 (40) | -53 (27) | -104 (40) | -83 (36) | -28 (25) | -30 (25) |
+| 2026-08 | +424 (30) | +257 (27) | +226 (28) | +172 (27) | +139 (22) | +126 (22) |
+| 2026-09 | +444 (39) | +288 (37) | +561 (35) | +469 (35) | +95 (20) | +72 (20) |
+| 2026-10 | -147 (26) | -101 (26) | -93 (26) | -56 (26) | -65 (25) | -81 (24) |
+| 2026-11 | -230 (15) | -156 (8) | -293 (15) | -250 (12) | -108 (6) | -92 (6) |
+
+Caveats: one year of data; the 7 starts overlap; the $7 commission is an assumption; the release calendar is only the listed US releases (5-6 of the 37 entry-bar stop-outs were near one, so this removes a minority of them: 34 remain); the improvement is small relative to the path noise at a $2,000 start and has not been tested out of sample.
+Tests: `tests/test_entry_filters.py` (14), full suite 134 passing.
+
 ### Files (cycle 2)
 `run_cycle2_grid.py` (stage1 | stage2 | strong) -> `cycle2_grid_*.json`; `run_cycle2_edge.py` -> `cycle2_edge_check.json`; `run_monthly_breakdown.py` -> `monthly_breakdown.json`;
-`make_cycle2_log.py` builds the tables above from the JSON. Engine: `src/ashtar_bot/historical_backtest.py`, `src/ashtar_bot/releases.py`. Tests: `tests/test_entry_filters.py` (11 new), full suite 131 passing.
+`make_cycle2_log.py` builds the tables above from the JSON. Engine: `src/ashtar_bot/historical_backtest.py`, `src/ashtar_bot/releases.py`. Tests: `tests/test_entry_filters.py` (14 new), full suite 134 passing.
