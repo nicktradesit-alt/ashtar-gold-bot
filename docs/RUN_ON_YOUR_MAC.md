@@ -59,6 +59,16 @@ After downloading the Dukascopy data (`.venv/bin/python scripts/download_dukasco
 
 This writes `reports/broker_parity.md`.
 
+## 5. Nasdaq backtest (research only, no broker)
+
+```bash
+.venv/bin/python scripts/download_dukascopy_symbol.py      # downloads a year of Nasdaq 100 prices, ~15 minutes
+.venv/bin/python scripts/download_dukascopy_xauusd.py      # gold, if you don't have it yet (for the comparison)
+.venv/bin/python scripts/run_nas100_backtest.py
+```
+
+This writes `reports/nas100_backtest.md` with the results and a pass/fail verdict.
+
 ## Send back
 
 Paste the output of step 2 (it contains no password), and after a week, the shadow log and `reports/broker_parity.md`.
