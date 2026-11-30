@@ -478,3 +478,25 @@ Claimed: Claude (claude/nas100-backtest). Status: downloader, research spec, bac
 
 ### Checkpoint: Complete
 - [ ] All hypotheses have verdicts; checks green; plan marked complete
+
+---
+
+## Task R4: Unified realistic-test comparison of gold-bot configurations (research)
+Claimed: Grok (grok/config-comparison)
+
+**Description:** Re-run the historical gold-bot configurations on one shared footing: `entry_bar_breach="stop_out"`, real Dukascopy XAUUSD bid/ask (Nov 9 2025 – Nov 8 2026), $2,000 start, costs at $0 and $7/lot. Pin each config's settings explicitly. Rank by backtest profit after $7/lot among runs with max DD ≤ 27% and not halted; also report best-by-steadiness (% profitable full months after $7) and best-by-avg-R. Leave a placeholder for separately run NAS100 and scalper results. Backtest research only; nothing here touches the live path, the arming gate, or any broker.
+
+**Acceptance criteria:**
+- [x] `reports/run_config_comparison.py` defines the pinned configs and writes `reports/config_comparison.json` and `reports/config_comparison.md`
+- [x] The report labels every number as a backtest and states the Dukascopy / $7-per-lot / contract-size assumptions
+- [x] No engine-default change in this task
+
+**Verification:**
+- [x] `.venv/bin/pytest` (218 passed), `.venv/bin/ruff check src tests` (17), `.venv/bin/mypy` (8, all in historical_backtest.py): no new errors vs the 632c37f baseline (17 ruff, 8 mypy). Dashboard checks not run (no dashboard files in this PR).
+
+**Result (2026-11-29, America/New_York):** 37 pinned configs (36 unique) re-run under `stop_out` on Dukascopy XAUUSD Nov 9 2025 – Nov 8 2026. Ranked by full-window backtest profit after the $7/lot assumption among runs with max DD ≤ 27% and not halted. See `reports/config_comparison.md`. Engine default unchanged.
+
+**Dependencies:** none (uses the current engine on main)
+**Files likely touched:** `reports/run_config_comparison.py`, `reports/config_comparison.md`, `reports/config_comparison.json`, `tasks/todo.md`
+**Estimated scope:** M
+
