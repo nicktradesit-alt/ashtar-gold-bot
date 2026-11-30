@@ -224,3 +224,229 @@ Status: done (merged in PR #3; release-skip default follow-up in `grok/release-s
 
 **Result (2026-11-29):** no filter passed the adoption rule, so only the `stop_out` default changed. Also added, off by default: `strong_setup_risk_bonus` (user extra) and a monthly breakdown. See `reports/refinement_log.md` (cycle 2). Open follow-up: re-test `release_*` blackout `-0/+15min` with more history (consistent ~+4 R at $20k, 4/7 starts at $2k).
 **Addendum (2026-11-29):** user chose to turn the release skip (`release-all -0/+15min`) ON by default despite 4/7 start dates; older scripts/tests pin `release_times=()`.
+
+---
+
+## Task R3: Plan for raising the backtest profit rate (docs)
+Claimed: Grok (grok/profit-rate-plan)
+Status: done when this PR merges
+
+**Description:** Write `tasks/plan-profit-rate.md` (ranked structural hypotheses, falsifiable tests, adoption rule, backlog rules for the nightly loop) and add Tasks P1-P12 below. Docs only.
+
+**Acceptance criteria:**
+- [x] `tasks/plan-profit-rate.md` follows the planning-and-task-breakdown template (overview, architecture decisions, ordered tasks, checkpoints, risks, open questions)
+- [x] Tasks P1-P12 below each have acceptance criteria, verification, dependencies, files and scope
+- [x] No code, no profit claims; backtest numbers labelled with assumptions
+
+**Verification:**
+- [x] Docs-only diff; `.venv/bin/pytest`, `.venv/bin/ruff check src tests`, `.venv/bin/mypy` unchanged
+
+**Dependencies:** none
+**Files likely touched:** `tasks/plan-profit-rate.md`, `tasks/todo.md`
+**Estimated scope:** S
+
+---
+
+# Profit-rate research backlog (source: `tasks/plan-profit-rate.md`)
+
+All tasks are backtest research. Common verification for every P-task: `.venv/bin/pytest`, `.venv/bin/ruff check src tests` (no more than 17 errors) and `.venv/bin/mypy` (no more than 8). Common rules: new options are off by default until the plan's adoption rule is met; results go to a JSON file plus an entry in `reports/profit_rate_log.md`; every number is labelled as a backtest with its assumptions; never touch the arming gate or any broker code. Order = build order. Stop at each Checkpoint.
+
+## Task P1: Diagnostics baseline script and profit-rate log
+**Description:** Add `reports/run_profit_diagnostics.py` that runs the current default (`stop_out`, `$7/lot`) and writes a JSON with: counts and R by exit reason, by side, by counter-trend flag, by entry hour block (UTC), average win/loss R, holding-time distribution, cost per trade in R, and the monthly breakdown (median, worst, % profitable). Create `reports/profit_rate_log.md` with the first entry. Reproduces and replaces the throwaway numbers quoted in the plan.
+
+**Acceptance criteria:**
+- [ ] The script reproduces the default's headline numbers from the cycle 2 addendum (trades, profit, avg R) before reporting new splits
+- [ ] The JSON and log state the assumptions (data window, $2,000 start, `$7/lot`, `stop_out`)
+- [ ] The plan's "Evidence" table is confirmed or corrected in the log
+
+**Verification:**
+- [ ] `.venv/bin/python reports/run_profit_diagnostics.py` runs and writes the JSON
+- [ ] Standard checks (see the section header)
+
+**Dependencies:** none
+**Files likely touched:** `reports/run_profit_diagnostics.py`, `reports/profit_diagnostics.json`, `reports/profit_rate_log.md`
+**Estimated scope:** S
+
+## Task P2: M1 intrabar resolution and limit-fill haircut (hypothesis H0)
+**Description:** Add off-by-default options to `run_bidask_backtest`: `intrabar="m1"` resolves the order of entry, stop and target inside a 15m bar from 1-minute bid/ask bars, and `fill_haircut_ticks` requires price to trade through the near-touch limit by N ticks (tick size from the data's price scale, not invented). Download 1-minute data for the current year with the throttled downloader. Compare the reference with and without the options and report the change in entry-bar stops, avg R after cost and profit.
+
+**Acceptance criteria:**
+- [ ] With the options off, results are identical to today (tests pin this)
+- [ ] With `intrabar="m1"`, bars containing both an entry and its stop or target are resolved by minute order; ambiguous minutes are counted, not guessed
+- [ ] The log states the H0 verdict (falsified or not) with the entry-bar stop count under each setting
+
+**Verification:**
+- [ ] New unit tests for minute-order resolution and for the haircut
+- [ ] Standard checks
+
+**Dependencies:** P1
+**Files likely touched:** `src/ashtar_bot/historical_backtest.py`, `scripts/download_dukascopy_m1.py` (extend if present), `tests/test_intrabar.py`, `reports/profit_rate_log.md`
+**Estimated scope:** M
+
+## Task P3: Three more years of XAUUSD M5 bid/ask (hypothesis H1 data)
+**Description:** Extend the existing downloader (`scripts/download_dukascopy_m5_prior_year.py`) to take a start/end window and a request rate, resume safely, and download Nov 9 2022 - Nov 8 2025 in yearly files under `data/dukascopy/` (git-ignored). Missing minutes are recorded and never filled. The box got HTTP 429 from Dukascopy on 2026-11-29, so rate limiting and retry with backoff are part of the task. If the feed cannot be downloaded, stop and report; do not invent bars.
+
+**Acceptance criteria:**
+- [ ] Three yearly M5 bid/ask files plus meta files with gap counts exist locally
+- [ ] Each year's gap count and incomplete-bar count are in the log; a year with material gaps is flagged
+- [ ] The downloader is resumable and honours a request-rate argument
+
+**Verification:**
+- [ ] Unit test for the window/rate arguments and gap bookkeeping using a fake transport
+- [ ] Standard checks
+
+**Dependencies:** none
+**Files likely touched:** `scripts/download_dukascopy_m5_prior_year.py` (or a new `scripts/download_dukascopy_m5_window.py`), `tests/test_download_window.py`, `reports/profit_rate_log.md`
+**Estimated scope:** M
+
+## Task P4: Walk-forward harness (hypothesis H1)
+**Description:** Add `reports/run_walk_forward.py`: runs a named variant (kwargs) on each of the four years and on the 7 start dates, with `stop_out`, `$7/lot`, optional P2 realism options, and writes per-year avg R, total R, profit, DD and the monthly breakdown. Then run the frozen reference default and record the H1 verdict.
+
+**Acceptance criteria:**
+- [ ] One command produces the per-year table for any variant
+- [ ] The reference default's per-year result is in the log with the H1 verdict
+- [ ] Out-of-sample years are marked in the output and are not used by any parameter search (the harness refuses a search over them)
+
+**Verification:**
+- [ ] A small test with synthetic bars checks the year splitting and the refusal
+- [ ] Standard checks
+
+**Dependencies:** P2, P3
+**Files likely touched:** `reports/run_walk_forward.py`, `tests/test_walk_forward.py`, `reports/profit_rate_log.md`
+**Estimated scope:** M
+
+### Checkpoint A: Is the edge real?
+- [ ] P1-P4 merged, checks green
+- [ ] H0 and H1 verdicts in the log
+- [ ] Human review before P5; if H0 or H1 is falsified, stop and decide on direction
+
+## Task P5: H2a target at the NWE midline or opposite band
+**Description:** Add an off-by-default `target_mode` (`margin` = today, `midline`, `opposite_band`) that sets the target from the band estimate or the opposite band at entry. Declare the grid before running: modes midline and opposite band, each with and without a floor of 0.5 R.
+
+**Acceptance criteria:**
+- [ ] Default behaviour unchanged (test)
+- [ ] Results for each mode on `stop_out`, $7/lot, 7 starts, $20,000 check and the out-of-sample years, with the adoption verdict
+- [ ] Number of variants tried recorded
+
+**Verification:**
+- [ ] Unit tests for target placement on both sides
+- [ ] Standard checks
+
+**Dependencies:** Checkpoint A
+**Files likely touched:** `src/ashtar_bot/historical_backtest.py`, `tests/test_target_modes.py`, `reports/run_profit_hypotheses.py`, `reports/profit_rate_log.md`
+**Estimated scope:** M
+
+## Task P6: H2b time stop
+**Description:** Add an off-by-default `time_stop_bars` that closes a position at the next bar's open (bid/ask side, so spread counts) after N bars. Grid declared up front: N in 4, 8, 16.
+
+**Acceptance criteria:**
+- [ ] Default unchanged (test); time-stop exits use the correct side of the spread and a distinct exit reason
+- [ ] Verdict with the standard evidence set (7 starts, $20,000, out-of-sample years)
+
+**Verification:**
+- [ ] Unit tests for exit timing and reason
+- [ ] Standard checks
+
+**Dependencies:** Checkpoint A
+**Files likely touched:** `src/ashtar_bot/historical_backtest.py`, `tests/test_time_stop.py`, `reports/profit_rate_log.md`
+**Estimated scope:** S
+
+## Task P10: H6 stop placed from structure
+**Description:** Add an off-by-default `stop_mode` that places the stop beyond the band extreme or the recent N-bar swing (plus a buffer in ATR) instead of a flat multiple from the fill, with a cap on stop distance so risk sizing stays bounded. Grid declared up front.
+
+**Acceptance criteria:**
+- [ ] Default unchanged (test)
+- [ ] Entry-bar stop count and WR reported next to avg R after cost; verdict on the H6 falsification rule (stops fall by at least 25% without total R loss on 4 or more starts)
+
+**Verification:**
+- [ ] Unit tests for stop placement on both sides and the cap
+- [ ] Standard checks
+
+**Dependencies:** Checkpoint A
+**Files likely touched:** `src/ashtar_bot/historical_backtest.py`, `tests/test_stop_modes.py`, `reports/profit_rate_log.md`
+**Estimated scope:** M
+
+### Checkpoint B: Exits and stops
+- [ ] P5, P6, P10 have verdicts; the reference is refreshed if something was adopted
+- [ ] Review with the user before Phase 2
+
+## Task P7: H3 session selection
+**Description:** Add an off-by-default `session_mode` (`only_utc_hours`, `half_size_outside`) with the hour block as a parameter. Declare the grid first: block 12-17 UTC, plus one alternative block chosen from the P1 evidence. Compare in-sample and on the earlier years, where the 12-17 UTC advantage must also appear.
+
+**Acceptance criteria:**
+- [ ] Default unchanged (test)
+- [ ] Per-session avg R for every year in the log; verdict on the adoption rule
+
+**Verification:**
+- [ ] Unit tests for the hour logic across DST (hours in UTC, no local-time rules)
+- [ ] Standard checks
+
+**Dependencies:** Checkpoint B
+**Files likely touched:** `src/ashtar_bot/historical_backtest.py`, `tests/test_session_mode.py`, `reports/profit_rate_log.md`
+**Estimated scope:** S
+
+## Task P8: H4 regime selection with ADX
+**Description:** Add an off-by-default `adx_max` (ADX(14) on closed 1h bars, causal) that blocks entries when the market is trending above the threshold, as an alternative to or alongside the EMA stack. Grid declared up front: thresholds 18, 22, 26, each replacing and each adding to the E4 stack.
+
+**Acceptance criteria:**
+- [ ] ADX is computed only from closed bars (test against a hand-computed series)
+- [ ] Verdict on the adoption rule, including whether it replaces the EMA filter or adds to it
+
+**Verification:**
+- [ ] Unit tests for ADX values and the no-look-ahead alignment
+- [ ] Standard checks
+
+**Dependencies:** Checkpoint B
+**Files likely touched:** `src/ashtar_bot/indicators.py`, `src/ashtar_bot/historical_backtest.py`, `tests/test_adx_regime.py`, `reports/profit_rate_log.md`
+**Estimated scope:** M
+
+## Task P9: H5 cost-aware minimum target
+**Description:** Add an off-by-default `min_target_cost_multiple` that skips trades whose target distance (in account currency at the sized lot) is less than k times the round-turn cost (spread plus commission). Grid declared up front: k in 2, 3, 4. Report at $2,000 and $20,000 so the minimum-lot effect is visible.
+
+**Acceptance criteria:**
+- [ ] Default unchanged (test); the skip is counted in a separate skip counter
+- [ ] Verdict on the adoption rule and on the H5 falsification rule
+
+**Verification:**
+- [ ] Unit tests for the cost computation and the skip
+- [ ] Standard checks
+
+**Dependencies:** Checkpoint B
+**Files likely touched:** `src/ashtar_bot/historical_backtest.py`, `tests/test_min_target.py`, `reports/profit_rate_log.md`
+**Estimated scope:** S
+
+### Checkpoint C: Selection rules
+- [ ] P7-P9 have verdicts and the total number of variants tried is in the log
+- [ ] Review with the user before Phase 3
+
+## Task P11: H7 NAS100 data and backtest (research only)
+**Description:** Download Dukascopy NAS100 (US tech index) M5 bid/ask for the same four years with the P3 downloader, add a clearly labelled research-only instrument spec (assumed contract size, tick value and minimum lot, never used for live sizing), run the reference rule through the P4 harness, and report avg R after cost, monthly breakdown and the correlation of monthly returns with XAUUSD.
+
+**Acceptance criteria:**
+- [ ] Spec values are labelled as assumptions in code and log; nothing is wired into the live path
+- [ ] H7 verdict with the falsification rule (avg R after cost > 0 and correlation <= 0.5)
+
+**Verification:**
+- [ ] Test that the research spec cannot be passed to the broker sizing path
+- [ ] Standard checks
+
+**Dependencies:** P3, P4
+**Files likely touched:** `scripts/download_dukascopy_m5_window.py`, `reports/run_nas100.py`, `tests/test_research_spec.py`, `reports/profit_rate_log.md`
+**Estimated scope:** M
+
+## Task P12: Combine adopted changes and summarise
+**Description:** Combine the adopted changes (if any) as defaults, re-validate on the walk-forward harness and the 7 starts, write the monthly breakdown (median, worst, % profitable) and a one-page summary with every verdict. Mark the plan's checkpoints.
+
+**Acceptance criteria:**
+- [ ] The combined default passes the adoption rule against the Phase 0 reference or the log states why it is not adopted
+- [ ] Summary lists adopted, rejected and user-override items, variants tried and caveats
+
+**Verification:**
+- [ ] Standard checks; reference numbers reproduced from the harness
+
+**Dependencies:** P5-P10 (and P11 if done)
+**Files likely touched:** `src/ashtar_bot/historical_backtest.py`, `reports/profit_rate_log.md`, `tasks/plan-profit-rate.md`
+**Estimated scope:** S
+
+### Checkpoint: Complete
+- [ ] All hypotheses have verdicts; checks green; plan marked complete
