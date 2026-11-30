@@ -403,7 +403,25 @@ News skip high-impact only, 30/+90 min, on the near-0.15 + E4 base.
 
 ## NAS100 and scalper results
 
-Placeholder: the NAS100 CFD backtest and the 1-minute / 5-minute gold scalper comparison are being run in separate worktrees. Append their labelled backtest numbers here when those reports land. They are not part of this gold 15-minute ranking.
+These rows are not part of the gold 15-minute ranking above. They are historical backtests with the assumptions stated here and in the source reports, not forecasts and not live results.
+
+### NAS100 CFD (`reports/nas100_backtest.md`)
+
+Current gold-bot default on real Dukascopy USATECHIDXUSD bid/ask, Nov 9 2025 – Nov 8 2026, `stop_out`, $2,000 start, $0 and assumed $7/lot. Contract size, lot step, minimum lot, tick value and leverage are **labelled research assumptions**, not broker metadata. This is a CFD, not a futures contract.
+
+| Config | Trades/mo | WR | Profit $0 | Profit $7 | Max DD | Halted | PF | Avg R | Worst loss | Mo. median $7 | Worst month $7 | % profitable months $7 | H1 $7 | H2 $7 | 7-start median $7 |
+|---|---:|---:|---:|---:|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `gold-current-default` (reference) | 33.7 | 66.6% | +$813.40 | +$528.30 | 16.9% | no | 1.079 | 0.073 | $-270.78 | +$26.14 | $-149.15 | 63.6% | +$154.51 | +$742.55 | +$528.30 |
+| `nas100-current-default` (0.1 lot, 1:20) | 5.9 | 21.1% | $-275.83 | $-284.84 | 27.3% | yes | 0.793 | -0.136 | $-81.57 | $0.00 | $-320.44 | 9.1% | $-284.84 | $-329.12 | $-388.18 |
+| `nas100-spec-0.01-lev100` | 12.3 | 57.1% | +$1,410.87 | $-338.30 | 27.1% | yes | 0.844 | -0.084 | $-97.95 | $0.00 | $-370.01 | 9.1% | $-338.30 | $-2.25 | $-360.28 |
+| `nas100-spec-0.01-lev100-rth` | 25.2 | 69.2% | +$3,132.91 | +$424.98 | 24.0% | no | 1.099 | 0.091 | $-101.60 | +$19.83 | $-337.16 | 63.6% | +$165.39 | +$899.93 | +$312.08 |
+
+Under the same eligibility rule used above (max DD ≤ 27% and not halted), the repo `nas100_assumption()` default (0.1 lot, 1:20) halted in March 2026 and is not eligible. The only eligible NAS100 row in that file is `nas100-spec-0.01-lev100-rth` (0.01 lot, 1:100, entries only in the US cash session 9:30–16:00 ET) at +$424.98 after $7/lot (25.2 trades/month, 24.0% max DD). That is below gold `current-default` (+$528.30 after $7/lot, 33.7 trades/month, 16.9% max DD). The cash-hours filter was chosen after looking at the same year's hour-of-entry breakdown, so it is a same-sample observation, not an adopted default.
+
+### Gold 5-minute scalper (PR #10, `reports/scalper_reversal.md`)
+
+Best after $7/lot in that grid: `flip_5m_tp1_sl0.5_norev_london_ny_max20_slip0` at −$227.34 (3.0 trades/month, 28.5% drawdown, halted 2025-12-10 09:05 UTC). It is not eligible under the rule above. An all-session setting of the same flip rule was +$9.15 after $7/lot but still tripped the 27% halt.
+
 
 ## Caveats
 

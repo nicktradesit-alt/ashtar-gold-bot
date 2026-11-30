@@ -41,7 +41,8 @@ EMA_MODES = ("none", "E1", "E2", "E3", "E4", "E2ct")
 NEAR_LEVELS = (0.1, 0.2, 0.3)
 EMA_SOURCES = ("entry", "15m", "30m", "1h")
 EMA_LENGTHS = (25, 50, 100, 250)
-NY_OPEN_MODES = ("off", "skip_930_1000", "skip_800_1000", "flow_1h", "flow_open15")
+NY_OPEN_MODES = ("off", "skip_930_1000", "skip_930_1030", "skip_800_1000", "flow_1h", "flow_open15")
+ENTRY_SESSION_MODES = ("all", "rth")
 HTF_SELECT_MODES = ("fixed", "vol", "ema_stack", "agree")
 REGIME_MODES = ("off", "vol_skip_ct", "vol_half_size", "vol_wider_stop")
 RISK_PROGRESS_MODES = ("off", "add_after_loss", "add_after_win", "half_after_2_losses", "equity_ma20")
@@ -184,6 +185,7 @@ def run_bidask_backtest(
     ema_source: str = DEFAULT_EMA_SOURCE,
     ema_near_atr: float = 0.5,
     ny_open_mode: str = "off",
+    entry_session: str = "all",
     htf_select: str = "fixed",
     regime_mode: str = "off",
     risk_progress: str = "off",
@@ -224,9 +226,11 @@ def run_bidask_backtest(
     Higher-timeframe bias defaults to closed 1h+4h HyperTrend. Pass LEGACY_SNAPSHOT_OPTIONS
     to restore the older 3.0 / skip / no-EMA / 2.5% / 25% / half-risk off rules.
 
-    - ny_open_mode: "off"; "skip_930_1000" or "skip_800_1000" (America/New_York, DST-aware);
+    - ny_open_mode: "off"; "skip_930_1000", "skip_930_1030" or "skip_800_1000" (America/New_York, DST-aware);
       "flow_1h" skips counter-trend touches 9:30-10:30 ET; "flow_open15" waits for the
       9:30 ET 15-minute bar to close, then 9:45-10:30 ET only trades in that bar's direction.
+    - entry_session: "all" (default) or "rth" (US cash session, 9:30-16:00 America/New_York).
+      Indicators and open-trade exits still use every bar; only new entries are blocked outside RTH.
     - htf_select: "fixed" uses `mode`; "vol" uses 1h+2h when the last closed 1h ATR is at
       or above the vol_percentile of the last vol_lookback 1h ATRs, else 1h+4h;
       "ema_stack" uses 1h+2h when 2h HyperTrend agrees with the 1h EMA 25/50/100 stack,
@@ -291,6 +295,8 @@ def run_bidask_backtest(
         raise ValueError("band_mult must be >= 0.1")
     if ny_open_mode not in NY_OPEN_MODES:
         raise ValueError("ny_open_mode is not supported")
+    if entry_session not in ENTRY_SESSION_MODES:
+        raise ValueError("entry_session is not supported")
     if htf_select not in HTF_SELECT_MODES:
         raise ValueError("htf_select is not supported")
     if regime_mode not in REGIME_MODES:
@@ -528,8 +534,11 @@ def run_bidask_backtest(
                     open15_dir[prev_local.date()] = -1
                 else:
                     open15_dir[prev_local.date()] = 0
+        in_rth = 9 * 60 + 30 <= ny_minutes < 16 * 60
         ny_blocked = (open_mode == "skip_800_1000" and in_800_1000) or (
             open_mode == "skip_930_1000" and in_930_1000
+        ) or (open_mode == "skip_930_1030" and in_930_1030) or (
+            entry_session == "rth" and not in_rth
         )
         is_high_vol = bool(high_vol_at[index])
         mode_now = _select_htf_mode(
@@ -753,6 +762,7 @@ def run_bidask_backtest(
         "ema_mode": ema_mode,
         "ema_source": ema_source,
         "ny_open_mode": ny_open_mode,
+        "entry_session": entry_session,
         "htf_select": htf_select,
         "regime_mode": regime_mode,
         "risk_progress": risk_progress,
