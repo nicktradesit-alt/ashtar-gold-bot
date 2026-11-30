@@ -201,3 +201,22 @@ Plan: `tasks/plan.md`. The standard checks for every task are `.venv/bin/pytest`
 **Estimated scope:** S
 
 ### Checkpoint D: Complete (see plan.md)
+
+---
+
+## Task R2: Backtest accounting and news-spike entry-bar stop-outs (research)
+Claimed: Grok (grok/news-spike-stopouts)
+
+**Description:** Refinement cycle 2. Make `entry_bar_breach="stop_out"` the default backtest accounting (earlier reports used `skip`, which does not take trades whose entry bar already reaches the stop). Then test ways to avoid the entry-bar stop-outs caused by news-spike candles: a release-time blackout built from a public schedule, bar-range / ATR-spike filters, a minimum distance between the near-touch limit and the stop, and a cooldown after a large candle. Backtest research only; nothing here touches the live path or any broker.
+
+**Acceptance criteria:**
+- [ ] `stop_out` is the engine default and the tests/scripts that depend on the old convention pin `skip` explicitly
+- [ ] Each filter is an off-by-default option with tests; a change becomes a default only if it beats the default after $7/lot, DD <= 27%, H2 not worse and holds on all 7 start dates (all on `stop_out`)
+- [ ] `reports/refinement_log.md` has a cycle 2 entry; backtest numbers are labelled as backtests with their assumptions
+
+**Verification:**
+- [ ] `.venv/bin/pytest`, `.venv/bin/ruff check src tests`, `.venv/bin/mypy` with no new errors vs the 632c37f baseline (17 ruff, 8 mypy)
+
+**Dependencies:** none
+**Files likely touched:** `src/ashtar_bot/historical_backtest.py`, `tests/`, `reports/`
+**Estimated scope:** M
