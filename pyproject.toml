@@ -1,0 +1,51 @@
+[project]
+name = "ashtar-bot"
+version = "0.1.0"
+description = "Offline ASHTAR BOT research engine for a Pine v6 5-minute GOLD structure. Broker transmission is disarmed."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = ["numpy>=1.26"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "mypy>=1.11", "ruff>=0.6"]
+
+[project.scripts]
+ashtar = "ashtar_bot.cli:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.ruff.lint.per-file-ignores]
+"src/ashtar_bot/models.py" = ["E501"]
+"src/ashtar_bot/research_report.py" = ["E501"]
+"src/ashtar_bot/pullback_strategy.py" = ["E501"]
+
+[tool.mypy]
+python_version = "3.12"
+packages = ["ashtar_bot"]
+mypy_path = "src"
+disallow_untyped_defs = true
+warn_unused_ignores = true
+warn_redundant_casts = true
+no_implicit_optional = true
+check_untyped_defs = true
+
+[[tool.mypy.overrides]]
+module = "numpy.*"
+ignore_missing_imports = true

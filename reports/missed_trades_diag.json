@@ -1,0 +1,338 @@
+{
+  "orders_sent": false,
+  "broker_connection": false,
+  "data_kind": "historical",
+  "which_baseline": "old",
+  "window": "Nov 9 2025 - Nov 8 2026 (UTC bars), $2,000 start",
+  "baseline": {
+    "trades": 340,
+    "win_rate": 0.6941,
+    "avg_r": 0.115,
+    "total_pnl": 2371.48,
+    "net_pnl": 2371.48,
+    "max_dd_pct": 18.82,
+    "window_days": 365,
+    "window_months": 11.99,
+    "trades_per_month": 28.35,
+    "trades_by_entry_month": {
+      "2025-11": 3,
+      "2025-12": 47,
+      "2026-01": 35,
+      "2026-02": 28,
+      "2026-03": 36,
+      "2026-04": 17,
+      "2026-05": 29,
+      "2026-06": 33,
+      "2026-07": 35,
+      "2026-08": 19,
+      "2026-09": 26,
+      "2026-10": 20,
+      "2026-11": 12
+    },
+    "trend_agreeing": {
+      "trades": 210,
+      "win_rate": 0.681,
+      "avg_r": 0.083,
+      "total_pnl": 1426.58
+    },
+    "counter_trend_half_size": {
+      "trades": 130,
+      "win_rate": 0.7154,
+      "avg_r": 0.165,
+      "total_pnl": 944.9
+    }
+  },
+  "groups": {
+    "a_near_miss_10pct_atr_passing_filters": {
+      "setups": 53,
+      "raw": {
+        "simulated": 49,
+        "win_rate": 0.8776,
+        "avg_r": 0.366,
+        "total_pnl": 1449.58,
+        "total_pnl_7": 1437.05
+      },
+      "one_at_a_time": {
+        "simulated": 47,
+        "win_rate": 0.8723,
+        "avg_r": 0.358,
+        "total_pnl": 1382.46,
+        "total_pnl_7": 1370.35
+      }
+    },
+    "a_near_miss_10pct_atr_all_incl_filter_blocked": {
+      "setups": 208,
+      "raw": {
+        "simulated": 196,
+        "win_rate": 0.7806,
+        "avg_r": 0.198,
+        "total_pnl": 2453.12,
+        "total_pnl_7": 2416.93
+      },
+      "one_at_a_time": {
+        "simulated": 179,
+        "win_rate": 0.7709,
+        "avg_r": 0.177,
+        "total_pnl": 2084.68,
+        "total_pnl_7": 2051.43
+      }
+    },
+    "a_near_miss_20pct_atr_passing_filters": {
+      "setups": 130,
+      "raw": {
+        "simulated": 117,
+        "win_rate": 0.8205,
+        "avg_r": 0.253,
+        "total_pnl": 1981.22,
+        "total_pnl_7": 1951.47
+      },
+      "one_at_a_time": {
+        "simulated": 99,
+        "win_rate": 0.8283,
+        "avg_r": 0.26,
+        "total_pnl": 1735.83,
+        "total_pnl_7": 1710.42
+      }
+    },
+    "a_near_miss_20pct_atr_all_incl_filter_blocked": {
+      "setups": 481,
+      "raw": {
+        "simulated": 448,
+        "win_rate": 0.7723,
+        "avg_r": 0.187,
+        "total_pnl": 4731.74,
+        "total_pnl_7": 4649.98
+      },
+      "one_at_a_time": {
+        "simulated": 353,
+        "win_rate": 0.7762,
+        "avg_r": 0.187,
+        "total_pnl": 3674.79,
+        "total_pnl_7": 3609.76
+      }
+    },
+    "a_near_miss_30pct_atr_passing_filters": {
+      "setups": 218,
+      "raw": {
+        "simulated": 197,
+        "win_rate": 0.802,
+        "avg_r": 0.232,
+        "total_pnl": 3232.32,
+        "total_pnl_7": 3181.08
+      },
+      "one_at_a_time": {
+        "simulated": 146,
+        "win_rate": 0.7808,
+        "avg_r": 0.205,
+        "total_pnl": 2065.07,
+        "total_pnl_7": 2025.1
+      }
+    },
+    "a_near_miss_30pct_atr_all_incl_filter_blocked": {
+      "setups": 799,
+      "raw": {
+        "simulated": 741,
+        "win_rate": 0.7395,
+        "avg_r": 0.14,
+        "total_pnl": 6096.64,
+        "total_pnl_7": 5955.24
+      },
+      "one_at_a_time": {
+        "simulated": 482,
+        "win_rate": 0.7407,
+        "avg_r": 0.147,
+        "total_pnl": 3644.11,
+        "total_pnl_7": 3549.96
+      }
+    },
+    "b_ema_blocked_all": {
+      "setups": 1439,
+      "raw": {
+        "simulated": 1264,
+        "win_rate": 0.6242,
+        "avg_r": -0.052,
+        "total_pnl": -1215.34,
+        "total_pnl_7": -1393.63
+      },
+      "one_at_a_time": {
+        "simulated": 487,
+        "win_rate": 0.6304,
+        "avg_r": -0.02,
+        "total_pnl": 152.83,
+        "total_pnl_7": 78.77
+      }
+    },
+    "b_ema_blocked_trend_agreeing": {
+      "setups": 57,
+      "raw": {
+        "simulated": 55,
+        "win_rate": 0.6364,
+        "avg_r": 0.017,
+        "total_pnl": 168.97,
+        "total_pnl_7": 153.5
+      },
+      "one_at_a_time": {
+        "simulated": 22,
+        "win_rate": 0.5455,
+        "avg_r": -0.088,
+        "total_pnl": -153.05,
+        "total_pnl_7": -159.56
+      }
+    },
+    "b_ema_blocked_counter_trend": {
+      "setups": 1382,
+      "raw": {
+        "simulated": 1209,
+        "win_rate": 0.6237,
+        "avg_r": -0.055,
+        "total_pnl": -1384.31,
+        "total_pnl_7": -1547.13
+      },
+      "one_at_a_time": {
+        "simulated": 467,
+        "win_rate": 0.6338,
+        "avg_r": -0.017,
+        "total_pnl": 346.92,
+        "total_pnl_7": 278.88
+      }
+    },
+    "c_bias_blocked_missing_htf": {
+      "setups": 2,
+      "raw": {
+        "simulated": 2,
+        "win_rate": 1.0,
+        "avg_r": 1.555,
+        "total_pnl": 208.17,
+        "total_pnl_7": 207.47
+      },
+      "one_at_a_time": {
+        "simulated": 1,
+        "win_rate": 1.0,
+        "avg_r": 1.62,
+        "total_pnl": 104.06,
+        "total_pnl_7": 103.71
+      }
+    },
+    "d_daily_cap": {
+      "setups": 0,
+      "raw": {
+        "simulated": 0,
+        "win_rate": null,
+        "avg_r": null,
+        "total_pnl": 0,
+        "total_pnl_7": 0
+      },
+      "one_at_a_time": {
+        "simulated": 0,
+        "win_rate": null,
+        "avg_r": null,
+        "total_pnl": 0,
+        "total_pnl_7": 0
+      }
+    },
+    "d_min_lot_skips_force_0.01_lot": {
+      "setups": 67,
+      "raw": {
+        "simulated": 65,
+        "win_rate": 0.8462,
+        "avg_r": 0.012,
+        "total_pnl": 334.16,
+        "total_pnl_7": 329.61
+      },
+      "one_at_a_time": {
+        "simulated": 27,
+        "win_rate": 0.8148,
+        "avg_r": -0.018,
+        "total_pnl": 81.42,
+        "total_pnl_7": 79.53
+      }
+    },
+    "d_touch_while_position_open_passing_filters": {
+      "setups": 299,
+      "raw": {
+        "simulated": 299,
+        "win_rate": 0.7224,
+        "avg_r": 0.121,
+        "total_pnl": 2724.13,
+        "total_pnl_7": 2659.24
+      },
+      "one_at_a_time": {
+        "simulated": 148,
+        "win_rate": 0.6757,
+        "avg_r": 0.054,
+        "total_pnl": 872.75,
+        "total_pnl_7": 838.94
+      }
+    },
+    "d_touch_on_bar_a_position_just_closed_passing_filters": {
+      "setups": 141,
+      "raw": {
+        "simulated": 116,
+        "win_rate": 0.7069,
+        "avg_r": 0.068,
+        "total_pnl": 423.47,
+        "total_pnl_7": 402.12
+      },
+      "one_at_a_time": {
+        "simulated": 103,
+        "win_rate": 0.7087,
+        "avg_r": 0.072,
+        "total_pnl": 423.66,
+        "total_pnl_7": 404.13
+      }
+    },
+    "d_entry_bar_already_through_stop_or_other": {
+      "setups": 27,
+      "note": "engine refuses; not simulated"
+    },
+    "d_both_band_touches_same_bar": {
+      "setups": 3,
+      "note": "ambiguous side; not simulated"
+    }
+  },
+  "e_close_confirmation": {
+    "engine_requires_close": false,
+    "note": "Entries fill intrabar at the band price. 'Reversed' = entry bar closed back inside the band.",
+    "baseline_entry_bar_closed_beyond_band": {
+      "trades": 178,
+      "win_rate": 0.6236,
+      "avg_r": -0.005,
+      "total_pnl": 320.18
+    },
+    "baseline_entry_bar_reversed_before_close": {
+      "trades": 162,
+      "win_rate": 0.7716,
+      "avg_r": 0.246,
+      "total_pnl": 2051.29
+    }
+  },
+  "context": {
+    "half_risk_rule_off": {
+      "trades": 342,
+      "net_pnl": 2172.27,
+      "max_dd_pct": 24.95,
+      "halted": false
+    },
+    "baseline_skips": {
+      "filter": 2,
+      "ema": 1439,
+      "min_lot": 67,
+      "daily": 0,
+      "other": 27,
+      "ambiguous": 3
+    },
+    "missed_kind_counts": {
+      "bias_blocked": 2,
+      "near_miss": 1488,
+      "ema_blocked": 1439,
+      "same_bar_after_close": 150,
+      "open_position": 306,
+      "stop_breach_or_other": 27,
+      "ambiguous_both_sides": 3,
+      "min_lot": 67,
+      "daily_cap": 0
+    }
+  },
+  "method": "Each missed setup is played forward with the engine's sizing at the equity recorded at that bar, 2xATR stop, margin-based target (50/40/30/25% by completed-trade count), same exit rules. 'raw' treats every setup as standalone (overlaps double count); 'one_at_a_time' takes setups sequentially and skips any that start before the previous hypothetical trade exits. Near-miss fills are a resting limit at band +/- k x ATR.",
+  "commission": "$7.0/lot round turn (assumed)"
+}

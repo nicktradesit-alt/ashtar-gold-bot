@@ -1,0 +1,435 @@
+{
+  "offsets_days": [
+    0,
+    10,
+    20,
+    30,
+    40,
+    50,
+    60
+  ],
+  "orders_sent": false,
+  "rows": [
+    {
+      "variant": "baseline",
+      "net_7_by_offset": [
+        2330.09,
+        2330.09,
+        1872.46,
+        2317.86,
+        1817.92,
+        1872.22,
+        1846.14
+      ],
+      "net_0_by_offset": [
+        2371.48,
+        2371.48,
+        1902.77,
+        2366.27,
+        1869.88,
+        1881.99,
+        1869.67
+      ],
+      "median_net_7": 1872.5,
+      "min_net_7": 1817.9,
+      "beats_baseline_net7_count": 0,
+      "beats_baseline_net0_count": 0,
+      "median_avg_r": 0.119,
+      "median_total_r": 38.4,
+      "median_trades": 325,
+      "max_dd_any_offset": 19.47,
+      "halted_any_offset": false
+    },
+    {
+      "variant": "near-0.1",
+      "net_7_by_offset": [
+        2890.08,
+        2890.08,
+        2895.73,
+        2881.59,
+        2851.05,
+        2824.67,
+        2666.75
+      ],
+      "net_0_by_offset": [
+        3020.23,
+        3020.23,
+        2894.53,
+        3036.03,
+        2897.91,
+        2891.8,
+        2745.03
+      ],
+      "median_net_7": 2881.6,
+      "min_net_7": 2666.8,
+      "beats_baseline_net7_count": 7,
+      "beats_baseline_net0_count": 7,
+      "median_avg_r": 0.131,
+      "median_total_r": 47.8,
+      "median_trades": 359,
+      "max_dd_any_offset": 17.18,
+      "halted_any_offset": false
+    },
+    {
+      "variant": "near-0.15",
+      "net_7_by_offset": [
+        3311.28,
+        3311.28,
+        3263.89,
+        3033.07,
+        2879.72,
+        2280.55,
+        1772.13
+      ],
+      "net_0_by_offset": [
+        3586.47,
+        3586.47,
+        3502.84,
+        3311.38,
+        2922.4,
+        2921.88,
+        2006.85
+      ],
+      "median_net_7": 3033.1,
+      "min_net_7": 1772.1,
+      "beats_baseline_net7_count": 6,
+      "beats_baseline_net0_count": 7,
+      "median_avg_r": 0.136,
+      "median_total_r": 51.2,
+      "median_trades": 374,
+      "max_dd_any_offset": 17.22,
+      "halted_any_offset": false
+    },
+    {
+      "variant": "near-0.2",
+      "net_7_by_offset": [
+        2962.84,
+        2962.84,
+        3028.19,
+        3044.22,
+        2509.18,
+        2454.85,
+        2047.68
+      ],
+      "net_0_by_offset": [
+        2896.33,
+        2896.33,
+        2919.75,
+        2572.1,
+        2872.28,
+        2937.9,
+        2123.99
+      ],
+      "median_net_7": 2962.8,
+      "min_net_7": 2047.7,
+      "beats_baseline_net7_count": 7,
+      "beats_baseline_net0_count": 7,
+      "median_avg_r": 0.129,
+      "median_total_r": 50.9,
+      "median_trades": 393,
+      "max_dd_any_offset": 18.47,
+      "halted_any_offset": false
+    },
+    {
+      "variant": "near-0.25",
+      "net_7_by_offset": [
+        1029.64,
+        1029.64,
+        1032.53,
+        1664.56,
+        1312.18,
+        1732.76,
+        1690.52
+      ],
+      "net_0_by_offset": [
+        1090.8,
+        1090.8,
+        1067.21,
+        1749.87,
+        1765.31,
+        1758.22,
+        1739.75
+      ],
+      "median_net_7": 1312.2,
+      "min_net_7": 1029.6,
+      "beats_baseline_net7_count": 0,
+      "beats_baseline_net0_count": 0,
+      "median_avg_r": 0.116,
+      "median_total_r": 45.3,
+      "median_trades": 389,
+      "max_dd_any_offset": 21.82,
+      "halted_any_offset": false
+    },
+    {
+      "variant": "ema-E4",
+      "net_7_by_offset": [
+        2632.6,
+        2632.6,
+        2598.82,
+        2627.59,
+        2526.91,
+        2423.19,
+        2437.39
+      ],
+      "net_0_by_offset": [
+        2703.64,
+        2703.64,
+        2649.71,
+        2694.69,
+        2640.25,
+        2645.17,
+        2643.88
+      ],
+      "median_net_7": 2598.8,
+      "min_net_7": 2423.2,
+      "beats_baseline_net7_count": 7,
+      "beats_baseline_net0_count": 7,
+      "median_avg_r": 0.132,
+      "median_total_r": 48.9,
+      "median_trades": 371,
+      "max_dd_any_offset": 19.81,
+      "halted_any_offset": false
+    },
+    {
+      "variant": "mult-2.0",
+      "net_7_by_offset": [
+        2959.54,
+        2959.54,
+        2243.34,
+        2331.78,
+        2169.88,
+        2512.08,
+        2963.03
+      ],
+      "net_0_by_offset": [
+        2644.84,
+        2644.84,
+        2613.53,
+        2788.26,
+        2364.65,
+        2612.71,
+        3027.24
+      ],
+      "median_net_7": 2512.1,
+      "min_net_7": 2169.9,
+      "beats_baseline_net7_count": 7,
+      "beats_baseline_net0_count": 7,
+      "median_avg_r": 0.123,
+      "median_total_r": 56.8,
+      "median_trades": 457,
+      "max_dd_any_offset": 22.1,
+      "halted_any_offset": false
+    },
+    {
+      "variant": "near-0.1+E4",
+      "net_7_by_offset": [
+        3164.11,
+        3164.11,
+        3093.85,
+        3172.84,
+        3098.89,
+        3094.48,
+        3098.49
+      ],
+      "net_0_by_offset": [
+        3245.41,
+        3245.41,
+        3252.22,
+        3231.82,
+        3204.27,
+        3220.72,
+        3200.28
+      ],
+      "median_net_7": 3098.9,
+      "min_net_7": 3093.8,
+      "beats_baseline_net7_count": 7,
+      "beats_baseline_net0_count": 7,
+      "median_avg_r": 0.139,
+      "median_total_r": 56.4,
+      "median_trades": 407,
+      "max_dd_any_offset": 17.16,
+      "halted_any_offset": false
+    },
+    {
+      "variant": "near-0.15+E4",
+      "net_7_by_offset": [
+        5338.5,
+        5338.5,
+        5210.05,
+        4805.98,
+        4498.08,
+        4036.57,
+        3323.49
+      ],
+      "net_0_by_offset": [
+        5426.05,
+        5426.05,
+        5361.61,
+        4672.33,
+        4676.78,
+        4621.16,
+        4615.81
+      ],
+      "median_net_7": 4806.0,
+      "min_net_7": 3323.5,
+      "beats_baseline_net7_count": 7,
+      "beats_baseline_net0_count": 7,
+      "median_avg_r": 0.142,
+      "median_total_r": 61.7,
+      "median_trades": 432,
+      "max_dd_any_offset": 16.91,
+      "halted_any_offset": false
+    },
+    {
+      "variant": "near-0.2+E4",
+      "net_7_by_offset": [
+        4524.47,
+        4524.47,
+        4692.46,
+        4524.32,
+        4684.8,
+        4333.1,
+        3436.79
+      ],
+      "net_0_by_offset": [
+        4993.92,
+        4993.92,
+        5163.75,
+        4981.12,
+        4431.86,
+        4983.8,
+        3972.35
+      ],
+      "median_net_7": 4524.5,
+      "min_net_7": 3436.8,
+      "beats_baseline_net7_count": 7,
+      "beats_baseline_net0_count": 7,
+      "median_avg_r": 0.134,
+      "median_total_r": 61.4,
+      "median_trades": 456,
+      "max_dd_any_offset": 15.24,
+      "halted_any_offset": false
+    },
+    {
+      "variant": "near-0.25+E4",
+      "net_7_by_offset": [
+        2816.57,
+        2816.57,
+        2210.54,
+        3366.01,
+        2882.43,
+        2886.34,
+        2746.41
+      ],
+      "net_0_by_offset": [
+        2230.77,
+        2230.77,
+        2262.82,
+        2959.66,
+        3528.53,
+        3169.12,
+        2903.62
+      ],
+      "median_net_7": 2816.6,
+      "min_net_7": 2210.5,
+      "beats_baseline_net7_count": 7,
+      "beats_baseline_net0_count": 5,
+      "median_avg_r": 0.124,
+      "median_total_r": 54.8,
+      "median_trades": 459,
+      "max_dd_any_offset": 15.13,
+      "halted_any_offset": false
+    },
+    {
+      "variant": "mult-2.0+E4",
+      "net_7_by_offset": [
+        3184.02,
+        3184.02,
+        3114.69,
+        3093.15,
+        3126.67,
+        3458.44,
+        3591.11
+      ],
+      "net_0_by_offset": [
+        4618.08,
+        4618.08,
+        3088.29,
+        3259.07,
+        3257.6,
+        4513.15,
+        4513.42
+      ],
+      "median_net_7": 3184.0,
+      "min_net_7": 3093.2,
+      "beats_baseline_net7_count": 7,
+      "beats_baseline_net0_count": 7,
+      "median_avg_r": 0.117,
+      "median_total_r": 61.6,
+      "median_trades": 525,
+      "max_dd_any_offset": 21.48,
+      "halted_any_offset": false
+    },
+    {
+      "variant": "near-0.2+mult-2.0+E4",
+      "net_7_by_offset": [
+        3186.93,
+        3186.93,
+        3130.54,
+        3656.08,
+        3164.73,
+        3331.09,
+        5066.96
+      ],
+      "net_0_by_offset": [
+        2778.08,
+        2778.08,
+        2792.68,
+        3249.97,
+        2816.49,
+        2793.37,
+        5219.5
+      ],
+      "median_net_7": 3186.9,
+      "min_net_7": 3130.5,
+      "beats_baseline_net7_count": 7,
+      "beats_baseline_net0_count": 7,
+      "median_avg_r": 0.097,
+      "median_total_r": 58.6,
+      "median_trades": 588,
+      "max_dd_any_offset": 21.63,
+      "halted_any_offset": false
+    },
+    {
+      "variant": "same-bar-reentry",
+      "net_7_by_offset": [
+        2887.8,
+        2887.8,
+        2765.9,
+        2442.06,
+        2320.56,
+        2516.37,
+        2532.78
+      ],
+      "net_0_by_offset": [
+        2995.03,
+        2995.03,
+        2927.76,
+        2337.73,
+        2581.72,
+        2415.22,
+        2478.37
+      ],
+      "median_net_7": 2532.8,
+      "min_net_7": 2320.6,
+      "beats_baseline_net7_count": 7,
+      "beats_baseline_net0_count": 6,
+      "median_avg_r": 0.111,
+      "median_total_r": 42.6,
+      "median_trades": 389,
+      "max_dd_any_offset": 23.03,
+      "halted_any_offset": false
+    }
+  ],
+  "elapsed_seconds": 37.6
+}

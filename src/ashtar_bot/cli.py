@@ -1,0 +1,240 @@
+"""Local commands. Nothing here contacts a broker."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+import tempfile
+from collections.abc import Sequence
+from datetime import UTC, datetime, timedelta
+from pathlib import Path
+from typing import TextIO
+
+from ashtar_bot.broker import EndpointRejected, demo_rest_base
+from ashtar_bot.models import Candle, FillModel, ModificationFlags, StrategyParams
+from ashtar_bot.preflight import preflight
+from ashtar_bot.report import build_report
+from ashtar_bot.research_report import build_research_report
+from ashtar_bot.session import PaperBook
+from ashtar_bot.simulate import prepare
+from ashtar_bot.synthetic import SYNTHETIC_BARS, synthetic_candles
+
+
+def main(argv: Sequence[str] | None = None, stdin: TextIO | None = None, stdout: TextIO | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="ashtar", description="Offline Gold M5 research commands")
+    sub = parser.add_subparsers(dest="command", required=True)
+    simulate = sub.add_parser("simulate")
+    simulate.add_argument("--stdin-json", action="store_true")
+    validate = sub.add_parser("validate-url")
+    validate.add_argument("url")
+    session = sub.add_parser("paper-session")
+    session.add_argument("--stdin-json", action="store_true")
+    check = sub.add_parser("preflight")
+    check.add_argument("--stdin-json", action="store_true")
+    args = parser.parse_args(list(argv) if argv is not None else None)
+    out = stdout or sys.stdout
+    incoming = stdin or sys.stdin
+    try:
+        if args.command == "validate-url":
+            base = demo_rest_base(args.url)
+            json.dump({"accepted": True, "rest_base": base, "contacted": False}, out)
+            out.write("\n")
+            return 0
+        payload = _read_payload(incoming) if args.stdin_json else {}
+        if args.command == "preflight":
+            raw_fixture = payload.get("fixture")
+            fixture = raw_fixture if isinstance(raw_fixture, dict) else None
+            report = preflight(fixture)
+        elif args.command == "simulate":
+            report = _simulate_payload(payload)
+        else:
+            report = _session_payload(payload)
+    except (ValueError, EndpointRejected, json.JSONDecodeError) as exc:
+        json.dump({"ok": False, "error": str(exc)}, out)
+        out.write("\n")
+        return 2
+    json.dump(report, out)
+    out.write("\n")
+    return 0
+
+
+def _read_payload(stdin: TextIO) -> dict[str, object]:
+    raw = stdin.read()
+    if not raw.strip():
+        return {}
+    parsed = json.loads(raw)
+    if not isinstance(parsed, dict):
+        raise ValueError("request must be a JSON object")
+    return parsed
+
+
+def _params(payload: dict[str, object]) -> StrategyParams:
+    raw = payload.get("params") or {}
+    if not isinstance(raw, dict):
+        raise ValueError("params must be an object")
+    return StrategyParams(
+        h=float(raw.get("h", 11)),
+        mult=float(raw.get("mult", 1)),
+        buffer_points=float(raw.get("buffer_points", 2)),
+        stop_loss_pct=float(raw.get("stop_loss_pct", 5)),
+        qty_percent=float(raw.get("qty_percent", 100)),
+        initial_capital=float(raw.get("initial_capital", 50_000)),
+    )
+
+
+def _fill(payload: dict[str, object]) -> FillModel:
+    raw = payload.get("fill") or {}
+    if not isinstance(raw, dict):
+        raise ValueError("fill must be an object")
+    return FillModel(
+        spread_price=float(raw.get("spread_price", 0)),
+        slippage_price=float(raw.get("slippage_price", 0)),
+        commission_per_side_per_unit=float(raw.get("commission_per_side_per_unit", 0)),
+    )
+
+
+def _flags(payload: dict[str, object]) -> ModificationFlags:
+    raw = payload.get("modifications") or {}
+    if not isinstance(raw, dict):
+        raise ValueError("modifications must be an object")
+    return ModificationFlags(
+        enabled=bool(raw.get("enabled", False)),
+        ema170_side=bool(raw.get("ema170_side", False)),
+        hypertrend_alignment=bool(raw.get("hypertrend_alignment", False)),
+    )
+
+
+def _candles_from_payload(payload: dict[str, object]) -> tuple[list[Candle], str, str]:
+    origin = str(payload.get("origin") or "synthetic")
+    if origin == "gatesfx" or "gatesfx" in origin.lower():
+        raise ValueError("this build does not accept a GatesFX data origin")
+    if origin == "synthetic" and payload.get("candles") in (None, []):
+        bars_raw = payload.get("bars")
+        bars = SYNTHETIC_BARS if not isinstance(bars_raw, int) else bars_raw
+        entry = str(payload.get("entry_timeframe") or "15m")
+        if entry == "1m":
+            return (
+                synthetic_candles(min(bars, 1500), minutes=1),
+                "synthetic",
+                "SYNTHETIC fictional 1-minute path. Not GatesFX, not a market quote, not Dukascopy.",
+            )
+        if entry == "1h":
+            return (
+                synthetic_candles(min(max(bars, 1200), 1500), minutes=60),
+                "synthetic",
+                "SYNTHETIC fictional 1-hour path. Not GatesFX, not a market quote, not Dukascopy.",
+            )
+        return (
+            synthetic_candles(bars),
+            "synthetic",
+            "SYNTHETIC fictional M5 path. Not GatesFX, not a market quote, not current.",
+        )
+    if origin != "user_csv":
+        raise ValueError("origin must be synthetic or user_csv")
+    rows = payload.get("candles")
+    if not isinstance(rows, list) or not rows:
+        raise ValueError("user_csv requires candles")
+    if len(rows) > 5000:
+        raise ValueError("candle import is capped at 5000 bars")
+    candles: list[Candle] = []
+    for row in rows:
+        if not isinstance(row, dict):
+            raise ValueError("candle row must be an object")
+        stamp = datetime.fromisoformat(str(row["time"]))
+        if stamp.tzinfo is None:
+            stamp = stamp.replace(tzinfo=UTC)
+        candles.append(
+            Candle(
+                open_time=stamp.astimezone(UTC),
+                open=float(row["open"]),
+                high=float(row["high"]),
+                low=float(row["low"]),
+                close=float(row["close"]),
+                complete=True,
+            )
+        )
+    return (
+        candles,
+        "user_csv",
+        "USER CSV. Not verified as GatesFX, not verified as current market data.",
+    )
+
+
+def _simulate_payload(payload: dict[str, object]) -> dict[str, object]:
+    candles, origin, label = _candles_from_payload(payload)
+    if payload.get("view") == "pine_reference":
+        entries_allowed = bool(payload.get("entries_allowed", True))
+        report = build_report(
+            candles,
+            origin=origin,
+            label=label,
+            params=_params(payload),
+            fill=_fill(payload),
+            modifications=_flags(payload),
+            entries_allowed=entries_allowed,
+        )
+        report["inactive_reference_requested"] = True
+        return report
+    raw = payload.get("params") if isinstance(payload.get("params"), dict) else {}
+    h = float(raw.get("h", 8)) if isinstance(raw, dict) else 8.0
+    mult = float(raw.get("mult", 3)) if isinstance(raw, dict) else 3.0
+    entry_timeframe = str(payload.get("entry_timeframe") or "15m")
+    return build_research_report(
+        candles, origin=origin, label=label, h=h, mult=mult, entry_timeframe=entry_timeframe
+    )
+
+
+def _session_payload(payload: dict[str, object]) -> dict[str, object]:
+    candles, origin, label = _candles_from_payload(payload)
+    params = _params(payload)
+    fill = _fill(payload)
+    prepared = prepare(candles, params, _flags(payload))
+    connection = str(payload.get("connection") or "offline")
+    kill_switch = bool(payload.get("kill_switch", True))
+    path = Path(tempfile.mkdtemp(prefix="ashtar-session-")) / "state.sqlite"
+    book = PaperBook(path, params, fill)
+    results: list[dict[str, object]] = []
+    try:
+        for index, candle in enumerate(prepared.candles):
+            now = candle.close_time + timedelta(seconds=1)
+            outcome = book.on_candle(
+                candle,
+                now=now,
+                connection=connection,
+                kill_switch=kill_switch,
+                upper=float(prepared.upper[index]),
+                lower=float(prepared.lower[index]),
+                buy=bool(prepared.buy[index]),
+                sell=bool(prepared.sell[index]),
+            )
+            results.append(
+                {
+                    "time": candle.open_time.isoformat(),
+                    "status": outcome["status"],
+                    "reason": outcome["reason"],
+                }
+            )
+        state = book.load_state()
+    finally:
+        book.close()
+    blocked = sum(1 for event in state.events if event.get("type") == "entry_blocked")
+    return {
+        "ok": True,
+        "origin": origin,
+        "label": label,
+        "connection": connection,
+        "kill_switch": kill_switch,
+        "orders_disarmed": True,
+        "bars": len(results),
+        "applied": sum(1 for item in results if item["status"] == "applied"),
+        "entry_gates": blocked,
+        "halted": state.halted,
+        "event_count": len(state.events),
+        "last_bar_index": state.last_bar_index,
+        "checkpoint": str(path),
+    }
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
