@@ -112,7 +112,8 @@ def main() -> None:
         }
         good_nearby = sum(float(str(r["net"])) > 0 for r in nearby)
         print(name, "starts profitable", sum(n > 0 for n in nets), "/", len(nets),
-              "median", sorted(nets)[len(nets) // 2], "neighbours profitable", good_nearby, "/", len(nearby), flush=True)
+              "median", sorted(nets)[len(nets) // 2], "neighbours profitable", good_nearby, "/", len(nearby),
+              flush=True)
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     (out / "robustness.json").write_text(json.dumps(report, indent=1, default=str))
