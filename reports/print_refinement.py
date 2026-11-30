@@ -1,7 +1,8 @@
 import json, sys
+PREFIX = sys.argv[3] if len(sys.argv) > 3 else "refinement"
 stage = sys.argv[1] if len(sys.argv) > 1 else "stage1"
 conv = sys.argv[2] if len(sys.argv) > 2 else "stop_out"
-d = json.load(open(f"/workspace/ashtar/extracted/reports/refinement_grid_{stage}.json"))
+d = json.load(open(f"/workspace/ashtar/extracted/reports/{PREFIX}_grid_{stage}.json"))
 rows = [r for r in d["rows"] if r["convention"] == conv]
 print(f"convention={conv}")
 print(f"{'variant':46} {'t/mo':>5} {'n':>4} {'WR':>5} {'net':>7} {'net$7':>7} {'DD%':>5} {'PF':>5} {'worst':>7} {'H1':>7} {'H2':>7} {'beat':>4} {'med7':>7} {'min7':>7} {'ddmax':>5} halt ok")

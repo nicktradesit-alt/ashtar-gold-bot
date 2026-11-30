@@ -1,0 +1,770 @@
+{
+ "default (near 0.15) | no commission": {
+  "rows": [
+   {
+    "month": "2025-11",
+    "trades": 3,
+    "pnl": 82.39,
+    "start_equity": 2000.0,
+    "pct": 4.12
+   },
+   {
+    "month": "2025-12",
+    "trades": 63,
+    "pnl": -113.81,
+    "start_equity": 2082.39,
+    "pct": -5.47
+   },
+   {
+    "month": "2026-01",
+    "trades": 45,
+    "pnl": 141.0,
+    "start_equity": 1968.58,
+    "pct": 7.16
+   },
+   {
+    "month": "2026-02",
+    "trades": 31,
+    "pnl": 179.97,
+    "start_equity": 2109.58,
+    "pct": 8.53
+   },
+   {
+    "month": "2026-03",
+    "trades": 33,
+    "pnl": 80.29,
+    "start_equity": 2289.55,
+    "pct": 3.51
+   },
+   {
+    "month": "2026-04",
+    "trades": 29,
+    "pnl": 41.28,
+    "start_equity": 2369.84,
+    "pct": 1.74
+   },
+   {
+    "month": "2026-05",
+    "trades": 39,
+    "pnl": -212.09,
+    "start_equity": 2411.12,
+    "pct": -8.8
+   },
+   {
+    "month": "2026-06",
+    "trades": 35,
+    "pnl": 83.79,
+    "start_equity": 2199.03,
+    "pct": 3.81
+   },
+   {
+    "month": "2026-07",
+    "trades": 40,
+    "pnl": -44.23,
+    "start_equity": 2282.81,
+    "pct": -1.94
+   },
+   {
+    "month": "2026-08",
+    "trades": 30,
+    "pnl": 424.19,
+    "start_equity": 2238.59,
+    "pct": 18.95
+   },
+   {
+    "month": "2026-09",
+    "trades": 39,
+    "pnl": 444.0,
+    "start_equity": 2662.77,
+    "pct": 16.67
+   },
+   {
+    "month": "2026-10",
+    "trades": 26,
+    "pnl": -147.25,
+    "start_equity": 3106.77,
+    "pct": -4.74
+   },
+   {
+    "month": "2026-11",
+    "trades": 15,
+    "pnl": -230.09,
+    "start_equity": 2959.52,
+    "pct": -7.77
+   }
+  ],
+  "usd": {
+   "full11": {
+    "months": 11,
+    "median": 80.29,
+    "worst": -212.09,
+    "best": 444.0,
+    "pct_profitable": 63.6
+   },
+   "all": {
+    "months": 13,
+    "median": 80.29,
+    "worst": -230.09,
+    "best": 444.0,
+    "pct_profitable": 61.5
+   }
+  },
+  "pct": {
+   "full11": {
+    "months": 11,
+    "median": 3.51,
+    "worst": -8.8,
+    "best": 18.95,
+    "pct_profitable": 63.6
+   },
+   "all": {
+    "months": 13,
+    "median": 3.51,
+    "worst": -8.8,
+    "best": 18.95,
+    "pct_profitable": 61.5
+   }
+  },
+  "total": 729.44
+ },
+ "default (near 0.15) | $7": {
+  "rows": [
+   {
+    "month": "2025-11",
+    "trades": 3,
+    "pnl": 81.34,
+    "start_equity": 2000.0,
+    "pct": 4.07
+   },
+   {
+    "month": "2025-12",
+    "trades": 54,
+    "pnl": -186.78,
+    "start_equity": 2081.34,
+    "pct": -8.97
+   },
+   {
+    "month": "2026-01",
+    "trades": 29,
+    "pnl": -21.15,
+    "start_equity": 1894.56,
+    "pct": -1.12
+   },
+   {
+    "month": "2026-02",
+    "trades": 15,
+    "pnl": 7.37,
+    "start_equity": 1873.41,
+    "pct": 0.39
+   },
+   {
+    "month": "2026-03",
+    "trades": 12,
+    "pnl": -31.5,
+    "start_equity": 1880.79,
+    "pct": -1.67
+   },
+   {
+    "month": "2026-04",
+    "trades": 11,
+    "pnl": -83.3,
+    "start_equity": 1849.28,
+    "pct": -4.5
+   },
+   {
+    "month": "2026-05",
+    "trades": 31,
+    "pnl": -74.62,
+    "start_equity": 1765.98,
+    "pct": -4.23
+   },
+   {
+    "month": "2026-06",
+    "trades": 21,
+    "pnl": 108.21,
+    "start_equity": 1691.37,
+    "pct": 6.4
+   },
+   {
+    "month": "2026-07",
+    "trades": 27,
+    "pnl": -53.31,
+    "start_equity": 1799.58,
+    "pct": -2.96
+   },
+   {
+    "month": "2026-08",
+    "trades": 27,
+    "pnl": 256.54,
+    "start_equity": 1746.27,
+    "pct": 14.69
+   },
+   {
+    "month": "2026-09",
+    "trades": 37,
+    "pnl": 288.27,
+    "start_equity": 2002.81,
+    "pct": 14.39
+   },
+   {
+    "month": "2026-10",
+    "trades": 26,
+    "pnl": -100.83,
+    "start_equity": 2291.08,
+    "pct": -4.4
+   },
+   {
+    "month": "2026-11",
+    "trades": 8,
+    "pnl": -156.43,
+    "start_equity": 2190.24,
+    "pct": -7.14
+   }
+  ],
+  "usd": {
+   "full11": {
+    "months": 11,
+    "median": -31.5,
+    "worst": -186.78,
+    "best": 288.27,
+    "pct_profitable": 36.4
+   },
+   "all": {
+    "months": 13,
+    "median": -31.5,
+    "worst": -186.78,
+    "best": 288.27,
+    "pct_profitable": 38.5
+   }
+  },
+  "pct": {
+   "full11": {
+    "months": 11,
+    "median": -1.67,
+    "worst": -8.97,
+    "best": 14.69,
+    "pct_profitable": 36.4
+   },
+   "all": {
+    "months": 13,
+    "median": -1.67,
+    "worst": -8.97,
+    "best": 14.69,
+    "pct_profitable": 38.5
+   }
+  },
+  "total": 33.81
+ },
+ "cycle-1 default (near 0.1) | no commission": {
+  "rows": [
+   {
+    "month": "2025-11",
+    "trades": 3,
+    "pnl": 82.39,
+    "start_equity": 2000.0,
+    "pct": 4.12
+   },
+   {
+    "month": "2025-12",
+    "trades": 49,
+    "pnl": -205.2,
+    "start_equity": 2082.39,
+    "pct": -9.85
+   },
+   {
+    "month": "2026-01",
+    "trades": 29,
+    "pnl": -27.25,
+    "start_equity": 1877.19,
+    "pct": -1.45
+   },
+   {
+    "month": "2026-02",
+    "trades": 13,
+    "pnl": 60.51,
+    "start_equity": 1849.93,
+    "pct": 3.27
+   },
+   {
+    "month": "2026-03",
+    "trades": 13,
+    "pnl": -47.88,
+    "start_equity": 1910.44,
+    "pct": -2.51
+   },
+   {
+    "month": "2026-04",
+    "trades": 10,
+    "pnl": -91.04,
+    "start_equity": 1862.56,
+    "pct": -4.89
+   },
+   {
+    "month": "2026-05",
+    "trades": 27,
+    "pnl": -118.06,
+    "start_equity": 1771.53,
+    "pct": -6.66
+   },
+   {
+    "month": "2026-06",
+    "trades": 17,
+    "pnl": 66.43,
+    "start_equity": 1653.46,
+    "pct": 4.02
+   },
+   {
+    "month": "2026-07",
+    "trades": 25,
+    "pnl": -28.18,
+    "start_equity": 1719.89,
+    "pct": -1.64
+   },
+   {
+    "month": "2026-08",
+    "trades": 22,
+    "pnl": 139.0,
+    "start_equity": 1691.71,
+    "pct": 8.22
+   },
+   {
+    "month": "2026-09",
+    "trades": 20,
+    "pnl": 95.04,
+    "start_equity": 1830.71,
+    "pct": 5.19
+   },
+   {
+    "month": "2026-10",
+    "trades": 25,
+    "pnl": -64.55,
+    "start_equity": 1925.75,
+    "pct": -3.35
+   },
+   {
+    "month": "2026-11",
+    "trades": 6,
+    "pnl": -107.83,
+    "start_equity": 1861.2,
+    "pct": -5.79
+   }
+  ],
+  "usd": {
+   "full11": {
+    "months": 11,
+    "median": -28.18,
+    "worst": -205.2,
+    "best": 139.0,
+    "pct_profitable": 36.4
+   },
+   "all": {
+    "months": 13,
+    "median": -28.18,
+    "worst": -205.2,
+    "best": 139.0,
+    "pct_profitable": 38.5
+   }
+  },
+  "pct": {
+   "full11": {
+    "months": 11,
+    "median": -1.64,
+    "worst": -9.85,
+    "best": 8.22,
+    "pct_profitable": 36.4
+   },
+   "all": {
+    "months": 13,
+    "median": -1.64,
+    "worst": -9.85,
+    "best": 8.22,
+    "pct_profitable": 38.5
+   }
+  },
+  "total": -246.62
+ },
+ "cycle-1 default (near 0.1) | $7": {
+  "rows": [
+   {
+    "month": "2025-11",
+    "trades": 3,
+    "pnl": 81.34,
+    "start_equity": 2000.0,
+    "pct": 4.07
+   },
+   {
+    "month": "2025-12",
+    "trades": 49,
+    "pnl": -213.46,
+    "start_equity": 2081.34,
+    "pct": -10.26
+   },
+   {
+    "month": "2026-01",
+    "trades": 28,
+    "pnl": -26.21,
+    "start_equity": 1867.88,
+    "pct": -1.4
+   },
+   {
+    "month": "2026-02",
+    "trades": 13,
+    "pnl": 46.74,
+    "start_equity": 1841.66,
+    "pct": 2.54
+   },
+   {
+    "month": "2026-03",
+    "trades": 13,
+    "pnl": -48.86,
+    "start_equity": 1888.4,
+    "pct": -2.59
+   },
+   {
+    "month": "2026-04",
+    "trades": 10,
+    "pnl": -91.88,
+    "start_equity": 1839.54,
+    "pct": -4.99
+   },
+   {
+    "month": "2026-05",
+    "trades": 27,
+    "pnl": -119.95,
+    "start_equity": 1747.66,
+    "pct": -6.86
+   },
+   {
+    "month": "2026-06",
+    "trades": 17,
+    "pnl": 65.24,
+    "start_equity": 1627.71,
+    "pct": 4.01
+   },
+   {
+    "month": "2026-07",
+    "trades": 25,
+    "pnl": -30.21,
+    "start_equity": 1692.95,
+    "pct": -1.78
+   },
+   {
+    "month": "2026-08",
+    "trades": 22,
+    "pnl": 126.23,
+    "start_equity": 1662.74,
+    "pct": 7.59
+   },
+   {
+    "month": "2026-09",
+    "trades": 20,
+    "pnl": 72.1,
+    "start_equity": 1788.98,
+    "pct": 4.03
+   },
+   {
+    "month": "2026-10",
+    "trades": 24,
+    "pnl": -80.92,
+    "start_equity": 1861.08,
+    "pct": -4.35
+   },
+   {
+    "month": "2026-11",
+    "trades": 6,
+    "pnl": -92.13,
+    "start_equity": 1780.16,
+    "pct": -5.18
+   }
+  ],
+  "usd": {
+   "full11": {
+    "months": 11,
+    "median": -30.21,
+    "worst": -213.46,
+    "best": 126.23,
+    "pct_profitable": 36.4
+   },
+   "all": {
+    "months": 13,
+    "median": -30.21,
+    "worst": -213.46,
+    "best": 126.23,
+    "pct_profitable": 38.5
+   }
+  },
+  "pct": {
+   "full11": {
+    "months": 11,
+    "median": -1.78,
+    "worst": -10.26,
+    "best": 7.59,
+    "pct_profitable": 36.4
+   },
+   "all": {
+    "months": 13,
+    "median": -1.78,
+    "worst": -10.26,
+    "best": 7.59,
+    "pct_profitable": 38.5
+   }
+  },
+  "total": -311.97
+ },
+ "release-all -0/+15min (NOT adopted) | no commission": {
+  "rows": [
+   {
+    "month": "2025-11",
+    "trades": 3,
+    "pnl": 82.39,
+    "start_equity": 2000.0,
+    "pct": 4.12
+   },
+   {
+    "month": "2025-12",
+    "trades": 63,
+    "pnl": -78.21,
+    "start_equity": 2082.39,
+    "pct": -3.76
+   },
+   {
+    "month": "2026-01",
+    "trades": 46,
+    "pnl": 182.95,
+    "start_equity": 2004.18,
+    "pct": 9.13
+   },
+   {
+    "month": "2026-02",
+    "trades": 31,
+    "pnl": 201.55,
+    "start_equity": 2187.14,
+    "pct": 9.22
+   },
+   {
+    "month": "2026-03",
+    "trades": 35,
+    "pnl": 181.73,
+    "start_equity": 2388.68,
+    "pct": 7.61
+   },
+   {
+    "month": "2026-04",
+    "trades": 27,
+    "pnl": -74.58,
+    "start_equity": 2570.41,
+    "pct": -2.9
+   },
+   {
+    "month": "2026-05",
+    "trades": 40,
+    "pnl": -99.03,
+    "start_equity": 2495.82,
+    "pct": -3.97
+   },
+   {
+    "month": "2026-06",
+    "trades": 34,
+    "pnl": 118.95,
+    "start_equity": 2396.8,
+    "pct": 4.96
+   },
+   {
+    "month": "2026-07",
+    "trades": 40,
+    "pnl": -103.71,
+    "start_equity": 2515.74,
+    "pct": -4.12
+   },
+   {
+    "month": "2026-08",
+    "trades": 28,
+    "pnl": 226.09,
+    "start_equity": 2412.04,
+    "pct": 9.37
+   },
+   {
+    "month": "2026-09",
+    "trades": 35,
+    "pnl": 561.03,
+    "start_equity": 2638.13,
+    "pct": 21.27
+   },
+   {
+    "month": "2026-10",
+    "trades": 26,
+    "pnl": -93.09,
+    "start_equity": 3199.15,
+    "pct": -2.91
+   },
+   {
+    "month": "2026-11",
+    "trades": 15,
+    "pnl": -292.66,
+    "start_equity": 3106.06,
+    "pct": -9.42
+   }
+  ],
+  "usd": {
+   "full11": {
+    "months": 11,
+    "median": 118.95,
+    "worst": -103.71,
+    "best": 561.03,
+    "pct_profitable": 54.5
+   },
+   "all": {
+    "months": 13,
+    "median": 82.39,
+    "worst": -292.66,
+    "best": 561.03,
+    "pct_profitable": 53.8
+   }
+  },
+  "pct": {
+   "full11": {
+    "months": 11,
+    "median": 4.96,
+    "worst": -4.12,
+    "best": 21.27,
+    "pct_profitable": 54.5
+   },
+   "all": {
+    "months": 13,
+    "median": 4.12,
+    "worst": -9.42,
+    "best": 21.27,
+    "pct_profitable": 53.8
+   }
+  },
+  "total": 813.41
+ },
+ "release-all -0/+15min (NOT adopted) | $7": {
+  "rows": [
+   {
+    "month": "2025-11",
+    "trades": 3,
+    "pnl": 81.34,
+    "start_equity": 2000.0,
+    "pct": 4.07
+   },
+   {
+    "month": "2025-12",
+    "trades": 62,
+    "pnl": -121.52,
+    "start_equity": 2081.34,
+    "pct": -5.84
+   },
+   {
+    "month": "2026-01",
+    "trades": 44,
+    "pnl": 204.49,
+    "start_equity": 1959.82,
+    "pct": 10.43
+   },
+   {
+    "month": "2026-02",
+    "trades": 29,
+    "pnl": 129.15,
+    "start_equity": 2164.31,
+    "pct": 5.97
+   },
+   {
+    "month": "2026-03",
+    "trades": 32,
+    "pnl": 13.65,
+    "start_equity": 2293.46,
+    "pct": 0.6
+   },
+   {
+    "month": "2026-04",
+    "trades": 29,
+    "pnl": 26.14,
+    "start_equity": 2307.11,
+    "pct": 1.13
+   },
+   {
+    "month": "2026-05",
+    "trades": 37,
+    "pnl": -149.15,
+    "start_equity": 2333.25,
+    "pct": -6.39
+   },
+   {
+    "month": "2026-06",
+    "trades": 32,
+    "pnl": 92.02,
+    "start_equity": 2184.1,
+    "pct": 4.21
+   },
+   {
+    "month": "2026-07",
+    "trades": 36,
+    "pnl": -82.67,
+    "start_equity": 2276.12,
+    "pct": -3.63
+   },
+   {
+    "month": "2026-08",
+    "trades": 27,
+    "pnl": 172.04,
+    "start_equity": 2193.44,
+    "pct": 7.84
+   },
+   {
+    "month": "2026-09",
+    "trades": 35,
+    "pnl": 469.28,
+    "start_equity": 2365.49,
+    "pct": 19.84
+   },
+   {
+    "month": "2026-10",
+    "trades": 26,
+    "pnl": -56.44,
+    "start_equity": 2834.76,
+    "pct": -1.99
+   },
+   {
+    "month": "2026-11",
+    "trades": 12,
+    "pnl": -250.02,
+    "start_equity": 2778.32,
+    "pct": -9.0
+   }
+  ],
+  "usd": {
+   "full11": {
+    "months": 11,
+    "median": 26.14,
+    "worst": -149.15,
+    "best": 469.28,
+    "pct_profitable": 63.6
+   },
+   "all": {
+    "months": 13,
+    "median": 26.14,
+    "worst": -250.02,
+    "best": 469.28,
+    "pct_profitable": 61.5
+   }
+  },
+  "pct": {
+   "full11": {
+    "months": 11,
+    "median": 1.13,
+    "worst": -6.39,
+    "best": 19.84,
+    "pct_profitable": 63.6
+   },
+   "all": {
+    "months": 13,
+    "median": 1.13,
+    "worst": -9.0,
+    "best": 19.84,
+    "pct_profitable": 61.5
+   }
+  },
+  "total": 528.31
+ }
+}

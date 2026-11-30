@@ -68,7 +68,7 @@ def main() -> None:
     # "old" = the previous default (exact touch + E2), which the user's question was about.
     # "new" = the current engine default, to see what is still missed after the change.
     which = sys.argv[1] if len(sys.argv) > 1 else "old"
-    pinned = {"near_touch_atr": 0.0, "ema_mode": "E2"} if which == "old" else {"near_touch_atr": 0.1}  # "new" = cycle-0 default
+    pinned = {"near_touch_atr": 0.0, "ema_mode": "E2", "entry_bar_breach": "skip"} if which == "old" else {"near_touch_atr": 0.1, "entry_bar_breach": "skip"}  # "new" = cycle-0 default
     out_path = OUT if which == "old" else OUT.with_name("missed_trades_diag_new_default.json")
     _init()
     times, bid, ask = _PACK["t15"], _PACK["b15"], _PACK["a15"]

@@ -32,7 +32,7 @@ MONTHS = 11.99  # Nov 9 2025 - Nov 8 2026
 _PACK: dict[str, tuple] = {}
 
 # The PREVIOUS engine default, pinned explicitly so this study stays reproducible after the default changed.
-BASE_KW = {"near_touch_atr": 0.0, "ema_mode": "E2"}
+BASE_KW = {"near_touch_atr": 0.0, "ema_mode": "E2", "entry_bar_breach": "skip"}
 
 # (id, conflict-group, overrides). tf="5m" switches entry bars. Everything else is a run_bidask_backtest kwarg.
 SINGLES = [
@@ -177,7 +177,7 @@ def main() -> None:
     _init()
     variants = [
         {"id": "baseline", "group": "baseline", "kw": {}},
-        {"id": "NEW-ENGINE-DEFAULT", "group": "default", "kw": {"__engine_default": True, "near_touch_atr": 0.1}},  # pinned: the cycle-0 default (near 0.1 + E4)
+        {"id": "NEW-ENGINE-DEFAULT", "group": "default", "kw": {"__engine_default": True, "near_touch_atr": 0.1, "entry_bar_breach": "skip"}},  # pinned: the cycle-0 default (near 0.1 + E4)
     ] + [{"id": i, "group": g, "kw": kw} for i, g, kw in SINGLES]
     with ProcessPoolExecutor(max_workers=6, initializer=_init) as pool:
         singles = _bundle(list(pool.map(_call, _expand(variants))), variants)
