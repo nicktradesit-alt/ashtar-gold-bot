@@ -1,4 +1,4 @@
-"""Local commands. Nothing here contacts a broker."""
+"""Local commands. ``accounts``, ``preflight --live`` and ``shadow`` contact a broker, with GET requests only."""
 
 from __future__ import annotations
 
@@ -11,18 +11,26 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import TextIO
 
-from ashtar_bot.broker import EndpointRejected, demo_rest_base
+from ashtar_bot.broker import EndpointRejected, demo_rest_base, redact
 from ashtar_bot.models import Candle, FillModel, ModificationFlags, StrategyParams
-from ashtar_bot.preflight import preflight
+from ashtar_bot.preflight import live_preflight, preflight
 from ashtar_bot.report import build_report
 from ashtar_bot.research_report import build_research_report
 from ashtar_bot.session import PaperBook
+from ashtar_bot.shadow import run_shadow
 from ashtar_bot.simulate import prepare
 from ashtar_bot.synthetic import SYNTHETIC_BARS, synthetic_candles
+from ashtar_bot.tl_client import AuthLost, Credentials, ReadClient, Transport, UpstreamError
+from ashtar_bot.tl_reader import read_account
 
 
-def main(argv: Sequence[str] | None = None, stdin: TextIO | None = None, stdout: TextIO | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="ashtar", description="Offline Gold M5 research commands")
+def main(
+    argv: Sequence[str] | None = None,
+    stdin: TextIO | None = None,
+    stdout: TextIO | None = None,
+    transport: Transport | None = None,
+) -> int:
+    parser = argparse.ArgumentParser(prog="ashtar", description="Gold M5 research commands")
     sub = parser.add_subparsers(dest="command", required=True)
     simulate = sub.add_parser("simulate")
     simulate.add_argument("--stdin-json", action="store_true")
@@ -32,6 +40,20 @@ def main(argv: Sequence[str] | None = None, stdin: TextIO | None = None, stdout:
     session.add_argument("--stdin-json", action="store_true")
     check = sub.add_parser("preflight")
     check.add_argument("--stdin-json", action="store_true")
+    check.add_argument("--live", action="store_true", help="sign in read-only and check the real account")
+    check.add_argument("--url", default="https://demo.tradelocker.com")
+    check.add_argument("--account-id", default=None)
+    check.add_argument("--gold-name", default=None, help="exact symbol name if the broker lists more than one")
+    check.add_argument("--record", default=None, help="folder to save redacted broker responses for offline tests")
+    shadow = sub.add_parser("shadow", help="log what the rule would do on live quotes")
+    shadow.add_argument("--url", default="https://demo.tradelocker.com")
+    shadow.add_argument("--account-id", default=None)
+    shadow.add_argument("--gold-name", default=None)
+    shadow.add_argument("--entry-timeframe", default="15m", choices=["5m", "15m"])
+    shadow.add_argument("--minutes", type=float, default=None, help="stop after N minutes (default: Ctrl-C)")
+    shadow.add_argument("--log", default=None, help="JSONL log path (default: data/runtime/shadow-<date>.jsonl)")
+    accounts = sub.add_parser("accounts", help="read-only sign-in with TL_EMAIL, TL_PASSWORD, TL_SERVER")
+    accounts.add_argument("--url", default="https://demo.tradelocker.com")
     args = parser.parse_args(list(argv) if argv is not None else None)
     out = stdout or sys.stdout
     incoming = stdin or sys.stdin
@@ -41,6 +63,12 @@ def main(argv: Sequence[str] | None = None, stdin: TextIO | None = None, stdout:
             json.dump({"accepted": True, "rest_base": base, "contacted": False}, out)
             out.write("\n")
             return 0
+        if args.command == "accounts":
+            return _accounts(args.url, out, transport)
+        if args.command == "shadow":
+            return _shadow(args, out, transport)
+        if args.command == "preflight" and args.live:
+            return _live_preflight(args, out, transport)
         payload = _read_payload(incoming) if args.stdin_json else {}
         if args.command == "preflight":
             raw_fixture = payload.get("fixture")
@@ -57,6 +85,79 @@ def main(argv: Sequence[str] | None = None, stdin: TextIO | None = None, stdout:
     json.dump(report, out)
     out.write("\n")
     return 0
+
+
+def _accounts(url: str, out: TextIO, transport: Transport | None) -> int:
+    demo_rest_base(url)
+    contacted = False
+    try:
+        client = ReadClient(url, Credentials.from_env(), transport=transport)
+        contacted = True
+        client.login()
+        payload = client.get("/auth/jwt/all-accounts")
+    except (AuthLost, UpstreamError) as exc:
+        json.dump({"ok": False, "contacted": contacted, "orders_sent": False, "error": str(exc)}, out)
+        out.write("\n")
+        return 1
+    rows = payload.get("accounts") if isinstance(payload, dict) else None
+    if not isinstance(rows, list):
+        json.dump({"ok": False, "contacted": True, "orders_sent": False, "error": "accounts list unreadable"}, out)
+        out.write("\n")
+        return 1
+    keep = ("id", "name", "currency", "status", "accNum")
+    listed = [{key: row.get(key) for key in keep} for row in rows if isinstance(row, dict)]
+    report = {"ok": True, "contacted": True, "orders_sent": False, "rest_base": client.base_url, "accounts": listed}
+    json.dump(report, out)
+    out.write("\n")
+    return 0
+
+
+def _live_preflight(args: argparse.Namespace, out: TextIO, transport: Transport | None) -> int:
+    demo_rest_base(args.url)
+    contacted = False
+    try:
+        client = ReadClient(args.url, Credentials.from_env(), transport=transport)
+        contacted = True
+        client.login()
+        read = read_account(client, account_id=args.account_id, gold_name=args.gold_name)
+    except (AuthLost, UpstreamError) as exc:
+        json.dump({"ok": False, "contacted": contacted, "orders_sent": False, "error": str(exc)}, out)
+        out.write("\n")
+        return 1
+    report = live_preflight(read, client.base_url)
+    report["orders_sent"] = False
+    if args.record:
+        folder = Path(args.record)
+        folder.mkdir(parents=True, exist_ok=True)
+        for name, payload in read.raw.items():
+            (folder / f"{name}.json").write_text(json.dumps(redact(payload), indent=1))
+        report["recorded_to"] = str(folder)
+    json.dump(report, out)
+    out.write("\n")
+    return 0 if report["checks_passing_except_contact"] else 1
+
+
+def _shadow(args: argparse.Namespace, out: TextIO, transport: Transport | None) -> int:
+    demo_rest_base(args.url)
+    try:
+        client = ReadClient(args.url, Credentials.from_env(), transport=transport)
+        client.login()
+        read = read_account(client, account_id=args.account_id, gold_name=args.gold_name)
+    except (AuthLost, UpstreamError) as exc:
+        json.dump({"ok": False, "orders_sent": False, "error": str(exc)}, out)
+        out.write("\n")
+        return 1
+    log_path = args.log or f"data/runtime/shadow-{datetime.now(UTC):%Y%m%d}.jsonl"
+
+    def echo(line: str) -> None:
+        print(line, file=sys.stderr, flush=True)
+
+    summary = run_shadow(
+        client, read, log_path=log_path, entry_timeframe=args.entry_timeframe, max_minutes=args.minutes, echo=echo
+    )
+    json.dump(summary, out)
+    out.write("\n")
+    return 0 if summary.get("ok") else 1
 
 
 def _read_payload(stdin: TextIO) -> dict[str, object]:

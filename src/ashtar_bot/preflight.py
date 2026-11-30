@@ -1,4 +1,4 @@
-"""Read-only preflight. This module does not open a socket.
+"""Read-only preflight. ``preflight`` never opens a socket; ``live_preflight`` reports on a read-only pass.
 
 A missing fixture is a failed check, not a pretend connection. Example payloads
 are labelled and are not GatesFX metadata.
@@ -10,10 +10,14 @@ import os
 from collections.abc import Mapping
 from decimal import Decimal
 
+import numpy as np
+
 from ashtar_bot.broker import EndpointRejected, check_demo_account, demo_rest_base, parse_history
+from ashtar_bot.indicators import rma, true_range
 from ashtar_bot.models import FIRST_BAND_INDEX
 from ashtar_bot.nwe import FIRST_SCRIPT_H, FIRST_SCRIPT_MULT
 from ashtar_bot.risk import parse_instrument
+from ashtar_bot.tl_reader import AccountRead, strictest_spacing_seconds
 
 IGNORED_SECRET_ENV = ("TL_EMAIL", "TL_PASSWORD", "TL_SERVER", "TRADELOCKER_PASSWORD")
 READ_ONLY_ENDPOINTS = (
@@ -139,3 +143,85 @@ def _history_check(fixture: Mapping[str, object] | None) -> dict[str, object]:
         "bars": count,
         "any_marked_complete": any(complete_flags),
     }
+
+
+def live_preflight(read: AccountRead, base_url: str) -> dict[str, object]:
+    """Turn one read-only pass over a real account into the same report shape as ``preflight``.
+
+    Arming stays off here: this report only says whether the read side works.
+    """
+
+    fixture: dict[str, object] = {
+        "environment_url": base_url,
+        "expected_account_id": read.account.account_id or "",
+        "account": read.raw.get("account"),
+        "resolution": "5m",
+    }
+    if "instrument" in read.raw and read.quote is not None and read.account.currency:
+        fixture.update(
+            instrument=read.raw["instrument"],
+            price=str(read.quote.ask),
+            account_currency=read.account.currency,
+            instrument_source="tradelocker_instrument_details",
+        )
+    if "history" in read.raw:
+        fixture["history"] = read.raw["history"]
+    report = preflight(fixture)
+    checks = report["checks"]
+    assert isinstance(checks, list)
+    for check in checks:
+        if check["name"] == "permissions":
+            check.update(ok=True, detail="read-only GET requests only", orders_called=False)
+        elif check["name"] == "connectivity":
+            check.update(ok=True, contacted=True, detail="signed in and read the account")
+    closed = read.closed_bars
+    report.update(
+        contacted=True,
+        problems=list(read.problems),
+        checks_passing_except_contact=bool(report["checks_passing_except_contact"]) and not read.problems,
+        gold=None if read.gold is None else {
+            "name": read.gold.name,
+            "tradable_instrument_id": read.gold.tradable_instrument_id,
+            "bar_source": read.gold.bar_source,
+            "type": read.gold.instrument_type,
+        },
+        quote=None if read.quote is None else {"bid": read.quote.bid, "ask": read.quote.ask},
+        closed_bars=None if closed is None else {
+            "count": len(closed.bars),
+            "dropped_forming": closed.dropped_forming,
+            "gaps": closed.gaps,
+            "enough_for_bands": len(closed.bars) > FIRST_BAND_INDEX,
+        },
+        rate_limit_spacing_seconds=None if read.config is None else strictest_spacing_seconds(read.config),
+        instrument_summary=_spec_summary(read),
+    )
+    return report
+
+
+def _spec_summary(read: AccountRead) -> dict[str, object] | None:
+    spec = read.spec
+    if spec is None:
+        return None
+    summary: dict[str, object] = {
+        "lot_size": str(spec.lot_size),
+        "lot_step": str(spec.lot_step),
+        "min_lot": str(spec.min_lot),
+        "max_lot": str(spec.max_lot),
+        "tick_size": str(spec.tick_size),
+        "tick_cost": str(spec.tick_cost),
+        "leverage": str(spec.leverage),
+        "quoting_currency": spec.quoting_currency,
+        "qty_units_vs_lots": "unresolved",
+    }
+    bars = read.closed_bars.bars if read.closed_bars is not None else ()
+    if len(bars) >= 15:
+        highs = np.array([float(str(bar["h"])) for bar in bars])
+        lows = np.array([float(str(bar["l"])) for bar in bars])
+        closes = np.array([float(str(bar["c"])) for bar in bars])
+        atr = rma(true_range(highs, lows, closes), 14)[-1]
+        if np.isfinite(atr) and atr > 0:
+            stop_distance = Decimal(str(round(float(atr) * 2, 6)))
+            loss = stop_distance / spec.tick_size * spec.tick_cost * spec.min_lot
+            summary["atr14_m5"] = round(float(atr), 4)
+            summary["min_lot_loss_at_2atr_stop"] = str(loss.quantize(Decimal("0.01")))
+    return summary

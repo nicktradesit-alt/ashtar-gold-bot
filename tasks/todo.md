@@ -6,22 +6,26 @@ Plan: `tasks/plan.md`. The standard checks for every task are `.venv/bin/pytest`
 
 ## Task 1: Read-only demo HTTP client and auth
 
+Claimed: Claude (claude/read-only-client). Status: code and tests done; manual check on a real demo account pending.
+
 **Description:** Add `src/ashtar_bot/tl_client.py` with a `ReadClient` that logs in with `POST /auth/jwt/token` (email, password, server read from `TL_EMAIL`, `TL_PASSWORD`, `TL_SERVER`), holds the access and refresh tokens in memory, refreshes before expiry, and can issue only the GET endpoints in `preflight.READ_ONLY_ENDPOINTS`. The base URL always comes from `demo_rest_base()`. The transport is injected, so tests use a fake.
 
 **Acceptance criteria:**
-- [ ] Any method other than GET, or any path outside the allowlist, raises before a socket opens
-- [ ] Tokens, email and password never appear in logs, exceptions or `repr` (checked with `redact()` and a test that greps the captured logs)
-- [ ] A failed refresh halts with `auth_lost`; it does not loop on login
+- [x] Any method other than GET, or any path outside the allowlist, raises before a socket opens
+- [x] Tokens, email and password never appear in logs, exceptions or `repr` (a test checks repr, errors, CLI output and captured logs)
+- [x] A failed refresh halts with `AuthLost`; it does not loop on login
 
 **Verification:**
-- [ ] Tests pass: `.venv/bin/pytest tests/test_tl_client.py`
-- [ ] Manual check: one login against your demo, then `GET /auth/jwt/all-accounts` returns 200 (needs D2)
+- [x] Tests pass: `.venv/bin/pytest tests/test_tl_client.py` (23 tests)
+- [ ] Manual check: `ashtar accounts` with `TL_EMAIL`, `TL_PASSWORD`, `TL_SERVER` set lists your demo account (needs D2)
 
 **Dependencies:** D2 (for the manual check only)
-**Files likely touched:** `src/ashtar_bot/tl_client.py`, `tests/test_tl_client.py`, `pyproject.toml` (an HTTP library, if one isn't already a dependency)
+**Files touched:** `src/ashtar_bot/tl_client.py`, `src/ashtar_bot/cli.py` (`accounts` command), `tests/test_tl_client.py`. Standard library only; no new dependency.
 **Estimated scope:** M
 
 ## Task 2: `/trade/config` column mapping and real GOLD instrument parsing
+
+Claimed: Claude (claude/read-only-client). Status: code and tests done in `tl_reader.py`; check against a real account pending.
 
 **Description:** Read `GET /trade/config` and use its column names with `broker.normalize_rows` for positions, orders and accounts. Find the GOLD `tradableInstrumentId` and `routeId` from `GET /trade/accounts/{id}/instruments`, then read `GET /trade/instruments/{id}` into `risk.parse_instrument` with `source="gatesfx_demo"` instead of the `EXAMPLE_ONLY_NOT_A_GATESFX_SPEC` fixture. Record rate limits from the config.
 
@@ -39,6 +43,8 @@ Plan: `tasks/plan.md`. The standard checks for every task are `.venv/bin/pytest`
 **Estimated scope:** M
 
 ## Task 3: Live preflight that records redacted fixtures
+
+Claimed: Claude (claude/read-only-client). Status: `ashtar preflight --live [--record DIR]` done; run on a real demo account pending.
 
 **Description:** Add `ashtar preflight --live`, which runs the read endpoints through `ReadClient`, feeds the responses into the existing `preflight()` checks, and writes the redacted responses to `tests/fixtures/gatesfx_demo/` so later tests run offline. `ready_for_arming` stays false in this task.
 
@@ -61,6 +67,8 @@ Plan: `tasks/plan.md`. The standard checks for every task are `.venv/bin/pytest`
 
 ## Task 4: Closed M5 bar feed with close confirmation and grid alignment
 
+Claimed: Claude (claude/read-only-client). Status: `tl_reader.confirm_closed_bars` done (75-day backfill for the 4h filter); real-feed check pending.
+
 **Description:** Poll `GET /trade/history?resolution=5m`. A bar counts as closed only when its open time plus 5 minutes is at or before the server time, and the forming bar is dropped. Check that the timestamps sit on the UTC 5-minute grid; halt on misalignment instead of assuming it. Backfill the 998-bar warmup on start, and never fill gaps.
 
 **Acceptance criteria:**
@@ -78,6 +86,8 @@ Plan: `tasks/plan.md`. The standard checks for every task are `.venv/bin/pytest`
 
 ## Task 5: Live bid/ask quote feed into `quote_touch`
 
+Claimed: Claude (claude/read-only-client). Status: `tl_reader.parse_quote` plus polling in `shadow.run_shadow` done; quote panel comparison pending.
+
 **Description:** Poll the documented quotes endpoint for GOLD bid and ask within the config's rate limit, stamp each quote, and pass it to `touch.quote_touch` against the newest snapshot band. A stale quote (older than the `session.STALE_AFTER` policy, or tighter) blocks the check; missing bid or ask already blocks it.
 
 **Acceptance criteria:**
@@ -93,6 +103,8 @@ Plan: `tasks/plan.md`. The standard checks for every task are `.venv/bin/pytest`
 **Estimated scope:** S
 
 ## Task 6: Shadow loop and chart parity report
+
+Claimed: Claude (claude/read-only-client). Status: `ashtar shadow` and `scripts/run_broker_parity.py` done; 5-day shadow run and parity review pending (Checkpoint B).
 
 **Description:** Add `ashtar shadow`, which runs the feed, the touch and the HTF (1h+4h) filter, and passes each decision through `size_by_risk` and `plan_demo_orders` with the real instrument spec. It writes every would-be order to a JSONL log and never sends. Add a parity script that compares GatesFX closed bars with Dukascopy for the same window, plus the engine's band values against a manual reading of the TradingView/GatesFX chart, and writes `reports/gatesfx_parity.md`.
 

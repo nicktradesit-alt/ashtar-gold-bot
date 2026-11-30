@@ -1,0 +1,64 @@
+# Running ASHTAR on your Mac (read-only for now)
+
+Nothing in these steps places an order. The bot signs in, reads your demo account and prices, and writes logs.
+
+## One-time setup
+
+Open Terminal, go to the repo folder, and run:
+
+```bash
+python3 -m venv .venv && .venv/bin/pip install -e ".[dev]"
+```
+
+## Each session: give it your demo login
+
+```bash
+export TL_EMAIL="you@example.com"
+export TL_SERVER="the server name shown on your broker's TradeLocker login"
+read -s TL_PASSWORD && export TL_PASSWORD
+```
+
+`read -s` lets you type the password without it showing or being saved in your history.
+
+## 1. Check the login works
+
+```bash
+.venv/bin/ashtar accounts
+```
+
+You should see your demo account listed. If you have more than one, note the `id` of the demo one.
+
+## 2. Run the full read-only check
+
+```bash
+.venv/bin/ashtar preflight --live --record data/runtime/gatesfx
+```
+
+Add `--account-id <id>` if you have several accounts, or `--gold-name <symbol>` if it says `gold_ambiguous`.
+The report's `problems` list should be empty. It also shows your broker's gold contract details and how much
+the smallest trade would lose at a normal stop. The saved files in `data/runtime/gatesfx` have no password in them;
+they're what lets the next tasks be built against your broker's real responses.
+
+## 3. Shadow mode: watch what it would trade
+
+```bash
+.venv/bin/ashtar shadow
+```
+
+It runs until you press Ctrl-C (or add `--minutes 60`). Each line it prints is something it would have done.
+Everything is also saved to `data/runtime/shadow-<date>.jsonl`. Leave it running during market hours for about a week.
+
+## 4. Compare your broker's prices with the backtest data
+
+After downloading the Dukascopy data (`.venv/bin/python scripts/download_dukascopy_xauusd.py`):
+
+```bash
+.venv/bin/python scripts/run_broker_parity.py data/runtime/gatesfx/history.json
+```
+
+This writes `reports/broker_parity.md`.
+
+## Send back
+
+Paste the output of step 2 (it contains no password), and after a week, the shadow log and `reports/broker_parity.md`.
+Those are what unlock the next stage: placing real demo orders.
