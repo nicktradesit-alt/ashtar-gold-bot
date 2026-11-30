@@ -25,7 +25,7 @@ from ashtar_bot.tl_client import ReadClient, UpstreamError
 
 M5_MS = 5 * 60 * 1000
 PANELS = ("positionsConfig", "ordersConfig", "ordersHistoryConfig", "filledOrdersConfig", "accountDetailsConfig")
-HISTORY_LOOKBACK = timedelta(days=14)
+HISTORY_LOOKBACK = timedelta(days=75)
 MAX_HISTORY_BARS = 20_000
 
 

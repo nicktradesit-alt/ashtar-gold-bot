@@ -1,4 +1,4 @@
-"""Local commands. Only ``accounts`` and ``preflight --live`` contact a broker, and only with read-only GET requests."""
+"""Local commands. ``accounts``, ``preflight --live`` and ``shadow`` contact a broker, with GET requests only."""
 
 from __future__ import annotations
 
@@ -17,6 +17,7 @@ from ashtar_bot.preflight import live_preflight, preflight
 from ashtar_bot.report import build_report
 from ashtar_bot.research_report import build_research_report
 from ashtar_bot.session import PaperBook
+from ashtar_bot.shadow import run_shadow
 from ashtar_bot.simulate import prepare
 from ashtar_bot.synthetic import SYNTHETIC_BARS, synthetic_candles
 from ashtar_bot.tl_client import AuthLost, Credentials, ReadClient, Transport, UpstreamError
@@ -44,6 +45,13 @@ def main(
     check.add_argument("--account-id", default=None)
     check.add_argument("--gold-name", default=None, help="exact symbol name if the broker lists more than one")
     check.add_argument("--record", default=None, help="folder to save redacted broker responses for offline tests")
+    shadow = sub.add_parser("shadow", help="log what the rule would do on live quotes")
+    shadow.add_argument("--url", default="https://demo.tradelocker.com")
+    shadow.add_argument("--account-id", default=None)
+    shadow.add_argument("--gold-name", default=None)
+    shadow.add_argument("--entry-timeframe", default="15m", choices=["5m", "15m"])
+    shadow.add_argument("--minutes", type=float, default=None, help="stop after N minutes (default: Ctrl-C)")
+    shadow.add_argument("--log", default=None, help="JSONL log path (default: data/runtime/shadow-<date>.jsonl)")
     accounts = sub.add_parser("accounts", help="read-only sign-in with TL_EMAIL, TL_PASSWORD, TL_SERVER")
     accounts.add_argument("--url", default="https://demo.tradelocker.com")
     args = parser.parse_args(list(argv) if argv is not None else None)
@@ -57,6 +65,8 @@ def main(
             return 0
         if args.command == "accounts":
             return _accounts(args.url, out, transport)
+        if args.command == "shadow":
+            return _shadow(args, out, transport)
         if args.command == "preflight" and args.live:
             return _live_preflight(args, out, transport)
         payload = _read_payload(incoming) if args.stdin_json else {}
@@ -125,6 +135,29 @@ def _live_preflight(args: argparse.Namespace, out: TextIO, transport: Transport 
     json.dump(report, out)
     out.write("\n")
     return 0 if report["checks_passing_except_contact"] else 1
+
+
+def _shadow(args: argparse.Namespace, out: TextIO, transport: Transport | None) -> int:
+    demo_rest_base(args.url)
+    try:
+        client = ReadClient(args.url, Credentials.from_env(), transport=transport)
+        client.login()
+        read = read_account(client, account_id=args.account_id, gold_name=args.gold_name)
+    except (AuthLost, UpstreamError) as exc:
+        json.dump({"ok": False, "orders_sent": False, "error": str(exc)}, out)
+        out.write("\n")
+        return 1
+    log_path = args.log or f"data/runtime/shadow-{datetime.now(UTC):%Y%m%d}.jsonl"
+
+    def echo(line: str) -> None:
+        print(line, file=sys.stderr, flush=True)
+
+    summary = run_shadow(
+        client, read, log_path=log_path, entry_timeframe=args.entry_timeframe, max_minutes=args.minutes, echo=echo
+    )
+    json.dump(summary, out)
+    out.write("\n")
+    return 0 if summary.get("ok") else 1
 
 
 def _read_payload(stdin: TextIO) -> dict[str, object]:

@@ -25,6 +25,8 @@ Claimed: Claude (claude/read-only-client). Status: code and tests done; manual c
 
 ## Task 2: `/trade/config` column mapping and real GOLD instrument parsing
 
+Claimed: Claude (claude/read-only-client). Status: code and tests done in `tl_reader.py`; check against a real account pending.
+
 **Description:** Read `GET /trade/config` and use its column names with `broker.normalize_rows` for positions, orders and accounts. Find the GOLD `tradableInstrumentId` and `routeId` from `GET /trade/accounts/{id}/instruments`, then read `GET /trade/instruments/{id}` into `risk.parse_instrument` with `source="gatesfx_demo"` instead of the `EXAMPLE_ONLY_NOT_A_GATESFX_SPEC` fixture. Record rate limits from the config.
 
 **Acceptance criteria:**
@@ -41,6 +43,8 @@ Claimed: Claude (claude/read-only-client). Status: code and tests done; manual c
 **Estimated scope:** M
 
 ## Task 3: Live preflight that records redacted fixtures
+
+Claimed: Claude (claude/read-only-client). Status: `ashtar preflight --live [--record DIR]` done; run on a real demo account pending.
 
 **Description:** Add `ashtar preflight --live`, which runs the read endpoints through `ReadClient`, feeds the responses into the existing `preflight()` checks, and writes the redacted responses to `tests/fixtures/gatesfx_demo/` so later tests run offline. `ready_for_arming` stays false in this task.
 
@@ -63,6 +67,8 @@ Claimed: Claude (claude/read-only-client). Status: code and tests done; manual c
 
 ## Task 4: Closed M5 bar feed with close confirmation and grid alignment
 
+Claimed: Claude (claude/read-only-client). Status: `tl_reader.confirm_closed_bars` done (75-day backfill for the 4h filter); real-feed check pending.
+
 **Description:** Poll `GET /trade/history?resolution=5m`. A bar counts as closed only when its open time plus 5 minutes is at or before the server time, and the forming bar is dropped. Check that the timestamps sit on the UTC 5-minute grid; halt on misalignment instead of assuming it. Backfill the 998-bar warmup on start, and never fill gaps.
 
 **Acceptance criteria:**
@@ -80,6 +86,8 @@ Claimed: Claude (claude/read-only-client). Status: code and tests done; manual c
 
 ## Task 5: Live bid/ask quote feed into `quote_touch`
 
+Claimed: Claude (claude/read-only-client). Status: `tl_reader.parse_quote` plus polling in `shadow.run_shadow` done; quote panel comparison pending.
+
 **Description:** Poll the documented quotes endpoint for GOLD bid and ask within the config's rate limit, stamp each quote, and pass it to `touch.quote_touch` against the newest snapshot band. A stale quote (older than the `session.STALE_AFTER` policy, or tighter) blocks the check; missing bid or ask already blocks it.
 
 **Acceptance criteria:**
@@ -95,6 +103,8 @@ Claimed: Claude (claude/read-only-client). Status: code and tests done; manual c
 **Estimated scope:** S
 
 ## Task 6: Shadow loop and chart parity report
+
+Claimed: Claude (claude/read-only-client). Status: `ashtar shadow` and `scripts/run_broker_parity.py` done; 5-day shadow run and parity review pending (Checkpoint B).
 
 **Description:** Add `ashtar shadow`, which runs the feed, the touch and the HTF (1h+4h) filter, and passes each decision through `size_by_risk` and `plan_demo_orders` with the real instrument spec. It writes every would-be order to a JSONL log and never sends. Add a parity script that compares GatesFX closed bars with Dukascopy for the same window, plus the engine's band values against a manual reading of the TradingView/GatesFX chart, and writes `reports/gatesfx_parity.md`.
 
