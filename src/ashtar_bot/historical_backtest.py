@@ -20,6 +20,7 @@ from ashtar_bot.htf import DEFAULT_HTF_MODE, HtfBar, aggregate_closed, direction
 from ashtar_bot.indicators import atr_nz, ema, gaussian_weights, nw_bands
 from ashtar_bot.models import KERNEL_LENGTH, Candle
 from ashtar_bot.nwe import ENTRY_BAND_SOURCE, endpoint_from_weights
+from ashtar_bot.releases import load_release_times
 from ashtar_bot.risk import InstrumentSpec, size_by_risk
 from ashtar_bot.risk_profile import (
     ATR_MULTIPLE,
@@ -50,6 +51,11 @@ DEFAULT_EMA_MODE = "E4"
 DEFAULT_NEAR_TOUCH_ATR = 0.15
 DEFAULT_ENTRY_BAR_BREACH = "stop_out"
 SPIKE_LOOKBACK = 96
+# Release skip (user decision, cycle 2): no new entries in the bar that contains a scheduled US release
+# (CPI, PPI, NFP, retail sales, FOMC, jobless claims) or in the 15 minutes after it.
+# Pass release_times=() to turn it off.
+DEFAULT_RELEASE_BEFORE_MINUTES = 0
+DEFAULT_RELEASE_AFTER_MINUTES = 15
 DEFAULT_EMA_SOURCE = "1h"
 DEFAULT_BACKTEST_RISK_FRACTION = Decimal("0.035")
 DEFAULT_BACKTEST_HALT_FRACTION = Decimal("0.27")
@@ -65,6 +71,7 @@ LEGACY_SNAPSHOT_OPTIONS: dict[str, object] = {
     "ema_source": "entry",
     "near_touch_atr": 0.0,
     "entry_bar_breach": "skip",
+    "release_times": (),
     "risk_fraction": RISK_FRACTION,
     "halt_fraction": DRAWDOWN_CUTOFF_FRACTION,
     "soft_throttle": False,
@@ -206,9 +213,9 @@ def run_bidask_backtest(
     cooldown_range_atr: float = 0.0,
     cooldown_bars: int = 0,
     skip_after_gap_bars: int = 0,
-    release_times: tuple[int, ...] = (),
-    release_before_minutes: int = 0,
-    release_after_minutes: int = 0,
+    release_times: tuple[int, ...] | None = None,
+    release_before_minutes: int = DEFAULT_RELEASE_BEFORE_MINUTES,
+    release_after_minutes: int = DEFAULT_RELEASE_AFTER_MINUTES,
     strong_setup_risk_bonus: Decimal = Decimal("0"),
 ) -> dict[str, object]:
     """Bid/ask backtest. Defaults are the recommended 15m / mult 2.5 / counter-trend half /
@@ -250,13 +257,15 @@ def run_bidask_backtest(
       "entry_bar_stop"), which is what a live limit fill followed by the stop in the same bar is.
       "skip" is the historical convention: the trade is not taken, which is OPTIMISTIC (it uses the
       future). Reports before cycle 2 used "skip".
-    - Entry filters, all off by default and all causal (they look only at bars that have closed):
+    - Entry filters, causal (they look only at bars that have closed). Only the release skip is ON by
+      default (user decision, cycle 2); the others are off:
       max_prior_range_atr skips entries when the previous bar's range was more than N x ATR;
       max_atr_spike skips when ATR is more than N x its 96-bar average; cooldown_range_atr +
       cooldown_bars skip K bars after a bar whose range exceeded R x the previous ATR;
       skip_after_gap_bars skips K bars after a data/session gap; release_times (UTC epoch seconds,
       see ashtar_bot.releases) with release_before_minutes / release_after_minutes skip bars that
-      overlap a window around a scheduled release. Open positions are never affected.
+      overlap a window around a scheduled release (default: schedule from data/releases, 0 minutes before,
+      15 after; release_times=() disables it). Open positions are never affected.
     - target_scale multiplies the margin-based target distance (1.0 = unchanged).
     - vol_size: scales the per-trade risk by (mean ATR of the last vol_size_lookback bars) / (last
       ATR), clipped. "inverse" 0.5-1.5, "cut_high" 0.5-1.0 (only trims risk in fast markets),
@@ -312,6 +321,8 @@ def run_bidask_backtest(
         raise ValueError("bar and minute counts must be >= 0")
     if (cooldown_range_atr > 0) != (cooldown_bars > 0):
         raise ValueError("cooldown_range_atr and cooldown_bars must be set together")
+    if release_times is None:
+        release_times = load_release_times()
     if not Decimal("0") <= strong_setup_risk_bonus < Decimal("0.05"):
         raise ValueError("strong_setup_risk_bonus must be in [0, 0.05)")
     if entry_bar_breach not in {"skip", "stop_out"}:

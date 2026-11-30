@@ -12,16 +12,15 @@ from decimal import Decimal
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import run_cycle2_grid as c2  # noqa: E402
 import run_more_trades_grid as g  # noqa: E402
 
 from ashtar_bot.historical_backtest import dukascopy_assumption, run_bidask_backtest  # noqa: E402
 
 OUT = Path("/workspace/ashtar/extracted/reports/monthly_breakdown.json")
 CASES = [
-    ("default (near 0.15)", {}),
-    ("cycle-1 default (near 0.1)", {"near_touch_atr": 0.1}),
-    ("release-all -0/+15min (NOT adopted)", {"_releases": (c2.ALL, 0, 15)}),
+    ("pre-addendum default (near 0.15, release skip off)", {"release_times": ()}),
+    ("current default (near 0.15, release skip 0/+15min)", {}),
+    ("cycle-1 default (near 0.1, release skip off)", {"near_touch_atr": 0.1, "release_times": ()}),
 ]
 
 
@@ -58,9 +57,6 @@ def main() -> None:
     for name, kw0 in CASES:
         for com in (False, True):
             kw = dict(kw0)
-            if "_releases" in kw:
-                _w, b, a = kw.pop("_releases")
-                kw.update(release_times=c2.load_release_times(), release_before_minutes=b, release_after_minutes=a)
             costs = dukascopy_assumption()
             if com:
                 costs = dataclasses.replace(costs, commission_per_side_per_lot=g.COMMISSION_ROUND_TURN / 2)

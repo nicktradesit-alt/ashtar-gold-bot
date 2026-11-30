@@ -206,6 +206,7 @@ Plan: `tasks/plan.md`. The standard checks for every task are `.venv/bin/pytest`
 
 ## Task R2: Backtest accounting and news-spike entry-bar stop-outs (research)
 Claimed: Grok (grok/news-spike-stopouts)
+Status: done (merged in PR #3; release-skip default follow-up in `grok/release-skip-default`)
 
 **Description:** Refinement cycle 2. Make `entry_bar_breach="stop_out"` the default backtest accounting (earlier reports used `skip`, which does not take trades whose entry bar already reaches the stop). Then test ways to avoid the entry-bar stop-outs caused by news-spike candles: a release-time blackout built from a public schedule, bar-range / ATR-spike filters, a minimum distance between the near-touch limit and the stop, and a cooldown after a large candle. Backtest research only; nothing here touches the live path or any broker.
 
@@ -222,3 +223,4 @@ Claimed: Grok (grok/news-spike-stopouts)
 **Estimated scope:** M
 
 **Result (2026-11-29):** no filter passed the adoption rule, so only the `stop_out` default changed. Also added, off by default: `strong_setup_risk_bonus` (user extra) and a monthly breakdown. See `reports/refinement_log.md` (cycle 2). Open follow-up: re-test `release_*` blackout `-0/+15min` with more history (consistent ~+4 R at $20k, 4/7 starts at $2k).
+**Addendum (2026-11-29):** user chose to turn the release skip (`release-all -0/+15min`) ON by default despite 4/7 start dates; older scripts/tests pin `release_times=()`.
