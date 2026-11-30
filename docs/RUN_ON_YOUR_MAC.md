@@ -69,6 +69,19 @@ This writes `reports/broker_parity.md`.
 
 This writes `reports/nas100_backtest.md` with the results and a pass/fail verdict.
 
+## 6. Compare every bot (gold, backtest only)
+
+```bash
+.venv/bin/python scripts/download_dukascopy_xauusd.py    # 5-minute gold prices (skip if you have them)
+.venv/bin/python scripts/download_dukascopy_m1.py        # 1-minute gold prices, for the scalper bots (slow)
+.venv/bin/python scripts/run_bot_zoo.py                  # backtests every bot and ranks them
+.venv/bin/python scripts/refine_bots.py --rounds 0       # keeps trying small changes until nothing improves
+.venv/bin/python scripts/run_bot_zoo.py                  # again, so the new bots show on the leaderboard
+```
+
+Results are in `reports/bot_zoo/leaderboard.md`, including why the main bots miss trades. New bots that
+the refinement finds are added to `reports/bot_zoo/discovered.json`; nothing is ever deleted.
+
 ## Send back
 
 Paste the output of step 2 (it contains no password), and after a week, the shadow log and `reports/broker_parity.md`.

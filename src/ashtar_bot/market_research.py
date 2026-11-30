@@ -11,6 +11,9 @@ import math
 import statistics
 from collections import OrderedDict
 from dataclasses import dataclass
+from datetime import UTC, datetime
+
+import numpy as np
 
 from ashtar_bot.historical_backtest import CostAssumptions
 
@@ -174,3 +177,21 @@ def _round(value: object) -> float | None:
         return round(float(str(value)), 2)
     except ValueError:
         return None
+
+
+def clean_session(
+    times: np.ndarray, bid: np.ndarray, ask: np.ndarray
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Drop weekend bars and repeated no-trade quotes (market closed). Never fills anything."""
+
+    moments = [datetime.fromtimestamp(int(t), tz=UTC) for t in times]
+    weekend = np.array(
+        [m.weekday() == 5 or (m.weekday() == 6 and m.hour < 22) or (m.weekday() == 4 and m.hour >= 22)
+         for m in moments],
+        dtype=bool,
+    )
+    flat = (bid[:, 1] == bid[:, 2]) & (ask[:, 1] == ask[:, 2])
+    same = np.zeros(times.shape[0], dtype=bool)
+    same[1:] = (bid[1:, 3] == bid[:-1, 3]) & (ask[1:, 3] == ask[:-1, 3])
+    keep = ~weekend & ~(flat & same)
+    return times[keep], bid[keep], ask[keep]
