@@ -49,14 +49,14 @@ class ResearchSpec:
 
 def nas100_assumption(
     *, units_per_lot: float = 1.0, min_lot: float = 0.1, lot_step: float = 0.1, leverage: float = 20.0,
-    commission_per_side_per_lot: float = 0.0,
+    tick_size: float = 0.1, commission_per_side_per_lot: float = 0.0,
 ) -> ResearchSpec:
     return ResearchSpec(
         market="nasdaq",
         units_per_lot=units_per_lot,
         min_lot=min_lot,
         lot_step=lot_step,
-        tick_size=0.1,
+        tick_size=tick_size,
         leverage=leverage,
         commission_per_side_per_lot=commission_per_side_per_lot,
         label=(

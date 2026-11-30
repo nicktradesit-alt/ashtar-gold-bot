@@ -461,8 +461,32 @@ All tasks are backtest research. Common verification for every P-task: `.venv/bi
 - [ ] P7-P9 have verdicts and the total number of variants tried is in the log
 - [ ] Review with the user before Phase 3
 
+
+## Task P11b: Run the NAS100 backtest on real Dukascopy data and append to the config comparison
+Claimed: Grok (grok/nas100-backtest)
+Status: done
+
+**Description:** Claude's Task P11 added the research spec, downloader and `scripts/run_nas100_backtest.py`, but the real Dukascopy year could not be fetched in that environment. This follow-up runs the current engine default on the completed real USATECHIDXUSD bid/ask year (Nov 9 2025 – Nov 8 2026), reports the same metrics as `reports/config_comparison.md` at $0 and $7/lot, and appends the best NAS100 row(s) plus the scalper's published best (`flip_5m` at −$227 after $7/lot, halted, PR #10) to the comparison placeholder. Backtest research only; assumed CFD specs stay labelled; nothing arms the bot.
+
+**Acceptance criteria:**
+- [x] `reports/nas100_backtest.md` compares NAS100 and gold under stop_out with labelled assumptions, $0 and $7/lot, monthly distribution, H1/H2 and the 7 start dates
+- [x] The NAS100 and scalper placeholder in `reports/config_comparison.md` is filled from this run and from PR #10
+- [x] Raw Dukascopy files stay out of git; no fabricated prices
+- [x] Tests, ruff and mypy introduce no new errors vs origin/main
+
+**Verification:**
+- [x] `.venv/bin/pytest` (243 passed; 4 new tests)
+- [x] `.venv/bin/ruff check src tests` (17, same as origin/main)
+- [x] `.venv/bin/mypy` (8, all in historical_backtest.py, same as origin/main)
+
+**Result (2026-11-29, America/New_York):** Real USATECHIDXUSD year downloaded (105,120 M5 bars, 0 download errors, 0 unexpected gaps). Gold `current-default` reproduced at +$528.30 after $7/lot, 33.7 trades/month, 16.9% max DD. The repo NAS100 assumption (0.1 lot, 1:20) halted and is not eligible. The only eligible NAS100 row was `nas100-spec-0.01-lev100-rth` at +$424.98 after $7/lot (25.2 trades/month, 24.0% max DD), below gold and chosen after a same-year hour breakdown, so it is not adopted. See `reports/nas100_backtest.md`.
+
+**Dependencies:** Task P11 tooling, Task C1 placeholder, Task S1 scalper report
+**Files likely touched:** `reports/run_nas100_comparison.py`, `reports/nas100_backtest.md`, `reports/config_comparison.md`, `src/ashtar_bot/historical_backtest.py`, `src/ashtar_bot/market_research.py`, `tests/`, `tasks/todo.md`
+**Estimated scope:** M
+
 ## Task P11: H7 NAS100 data and backtest (research only)
-Claimed: Claude (claude/nas100-backtest). Status: downloader, research spec, backtest script and tests done; the real run needs the Dukascopy download, which only works from the owner's machine (the build environment has no access to the data feed). Uses the one-year window for now; the four-year window waits for P3.
+Claimed: Claude (claude/nas100-backtest). Status: downloader, research spec, backtest script and tests done by Claude. Addendum (Grok, grok/nas100-backtest): the one-year USATECHIDXUSD file was downloaded and reported in Task P11b. The four-year window still waits for P3.
 **Description:** Download Dukascopy NAS100 (US tech index) M5 bid/ask for the same four years with the P3 downloader, add a clearly labelled research-only instrument spec (assumed contract size, tick value and minimum lot, never used for live sizing), run the reference rule through the P4 harness, and report avg R after cost, monthly breakdown and the correlation of monthly returns with XAUUSD.
 
 **Acceptance criteria:**

@@ -102,3 +102,13 @@ def test_backtest_script_runs_end_to_end_on_labelled_synthetic_data(tmp_path: Pa
     assert report["orders_sent"] is False
     assert set(report["results"]) == {"current_default", "readme_locked_rule"}
     assert "RESEARCH ASSUMPTION" in out.with_suffix(".md").read_text()
+
+
+def test_nas100_assumption_tick_size_can_be_overridden() -> None:
+    spec = nas100_assumption(min_lot=0.01, lot_step=0.01, leverage=100.0, tick_size=0.01)
+    costs = spec.to_costs()
+    assert costs.min_lot == 0.01
+    assert costs.leverage == 100.0
+    assert costs.tick_size == 0.01
+    assert costs.tick_cost_per_lot == pytest.approx(0.01)
+    assert "RESEARCH ASSUMPTION" in costs.label
