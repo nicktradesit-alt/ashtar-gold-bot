@@ -264,7 +264,31 @@ Claimed: Claude (claude/bot-zoo). Status: built and tested on synthetic data; th
 - [x] Leaderboard, per-bot JSON and missed-trade tables written; refinement log appended
 - [ ] Real run on the downloaded gold M5 and M1 data
 
+**Addendum (2026-11-30, America/New_York):** the real M5 + partial M1 run is Task Z1b (`grok/bot-zoo-results`).
+
 **Files touched:** `src/ashtar_bot/bot_zoo.py`, `nick_hft.py`, `market_research.py`, `scripts/run_bot_zoo.py`, `scripts/refine_bots.py`, `tests/test_bot_zoo.py`
+
+---
+
+## Task Z1b: Real-data bot-zoo run after the hour-block default (research)
+
+Claimed: Grok (grok/bot-zoo-results)
+
+**Description:** Re-run the Task Z1 zoo on the real Dukascopy XAUUSD bid/ask year after PR #15 (committed M5) and PR #18 (new entries blocked in UTC hours 0, 2, 8, 20 by default). Sequence: `scripts/run_bot_zoo.py --commission 3.5`, then `scripts/refine_bots.py --rounds 0 --commission 3.5`, then `scripts/run_bot_zoo.py --commission 3.5` again, so costs match the existing zoo reports ($3.50 per side per lot, $7 per lot round trip). Use the real M1 file when present; if days are missing, run with what is complete and state the gap. Do not invent prices, change engine defaults, or arm the broker. Commit `reports/bot_zoo/` (not `logs/` or the M1 day cache) and open a PR; merge after checks, per owner instruction.
+
+**Acceptance criteria:**
+- [x] M5 present; M1 used when a real file is present, with any download gaps stated
+- [x] The three scripts run in the stated order on the post-#18 default; leaderboard, per-bot JSON, refine log and any newly discovered bots written
+- [x] Backtest numbers labelled with assumptions (including the UTC 0/2/8/20 hour block and commission); PR opened and merged after checks (no new ruff/mypy errors, tests pass)
+
+**Verification:**
+- [x] `.venv/bin/pytest` (287 passed), `.venv/bin/ruff check src tests` (17), `.venv/bin/mypy` (8, all in historical_backtest.py): no new errors vs the 632c37f baseline (17 ruff, 8 mypy). Dashboard checks not run (no dashboard files in this PR).
+
+**Result (2026-11-30, America/New_York):** Real Dukascopy XAUUSD M5 (92,448 bars, committed in PR #15) plus the committed PR #21 M1 file (393,120 bars; 106 day-side files missing: 88 SSL/EOF, 16 502/503, 1 timeout, 1 remote close; no synthetic fill). Costs $3.50 per side per lot. Default hour block is UTC 0/2/8/20. Refine `--rounds 0` kept no neighbours, so zoo 1 and zoo 2 matched. 16 of 34 bots were eligible; HFT bots ran on the incomplete M1 file and were not eligible. See `reports/bot_zoo/z1b_real_run.md` and `leaderboard.md`. Engine default unchanged.
+
+**Dependencies:** Task Z1 (scripts already on main); PRs #15 and #18
+**Files likely touched:** `reports/bot_zoo/`, `tasks/todo.md`
+**Estimated scope:** S (run + report; no engine change)
 
 ---
 
