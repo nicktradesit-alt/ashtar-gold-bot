@@ -292,6 +292,11 @@ Claimed: Grok (grok/bot-zoo-results)
 
 ---
 
+## Task R9: Owner's EMA ribbon (25/50/75/100/150/200)
+Claimed: Claude (claude/ema-ribbon). Status: done. 66 ribbon rules (15m/1h/4h, skip and half size) on the R8 protocol; none passed. Also re-checked ashtar_v2 under the hour-block default: it no longer beats the default (full year +$1,938 vs +$2,953). Results: `reports/ribbon_study/README.md`.
+
+---
+
 ## Task R2: Backtest accounting and news-spike entry-bar stop-outs (research)
 Claimed: Grok (grok/news-spike-stopouts)
 Status: done (merged in PR #3; release-skip default follow-up in `grok/release-skip-default`)

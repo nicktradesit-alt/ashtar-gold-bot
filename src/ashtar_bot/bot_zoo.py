@@ -88,7 +88,8 @@ BUILT_IN: tuple[Bot, ...] = (
     _nwe("nwe_two_positions", "Engine default, up to 2 same-side positions (2nd at half risk)",
          max_positions=2, second_position_risk_scale=Decimal("0.5")),
     _nwe("nwe_risk_2pct", "Engine default at 2% risk per trade", risk_fraction=Decimal("0.02")),
-    # Research winners (Task Z2): found by the refinement loop with $7/lot costs, then stress-tested.
+    # Task Z2 research picks. Superseded: once the hour block became the default they no longer beat it
+    # (see reports/ribbon_study/README.md). Kept for comparison.
     _nwe("ashtar_v2", "Engine default with the 1h filter and a 0.2 x ATR near-touch (Z2 leader)",
          mode="1h", near_touch_atr=0.2),
     _nwe("ashtar_v2_safer", "ashtar_v2 at 2.5% risk per trade instead of 3.5%",
