@@ -33,3 +33,12 @@ default 15m entries and (b) standalone 1-minute entries, on the partial 1-minute
 beat the hour-block default out of sample; standalone 1-minute entries lost money after spread. Re-run
 (Task R7b) on the finished 1-minute file (189 weekdays, 2025-11-10 to 2026-11-06; held-out 76 days from
 2026-05-04): same conclusion. Results and assumptions: `reports/m1_confluence/README.md`.
+
+## EMA grid on 5m and 15m (Task R8)
+
+`reports/ema_grid/` screens 840 EMA rules (18 lengths from 8 to 1585 on 5m, 15m, 1h and 4h), 300 pairs,
+72 EMA-score sizing schemes and 144 EMA pullback-entry settings against the 15m and 5m default, with a
+permutation null, 7 tune and 7 held-out start dates, a 4-fold walk-forward and a NAS100 check. Nothing
+passed. The 1h EMA 25/50 rule already in the bot is the EMA that matters (removing it cuts the full year
+from +$2,953 to +$582 after $7/lot). No default change. Results and assumptions:
+`reports/ema_grid/README.md`.

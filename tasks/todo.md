@@ -724,3 +724,22 @@ Claimed: Grok (grok/m1-confluence-full)
 **Dependencies:** Task D2
 **Files likely touched:** `reports/m1_confluence/*`, `docs/INDICATOR_RESEARCH.md`, `tasks/todo.md`
 **Estimated scope:** S
+
+## Task R8: EMA grid study on 5m and 15m (research)
+Claimed: Grok (grok/ema-grid-study)
+
+**Description:** User asked how to use EMAs ("all the EMAs") to find the best trades on 5m or 15m. Attribute the default's wins and losses to EMA features (lengths 8-1585 on 5m/15m/1h/4h: side, distance, slope, pair order, crosses, alignment score, stack order, compression, bounces), search single and paired EMA filters, EMA-score sizing and EMA pullback entries, with overfitting controls (tune Nov 9 2025 - Jul 9 2026, held-out Jul 9 - Nov 8 2026, walk-forward, multi-start, permutation null), and check on NAS100 without tuning. Backtest research only.
+
+**Acceptance criteria:**
+- [x] Count of rules tried and a multiple-comparison bar reported; a candidate must win tune, held-out, most start dates and walk-forward folds after $7/lot
+- [x] Compared with the hour-block default and with near_touch_atr 0.2; $0 and $7/lot; $2,000, stop_out, 27% halt
+- [x] `reports/ema_grid/` scripts, JSON and README; docs note; no engine-default change unless a candidate passes (none did)
+
+**Verification:**
+- [x] `.venv/bin/pytest` (290 passed), `ruff check src tests` (17), `mypy` (8): no new errors. Default reproduces +$639 held-out (31.9 trades/mo) and +$2,953 full year after $7/lot.
+
+**Result (2026-11-30, America/New_York):** No EMA rule passed. 0 of the screened rules beat the permutation-null bar; of 63 engine candidates per timeframe none beat the 15m default at more than 3 of 7 held-out starts; clean walk-forward picks lost to the default in 4 of 4 folds (15m). 5m entries lose money; EMA pullback entries lose held-out. The existing 1h EMA 25/50 filter is the EMA that matters. See `reports/ema_grid/README.md`.
+
+**Dependencies:** none
+**Files likely touched:** `reports/ema_grid/*`, `tests/test_ema_grid_features.py`, `docs/INDICATOR_RESEARCH.md`, `tasks/todo.md`
+**Estimated scope:** M
