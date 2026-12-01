@@ -665,3 +665,19 @@ Claimed: Grok (grok/m1-ma-confluence)
 **Dependencies:** none (hour-block rows use the research gate, PR #18 not required)
 **Files likely touched:** `reports/m1_confluence/*`, `tests/test_m1_confluence_sim.py`, `docs/INDICATOR_RESEARCH.md`, `tasks/todo.md`
 **Estimated scope:** S
+
+## Task D2: Commit the 1-minute gold file (data)
+Claimed: Grok (grok/add-m1-data)
+
+**Description:** Add the finished Dukascopy 1-minute XAUUSD bid/ask file (9 Nov 2025 – 8 Nov 2026) and its metadata, with a narrow `.gitignore` exception, and document coverage and gaps in `docs/DUKASCOPY_DATA.md`.
+
+**Acceptance criteria:**
+- [x] `data/dukascopy/xauusd_m1_bidask.npz` (393,120 bars, ~6 MB, single file) and `.meta.json` tracked; other `data/dukascopy/*` paths stay ignored
+- [x] Gaps documented: 106 failed day-side downloads on 92 days; 189 of 260 weekdays usable; no filling
+
+**Verification:**
+- [x] `.venv/bin/pytest` (287 passed), `ruff check src tests` (17), `mypy` (8): unchanged
+
+**Dependencies:** none
+**Files likely touched:** `.gitignore`, `data/dukascopy/xauusd_m1_bidask.*`, `docs/DUKASCOPY_DATA.md`, `tasks/todo.md`
+**Estimated scope:** XS
