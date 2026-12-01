@@ -453,3 +453,11 @@ Tests: `tests/test_entry_filters.py` (14), full suite 134 passing.
 ### Files (cycle 2)
 `run_cycle2_grid.py` (stage1 | stage2 | strong) -> `cycle2_grid_*.json`; `run_cycle2_edge.py` -> `cycle2_edge_check.json`; `run_monthly_breakdown.py` -> `monthly_breakdown.json`;
 `make_cycle2_log.py` builds the tables above from the JSON. Engine: `src/ashtar_bot/historical_backtest.py`, `src/ashtar_bot/releases.py`. Tests: `tests/test_entry_filters.py` (14 new), full suite 134 passing.
+
+---
+
+## Refinement loop run — 2026-11-30 (8:10 PM EST, America/New_York): Task P1 (diagnostics baseline)
+
+Loop alternation: the previous runs worked the "more trades / R" track (Task R5 merged in PR #17; R6 hour block open as PR #18), so this run took the first unclaimed P task, **P1**. **Next run: R1 track** (more-trade rule changes that must beat the current rule out of sample / walk-forward).
+
+Result (backtest, `stop_out`, $2,000 start, $7/lot assumed, Nov 9 2025 – Nov 8 2026): the committed `reports/run_profit_diagnostics.py` reproduces the default (404 trades, +$528.30, avg R 0.073, DD 16.86%; 423 / +$813.40 / 0.076 without commission) and confirms the plan's Evidence table. Variants tried: 0. Default unchanged. Details: `reports/profit_rate_log.md` entry 1, `reports/profit_diagnostics.json`.

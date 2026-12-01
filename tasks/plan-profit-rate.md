@@ -16,7 +16,7 @@ Two lessons from cycles 1 and 2 shape everything:
 
 Current default (`stop_out`, near 0.15, release skip 0/+15 min): 423 trades (35.3/month), WR 66.9%, +$813, +$528 after $7/lot, DD 17.7%, PF 1.12, avg R 0.076; 11-month median month +$119 (no commission) and +$26 after $7/lot (`reports/refinement_log.md`, cycle 2 addendum). The previous default's median month was -$32 after $7/lot.
 
-Throwaway diagnostic on the default with $7/lot (404 trades, avg R 0.073, total +29.4 R, +$528; **not committed, to be reproduced by Task P1 before anyone relies on it**):
+Throwaway diagnostic on the default with $7/lot (404 trades, avg R 0.073, total +29.4 R, +$528; reproduced and confirmed by Task P1, `reports/profit_rate_log.md` entry 1):
 
 | Fact | Value | Why it matters |
 |---|---|---|
@@ -87,7 +87,7 @@ P11 NAS100 data + backtest (needs P3/P4 patterns; independent otherwise)
 Full task text (description, acceptance criteria, verification, dependencies, files, scope) is in `tasks/todo.md` under Tasks P1-P12. Order below is the build order.
 
 ### Phase 0: Test bed (gates everything else)
-- [ ] Task P1: Diagnostics baseline script and `reports/profit_rate_log.md` (S)
+- [x] Task P1: Diagnostics baseline script and `reports/profit_rate_log.md` (S) (reproduced and confirmed; see `reports/profit_rate_log.md` entry 1)
 - [ ] Task P2: M1 intrabar resolution and limit-fill haircut options (M)
 - [ ] Task P3: Download three more years of XAUUSD M5 bid/ask, throttled (M)
 - [ ] Task P4: Walk-forward harness with per-year and per-start reporting (M)
