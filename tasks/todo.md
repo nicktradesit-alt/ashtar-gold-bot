@@ -316,20 +316,24 @@ Status: done when this PR merges
 All tasks are backtest research. Common verification for every P-task: `.venv/bin/pytest`, `.venv/bin/ruff check src tests` (no more than 17 errors) and `.venv/bin/mypy` (no more than 8). Common rules: new options are off by default until the plan's adoption rule is met; results go to a JSON file plus an entry in `reports/profit_rate_log.md`; every number is labelled as a backtest with its assumptions; never touch the arming gate or any broker code. Order = build order. Stop at each Checkpoint.
 
 ## Task P1: Diagnostics baseline script and profit-rate log
+Claimed: Grok (grok/profit-diagnostics)
+Status: done when this PR merges
 **Description:** Add `reports/run_profit_diagnostics.py` that runs the current default (`stop_out`, `$7/lot`) and writes a JSON with: counts and R by exit reason, by side, by counter-trend flag, by entry hour block (UTC), average win/loss R, holding-time distribution, cost per trade in R, and the monthly breakdown (median, worst, % profitable). Create `reports/profit_rate_log.md` with the first entry. Reproduces and replaces the throwaway numbers quoted in the plan.
 
 **Acceptance criteria:**
-- [ ] The script reproduces the default's headline numbers from the cycle 2 addendum (trades, profit, avg R) before reporting new splits
-- [ ] The JSON and log state the assumptions (data window, $2,000 start, `$7/lot`, `stop_out`)
-- [ ] The plan's "Evidence" table is confirmed or corrected in the log
+- [x] The script reproduces the default's headline numbers from the cycle 2 addendum (trades, profit, avg R) before reporting new splits
+- [x] The JSON and log state the assumptions (data window, $2,000 start, `$7/lot`, `stop_out`)
+- [x] The plan's "Evidence" table is confirmed or corrected in the log
 
 **Verification:**
-- [ ] `.venv/bin/python reports/run_profit_diagnostics.py` runs and writes the JSON
-- [ ] Standard checks (see the section header)
+- [x] `.venv/bin/python reports/run_profit_diagnostics.py` runs and writes the JSON
+- [x] Standard checks (see the section header): see the result line
 
 **Dependencies:** none
 **Files likely touched:** `reports/run_profit_diagnostics.py`, `reports/profit_diagnostics.json`, `reports/profit_rate_log.md`
 **Estimated scope:** S
+
+**Result (2026-11-30, America/New_York):** reproduces the cycle 2 addendum (backtest, stop_out, $2,000, Nov 9 2025 - Nov 8 2026: 423 trades / +$813 no commission; 404 trades / +$528 / avg R 0.073 after the $7/lot assumption) and confirms every row of the plan's Evidence table. Extra findings: commission is about 0.004 R per trade while the spread is about 0.035-0.046 R; start dates 0 and 10 give identical runs. See `reports/profit_rate_log.md` entry 1. Tests: `tests/test_profit_diagnostics.py` (6). Checks: `.venv/bin/pytest` 280 passed (main: 274), `ruff check src tests` 17, `mypy` 8: no new errors. No variants tried; no default changed.
 
 ## Task P2: M1 intrabar resolution and limit-fill haircut (hypothesis H0)
 **Description:** Add off-by-default options to `run_bidask_backtest`: `intrabar="m1"` resolves the order of entry, stop and target inside a 15m bar from 1-minute bid/ask bars, and `fill_haircut_ticks` requires price to trade through the near-touch limit by N ticks (tick size from the data's price scale, not invented). Download 1-minute data for the current year with the throttled downloader. Compare the reference with and without the options and report the change in entry-bar stops, avg R after cost and profit.
