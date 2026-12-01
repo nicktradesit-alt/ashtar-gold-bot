@@ -609,6 +609,25 @@ Claimed: Grok (grok/indicator-research)
 **Files likely touched:** `src/ashtar_bot/historical_backtest.py`, `tests/test_research_hooks.py`, `reports/indicator_research/*`, `docs/INDICATOR_RESEARCH.md`, `tasks/todo.md`
 **Estimated scope:** M
 
+## Task R6: Make the in-sample UTC hour block the backtest default (needs owner review)
+Claimed: Grok (grok/block-entry-hours)
+
+**Description:** Task R5 found that blocking new entries in UTC hours 0, 2, 8 and 20 (chosen on in-sample trades only) beat the previous default out of sample. Add `block_entry_hours_utc` to `run_bidask_backtest` with default `DEFAULT_BLOCK_ENTRY_HOURS_UTC = (0, 2, 8, 20)`; `()` restores the old behaviour. Backtest engine only: the shadow loop and broker path are not changed, and the bot stays disarmed.
+
+**Acceptance criteria:**
+- [x] New default reproduces the R5 research result exactly (full year +$2,953.48 after $7/lot, 419 trades; OOS +$639.32, 128 trades)
+- [x] `()` reproduces the previous default exactly (+$528.30, 404 trades); `reports/run_config_comparison.py` pins `()` so published reports still reproduce
+- [x] Release-skip `blocked_bars` count unchanged; hour-blocked bars counted separately (`blocked_hour_bars`)
+- [ ] Owner review and merge (left open on purpose)
+- [ ] Follow-up: decide whether the shadow loop should apply the same hours
+
+**Verification:**
+- [x] `.venv/bin/pytest` (278 passed), `.venv/bin/ruff check src tests` (17), `.venv/bin/mypy` (8): no new errors. Dashboard checks not run (no dashboard files).
+
+**Dependencies:** Task R5 (merged)
+**Files likely touched:** `src/ashtar_bot/historical_backtest.py`, `tests/test_entry_hours.py`, `reports/run_config_comparison.py`, `tasks/todo.md`
+**Estimated scope:** S
+
 ## Task S1: Fast scalper with reverse-on-flip (research)
 Claimed: Grok (grok/scalper-reversal)
 
