@@ -646,3 +646,22 @@ Claimed: Grok (grok/scalper-reversal)
 **Dependencies:** none (research; uses the current-year Dukascopy file)
 **Files likely touched:** `src/ashtar_bot/scalper_strategy.py`, `tests/test_scalper_strategy.py`, `scripts/run_scalper_reversal.py`, `scripts/download_dukascopy_m1.py`, `reports/scalper_reversal.md`, `tasks/todo.md`
 **Estimated scope:** M
+
+## Task R7: 1-minute moving-average confluence (research)
+Claimed: Grok (grok/m1-ma-confluence)
+
+**Description:** User asked to "use the moving average multiple in the bot and if there is confluence on the one minute ... take a trade". Test multi-timeframe MA stacks (EMA 25/50 1h; EMA 9/21/50, SMA 20/50/100 and NWE midline on 15m/5m/1m) as a filter on the default entries and as standalone entries, on the partial Dukascopy 1-minute cache and a full-year 5-minute proxy; also sweep the NWE band multiplier. Backtest research only.
+
+**Acceptance criteria:**
+- [x] Exact 1-minute coverage reported; every 1-minute comparison (baseline and hour-block included) uses the same covered weekdays
+- [x] Choose on in-sample, judge on held-out; $2,000, stop_out, $0 and $7/lot, 27% halt
+- [x] `reports/m1_confluence/` scripts, JSON and README; no engine-default change
+
+**Verification:**
+- [x] `.venv/bin/pytest` (283 passed), `.venv/bin/ruff check src tests` (17), `.venv/bin/mypy` (8): no new errors. Full run reproduced identically twice. 5-minute baseline and hour-block rows match Task R5 (held-out +$84 and +$639 after $7/lot).
+
+**Result (2026-11-30, America/New_York):** No default change. 1-minute confluence filters cut trades sharply and none beat the hour-block default held out; standalone 1-minute MA entries lost money after spread (0 of 108 grid cells positive held out). NWE mult 2.5 stays best. Held-out 1-minute sample is only 51 days; re-run when the download completes. See `reports/m1_confluence/README.md`.
+
+**Dependencies:** none (hour-block rows use the research gate, PR #18 not required)
+**Files likely touched:** `reports/m1_confluence/*`, `tests/test_m1_confluence_sim.py`, `docs/INDICATOR_RESEARCH.md`, `tasks/todo.md`
+**Estimated scope:** S
