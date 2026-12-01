@@ -292,6 +292,11 @@ Claimed: Grok (grok/bot-zoo-results)
 
 ---
 
+## Task R10: Trained model as trade filter; momentum ideas
+Claimed: Claude (claude/ml-filter). Status: done. Walk-forward boosted trees and logistic regression on ~60 structure/momentum/ribbon features: no out-of-sample edge (AUC about 0.5); a fast-move momentum bot and a falling-knife filter also fail held-out. Results: `reports/ml_study/README.md`. Rerun when the prior year's data or live shadow logs exist.
+
+---
+
 ## Task R9: Owner's EMA ribbon (25/50/75/100/150/200)
 Claimed: Claude (claude/ema-ribbon). Status: done. 66 ribbon rules (15m/1h/4h, skip and half size) on the R8 protocol; none passed. Also re-checked ashtar_v2 under the hour-block default: it no longer beats the default (full year +$1,938 vs +$2,953). Results: `reports/ribbon_study/README.md`.
 

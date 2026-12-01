@@ -8,7 +8,7 @@ the numbers line up with it. Reproduce with `PYTHONPATH=src python3 reports/ribb
 ## Short answer
 
 - **The ribbon doesn't make the bot better.** 66 ribbon rules were tested (11 rule types x 15m/1h/4h, each as
-  "skip the trade" and "half size"). Only 3 beat the current bot in the tune window, and **none passed**:
+  "skip the trade" and "half size"). Only 2 beat the current bot in the tune window, and **none passed**:
   each did worse than the current bot on the held-out months and lost at most start dates.
 - **Correction to `ashtar_v2` (Task Z2).** With Grok's hour block now in the default (no new entries in UTC
   hours 0, 2, 8 and 20), `ashtar_v2`'s changes no longer help. On the full year it makes **+$1,938** against
@@ -47,9 +47,8 @@ Tune median of the baseline: +$1,440. Only rules that beat it went on to the hel
 
 | Rule | Tune median | Held-out | Held-out starts beaten | Walk-forward folds beaten | Full year | Passes |
 |---|---|---|---|---|---|---|
-| 15m not_compressed, half size | +$1,767 | +$645 | 1 / 7 | 2 / 4 | +$3,582 | no |
-| 15m not_compressed, skip | +$1,707 | +$516 | 0 / 7 | 0 / 4 | +$3,077 | no |
 | 1h mostly_ordered_with, half size | +$1,526 | +$589 | 0 / 7 | 1 / 4 | +$2,885 | no |
+| 1h not_wide, skip | +$1,446 | +$394 | 0 / 7 | 1 / 4 | +$2,403 | no |
 | near_touch 0.2 (ashtar_v2 setting) | +$1,598 | +$523 | 0 / 7 | 2 / 4 | +$3,230 | no |
 | ashtar_v2 (1h filter + near 0.2) | +$1,952 | +$243 | 4 / 7 | 3 / 4 | +$1,938 | no |
 | 1h filter only (ashtar_v2 setting) | +$941 | | | | | no (lost in tune) |
@@ -58,8 +57,10 @@ Every other ribbon rule made less than the baseline in tune, most of them much l
 stacked with the trade cut tune profit to +$315 (15m) / +$794 (1h) / +$583 (4h), because the bot buys stretched
 dips at the lower band, which usually sit under the short EMAs. Full per-rule numbers are in `ribbon.json`.
 
-"15m not_compressed, half size" has the best full year (+$3,582) but beat the baseline at only 1 of 7 held-out
-start dates, so its edge is almost all in the tune window. That is the pattern the pass rule exists to catch.
+Correction (Dec 1): the first run compared the ribbon-width percentile (0-100) with 0-1 thresholds, so the
+`not_compressed` / `not_wide` rules were mis-specified and a "15m not_compressed, half size" row (+$3,582 full
+year, 1 of 7 held-out starts) was reported. Rerun with the scale fixed, none of the 12 width rules passes; the
+corrected rows are in `ribbon.json` (`rerun_after_scale_fix`).
 
 ## Other indicators
 
