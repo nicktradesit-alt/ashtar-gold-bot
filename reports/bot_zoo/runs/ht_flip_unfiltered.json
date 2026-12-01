@@ -139,7 +139,7 @@
  "return_per_drawdown": -0.669,
  "worst_half_pnl": -500.71,
  "eligible": false,
- "seconds": 1.0,
+ "seconds": 0.9,
  "trades_list": [
   {
    "side": "sell",

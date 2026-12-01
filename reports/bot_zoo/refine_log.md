@@ -79,3 +79,28 @@
   - ht_flip_unfiltered~exit_on_opposite_flip=True: H1 -516.02, H2 0 (H2 P/L per drawdown 0.00 vs parent 0.00) (parent H2 0), DD 47.24% -> not kept
   - ht_flip_unfiltered~htf_mode=1h: H1 -510.72, H2 0 (H2 P/L per drawdown 0.00 vs parent 0.00) (parent H2 0), DD 28.59% -> not kept
 - Nothing passed this round.
+
+## Round 1 (2026-12-01 03:45 UTC)
+
+- **default_1h4h~near_touch_atr=0.2**: 19 neighbours tried on the first half
+  - default_1h4h~near_touch_atr=0.2~target_scale=0.8: H1 870.5, H2 1805.85 (H2 P/L per drawdown 1.66 vs parent 2.15) (parent H2 2343.53), DD 19.24% -> not kept
+  - default_1h4h~near_touch_atr=0.2~breakeven_at=0.0: H1 886.24, H2 2343.53 (H2 P/L per drawdown 2.15 vs parent 2.15) (parent H2 2343.53), DD 18.71% -> not kept
+  - default_1h4h~near_touch_atr=0.2~counter_trend=half: H1 886.24, H2 2343.53 (H2 P/L per drawdown 2.15 vs parent 2.15) (parent H2 2343.53), DD 18.71% -> not kept
+- **default_1h4h**: 17 neighbours tried on the first half
+  - default_1h4h~atr_multiple=2.5: H1 959.98, H2 35.14 (H2 P/L per drawdown 0.06 vs parent 2.16) (parent H2 2222.88), DD 17.47% -> not kept
+  - default_1h4h~target_scale=0.8: H1 903.09, H2 1966.84 (H2 P/L per drawdown 1.67 vs parent 2.16) (parent H2 2222.88), DD 19.86% -> not kept
+  - default_1h4h~breakeven_at=0.0: H1 730.59, H2 2222.88 (H2 P/L per drawdown 2.16 vs parent 2.16) (parent H2 2222.88), DD 18.77% -> not kept
+- **hft_15_5_wide_stop**: 18 neighbours tried on the first half
+  - hft_15_5_wide_stop~reward_risk=2.0: H1 -319.85, H2 0 (H2 P/L per drawdown 0.00 vs parent 0.00) (parent H2 0), DD 20.05% -> not kept
+  - hft_15_5_wide_stop~structure=(15,): H1 -323.31, H2 0 (H2 P/L per drawdown 0.00 vs parent 0.00) (parent H2 0), DD 20.02% -> not kept
+  - hft_15_5_wide_stop~stop_atr=3.5: H1 -300.05, H2 -35.6 (H2 P/L per drawdown -1.00 vs parent 0.00) (parent H2 0), DD 20.19% -> not kept
+- **hft_15_5_rr2**: 17 neighbours tried on the first half
+  - hft_15_5_rr2~reward_risk=2.5: H1 -318.4, H2 0 (H2 P/L per drawdown 0.00 vs parent 0.00) (parent H2 0), DD 20.07% -> not kept
+  - hft_15_5_rr2~stop_atr=2.5: H1 -319.85, H2 0 (H2 P/L per drawdown 0.00 vs parent 0.00) (parent H2 0), DD 20.05% -> not kept
+  - hft_15_5_rr2~stop_atr=2.0: H1 -331.55, H2 0 (H2 P/L per drawdown 0.00 vs parent 0.00) (parent H2 0), DD 20.1% -> not kept
+- **ht_flip_1h4h**: 1 neighbours tried on the first half
+  - ht_flip_1h4h~htf_mode=1h: H1 -510.72, H2 0 (H2 P/L per drawdown 0.00 vs parent -0.26) (parent H2 -93.88), DD 28.59% -> not kept
+- **ht_flip_1h4h_flip_exit**: 2 neighbours tried on the first half
+  - ht_flip_1h4h_flip_exit~htf_mode=None: H1 -516.02, H2 0 (H2 P/L per drawdown 0.00 vs parent -1.00) (parent H2 -26.82), DD 47.24% -> not kept
+  - ht_flip_1h4h_flip_exit~htf_mode=1h: H1 -506.34, H2 0 (H2 P/L per drawdown 0.00 vs parent -1.00) (parent H2 -26.82), DD 44.03% -> not kept
+- Nothing passed this round.
