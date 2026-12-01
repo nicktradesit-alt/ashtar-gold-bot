@@ -24,3 +24,11 @@ gives a single split, so treat the out-of-sample check as a screen, not proof.
 The engine hooks the sweep uses (`entry_gate`, `stop_level_at`, `exit_signal`, `time_stop_bars` on
 `run_bidask_backtest`) are off by default and do not change the default backtest. Nothing here
 touches the shadow or broker path, and no orders are sent.
+
+## 1-minute moving-average confluence (Task R7)
+
+`reports/m1_confluence/` tests EMA/SMA/NWE-midline stacks on 1m, 5m, 15m and 1h as (a) a filter on the
+default 15m entries and (b) standalone 1-minute entries, on the partial 1-minute cache (164 weekdays,
+2025-11-10 to 2026-09-02) and on a full-year 5-minute proxy, plus an NWE band-multiplier sweep. No variant
+beat the hour-block default out of sample; standalone 1-minute entries lost money after spread. Results
+and assumptions: `reports/m1_confluence/README.md`.
