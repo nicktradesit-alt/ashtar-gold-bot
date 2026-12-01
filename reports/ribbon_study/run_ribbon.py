@@ -68,7 +68,7 @@ class Ribbon:
             ordered = (stack[:, :-1] > stack[:, 1:]).sum(axis=1) / (len(RIBBON) - 1)
             width = (stack.max(axis=1) - stack.min(axis=1)) / atr
             per_day = 24 * 60 // tf
-            width_pct = ta.rolling_percentile(width, max(10 * per_day, 30))
+            width_pct = ta.rolling_percentile(width, max(10 * per_day, 30)) / 100  # 0-1
             slope200 = (emas[200] - np.concatenate([np.full(5, np.nan), emas[200][:-5]])) / atr
             ready = np.isfinite(emas[200])
             name = TF_NAME[tf]

@@ -147,41 +147,27 @@
   },
   {
    "rule": "15m:not_compressed:skip",
-   "tune_median": 1706.78,
-   "tune_trades_per_month": 36.6,
-   "oos": 516.22,
-   "oos_dd": 18.38,
-   "oos_trades_per_month": 31.4,
-   "oos_starts_beat": 0,
-   "wf_beat": 0,
-   "full": 3077.16,
-   "full_dd": 18.9,
-   "full_trades": 415,
-   "passes": false
+   "tune_median": -40.73,
+   "tune_trades_per_month": 16.7,
+   "rerun_after_scale_fix": true
   },
   {
    "rule": "15m:not_compressed:half",
-   "tune_median": 1767.43,
-   "tune_trades_per_month": 37.4,
-   "oos": 644.71,
-   "oos_dd": 17.48,
-   "oos_trades_per_month": 31.9,
-   "oos_starts_beat": 1,
-   "wf_beat": 2,
-   "full": 3582.11,
-   "full_dd": 19.17,
-   "full_trades": 421,
-   "passes": false
+   "tune_median": 846.99,
+   "tune_trades_per_month": 31.6,
+   "rerun_after_scale_fix": true
   },
   {
    "rule": "15m:not_wide:skip",
-   "tune_median": -2.49,
-   "tune_trades_per_month": 2.2
+   "tune_median": 480.81,
+   "tune_trades_per_month": 28.6,
+   "rerun_after_scale_fix": true
   },
   {
    "rule": "15m:not_wide:half",
-   "tune_median": 308.09,
-   "tune_trades_per_month": 25.3
+   "tune_median": 849.07,
+   "tune_trades_per_month": 35.0,
+   "rerun_after_scale_fix": true
   },
   {
    "rule": "1h:stack_with:skip",
@@ -284,23 +270,36 @@
   },
   {
    "rule": "1h:not_compressed:skip",
-   "tune_median": 1388.34,
-   "tune_trades_per_month": 36.3
+   "tune_median": 766.5,
+   "tune_trades_per_month": 26.5,
+   "rerun_after_scale_fix": true
   },
   {
    "rule": "1h:not_compressed:half",
-   "tune_median": 1439.95,
-   "tune_trades_per_month": 37.4
+   "tune_median": 1035.74,
+   "tune_trades_per_month": 32.8,
+   "rerun_after_scale_fix": true
   },
   {
    "rule": "1h:not_wide:skip",
-   "tune_median": 164.8,
-   "tune_trades_per_month": 1.5
+   "tune_median": 1446.34,
+   "tune_trades_per_month": 21.1,
+   "rerun_after_scale_fix": true,
+   "oos": 393.74,
+   "oos_dd": 14.5,
+   "oos_trades_per_month": 25.7,
+   "oos_starts_beat": 0,
+   "wf_beat": 1,
+   "full": 2403.21,
+   "full_dd": 15.47,
+   "full_trades": 260,
+   "passes": false
   },
   {
    "rule": "1h:not_wide:half",
-   "tune_median": 395.01,
-   "tune_trades_per_month": 24.7
+   "tune_median": 1148.19,
+   "tune_trades_per_month": 34.4,
+   "rerun_after_scale_fix": true
   },
   {
    "rule": "4h:stack_with:skip",
@@ -394,23 +393,27 @@
   },
   {
    "rule": "4h:not_compressed:skip",
-   "tune_median": 1010.01,
-   "tune_trades_per_month": 33.6
+   "tune_median": 790.65,
+   "tune_trades_per_month": 27.3,
+   "rerun_after_scale_fix": true
   },
   {
    "rule": "4h:not_compressed:half",
-   "tune_median": 1218.06,
-   "tune_trades_per_month": 36.3
+   "tune_median": 1009.4,
+   "tune_trades_per_month": 34.5,
+   "rerun_after_scale_fix": true
   },
   {
    "rule": "4h:not_wide:skip",
-   "tune_median": 188.88,
-   "tune_trades_per_month": 6.5
+   "tune_median": 1052.97,
+   "tune_trades_per_month": 19.5,
+   "rerun_after_scale_fix": true
   },
   {
    "rule": "4h:not_wide:half",
-   "tune_median": 386.25,
-   "tune_trades_per_month": 26.0
+   "tune_median": 949.8,
+   "tune_trades_per_month": 32.2,
+   "rerun_after_scale_fix": true
   },
   {
    "rule": "settings:mode_1h",
@@ -446,5 +449,6 @@
    "passes": false
   }
  ],
- "seconds": 578
+ "seconds": 578,
+ "note": "not_compressed / not_wide rerun after fixing the width percentile scale (0-100 was compared with 0-1 thresholds)."
 }
