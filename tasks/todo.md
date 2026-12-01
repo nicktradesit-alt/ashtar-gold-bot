@@ -658,7 +658,7 @@ Claimed: Grok (grok/m1-ma-confluence)
 - [x] `reports/m1_confluence/` scripts, JSON and README; no engine-default change
 
 **Verification:**
-- [x] `.venv/bin/pytest` (283 passed), `.venv/bin/ruff check src tests` (17), `.venv/bin/mypy` (8): no new errors. Full run reproduced identically twice. 5-minute baseline and hour-block rows match Task R5 (held-out +$84 and +$639 after $7/lot).
+- [x] `.venv/bin/pytest` (287 passed after rebasing on 17189e7, which includes PR #18), `.venv/bin/ruff check src tests` (17), `.venv/bin/mypy` (8): no new errors. Full run reproduced identically three times, including after the rebase. 5-minute baseline and hour-block rows match Task R5 (held-out +$84 and +$639 after $7/lot).
 
 **Result (2026-11-30, America/New_York):** No default change. 1-minute confluence filters cut trades sharply and none beat the hour-block default held out; standalone 1-minute MA entries lost money after spread (0 of 108 grid cells positive held out). NWE mult 2.5 stays best. Held-out 1-minute sample is only 51 days; re-run when the download completes. See `reports/m1_confluence/README.md`.
 

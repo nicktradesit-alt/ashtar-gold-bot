@@ -42,7 +42,7 @@ to take a trade and see how that works". Read as (interpretation, not the user's
   1-minute bar that closed before the 15m entry bar opens (no look-ahead; must be at most 10 minutes old,
   otherwise the entry is blocked). On the 1-minute test **every row, the baseline included, may only open
   trades on the 164 covered weekdays**, so all rows use the same dates. "Hour block" = no new entries in UTC
-  hours 0, 2, 8 and 20 (the open PR #18 default proposal).
+  hours 0, 2, 8 and 20 (the backtest default since PR #18 was merged; applied here through the research gate with the engine parameter pinned off, which gives identical results). "none, no hour block" is the old rule.
 - **A (standalone)** uses a simple research simulator (`sim.py`), not the engine: market entry at the next
   bar's open after the signal; stop = k x ATR(15m); target = R x stop; stop checked before target inside a
   bar; gaps fill at the open; max hold 240 min (48 bars on 5m); 15-minute cooldown; same news skip; no
@@ -189,7 +189,7 @@ Held-out: 12 of 108 grid cells made money after $7.
 
 ## Recommendation
 
-No default change. Keep the current entries with the hour block (PR #18) and NWE mult 2.5. Do not add a
+No default change. Keep the current default (15m entries with the hour block from PR #18) and NWE mult 2.5. Do not add a
 1-minute MA-confluence filter or 1-minute standalone entries. Re-run this when the 1-minute download
 finishes (more held-out days); the scripts pick up new files automatically.
 
