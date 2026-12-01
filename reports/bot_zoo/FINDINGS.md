@@ -1,5 +1,11 @@
 # What makes ASHTAR win and lose, and the improved bot (Task Z2)
 
+> **Correction (Task R9, Dec 1 2026):** since Grok made the hour block part of the engine default
+> (no new entries in UTC hours 0, 2, 8, 20), the default makes **+$2,953** on the full year and `ashtar_v2`
+> makes **+$1,938**; held-out (Jul 9 - Nov 8) the default makes +$639 and `ashtar_v2` +$243. Under the stricter
+> protocol in `reports/ribbon_study` neither of `ashtar_v2`'s changes passes. **The current engine default is
+> the best bot.** Sections 1-3 below still hold; section 4 compared against the default before the hour block.
+
 Backtest only: gold (XAUUSD) M5 bid/ask from Dukascopy, 2025-11-09 to 2026-11-08, $2,000 start,
 $7 per lot round-trip cost, the engine's 3.5% risk and 27% drawdown halt. Not a broker account and not a
 forecast. Every number here is reproducible with `scripts/run_bot_zoo.py --commission 3.5` and
