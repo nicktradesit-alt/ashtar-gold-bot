@@ -1,6 +1,9 @@
-"""Load the cached Dukascopy XAUUSD 1-minute day files (BID + ASK) into bid/ask bar arrays.
+"""Load Dukascopy XAUUSD 1-minute bid/ask bars.
 
-Only days that have BOTH sides cached are used; missing days stay missing (nothing is filled).
+Default source: the committed file data/dukascopy/xauusd_m1_bidask.npz (Task D2). Setting
+ASHTAR_M1_DIR instead reads a folder of per-day *_BID.npz / *_ASK.npz cache files (the partial
+snapshot used for the first run of this study). Only days that have BOTH sides are used;
+missing days stay missing (nothing is filled).
 Bars outside the gold session and repeated flat quotes are dropped with the same rule the M5
 research uses (`_tradable`). A covered day = a weekday with at least MIN_BARS tradable bars.
 """
@@ -22,13 +25,24 @@ from run_explorer_grid import _tradable  # noqa: E402
 MIN_BARS = 600
 
 
-def m1_dir() -> Path:
-    env = os.environ.get("ASHTAR_M1_DIR")
-    return Path(env) if env else ROOT / "data" / "dukascopy" / "m1_snapshot"
+M1_FILE = ROOT / "data" / "dukascopy" / "xauusd_m1_bidask.npz"
+
+
+def _load_file(path: Path) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    z = np.load(path)
+    return z["time"].astype(np.int64), z["bid"].astype(float), z["ask"].astype(float)
 
 
 def load() -> tuple[np.ndarray, np.ndarray, np.ndarray, list[str]]:
-    d = m1_dir()
+    env = os.environ.get("ASHTAR_M1_DIR")
+    if env:
+        times, bid, ask = _load_days(Path(env))
+    else:
+        times, bid, ask = _load_file(M1_FILE)
+    return _finish(times, bid, ask)
+
+
+def _load_days(d: Path) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     days = sorted({p.name[:10] for p in d.glob("*_BID.npz")} & {p.name[:10] for p in d.glob("*_ASK.npz")})
     ts, bs, as_ = [], [], []
     for day in days:
@@ -47,7 +61,12 @@ def load() -> tuple[np.ndarray, np.ndarray, np.ndarray, list[str]]:
     bid = np.concatenate(bs)
     ask = np.concatenate(as_)
     order = np.argsort(times, kind="stable")
-    times, bid, ask = times[order], bid[order], ask[order]
+    return times[order], bid[order], ask[order]
+
+
+def _finish(
+    times: np.ndarray, bid: np.ndarray, ask: np.ndarray
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, list[str]]:
     ok = np.isfinite(bid).all(axis=1) & np.isfinite(ask).all(axis=1) & (ask[:, 3] >= bid[:, 3] - 1e-9)
     times, bid, ask, _ = _tradable(times[ok], bid[ok], ask[ok])
     day_of = times // 86400
