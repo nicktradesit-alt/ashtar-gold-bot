@@ -21,10 +21,11 @@ from __future__ import annotations
 import argparse
 import dataclasses
 import json
+import os
 import sys
 import time
 from concurrent.futures import ProcessPoolExecutor
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 from pathlib import Path
 
@@ -42,11 +43,15 @@ from ashtar_bot.historical_backtest import dukascopy_assumption, run_bidask_back
 from ashtar_bot.releases import load_release_times  # noqa: E402
 
 M1_SPLIT = datetime(2026, 5, 1, tzinfo=UTC)
+# First day not in the partial snapshot used by the first run (Task R7): a never-seen window.
+M1_NEW = datetime(2026, 9, 3, tzinfo=UTC)
+OFFSETS = (0, 7, 14, 21, 28, 35, 42)  # held-out start offsets (days) for the robustness check
 HOURS = [0, 2, 8, 20]  # the hour block proposed in PR #18 (chosen in Task R5's in-sample)
 STOPS = (1.0, 1.5, 2.0)
 TARGETS = (1.0, 1.5, 2.0)
 SESSIONS = ("all", "hour_block", "overlap_12_17")
 _W: dict[str, object] = {}
+WINDOWS = {"m1": ("is", "oos", "new"), "m5": ("is", "oos")}
 
 
 def _ts(dt: datetime) -> int:
@@ -95,19 +100,23 @@ def metrics(trades: list[dict], net: float, dd: float, halted: bool, months: flo
     }
 
 
-def _m1_windows(times: np.ndarray, covered: list[str]) -> dict[str, tuple[int, int, float]]:
+def _m1_windows(times: np.ndarray, covered: list[str], offset: int = 0) -> dict[str, tuple[int, int, float]]:
     cov_is = [d for d in covered if d < M1_SPLIT.date().isoformat()]
-    cov_oos = [d for d in covered if d >= M1_SPLIT.date().isoformat()]
+    o_start = M1_SPLIT + timedelta(days=offset)
+    cov_oos = [d for d in covered if d >= o_start.date().isoformat()]
+    cov_new = [d for d in covered if d >= M1_NEW.date().isoformat()]
     return {
         "is": (int(times[0]), _ts(M1_SPLIT), len(cov_is) / 21.75),
-        "oos": (_ts(M1_SPLIT), int(times[-1]) + 60, len(cov_oos) / 21.75),
+        "oos": (_ts(o_start), int(times[-1]) + 60, len(cov_oos) / 21.75),
+        "new": (_ts(M1_NEW), int(times[-1]) + 60, len(cov_new) / 21.75),
     }
 
 
-def _m5_windows(times: np.ndarray) -> dict[str, tuple[int, int, float]]:
+def _m5_windows(times: np.ndarray, offset: int = 0) -> dict[str, tuple[int, int, float]]:
+    o_start = common.SPLIT + timedelta(days=offset)
     return {
         "is": (_ts(common.DATA_START), _ts(common.SPLIT), common.months(common.DATA_START, common.SPLIT)),
-        "oos": (_ts(common.SPLIT), int(times[-1]) + 300, common.months(common.SPLIT, common.DATA_END)),
+        "oos": (_ts(o_start), int(times[-1]) + 300, common.months(o_start, common.DATA_END)),
     }
 
 
@@ -168,11 +177,11 @@ def job_engine(spec: dict) -> dict:
     times15, bid15, ask15, _ = common.bars(15)
     if spec["tf"] == "m1":
         tf_, _, _, Ff, covered = _W["m1"]  # type: ignore[misc]
-        wins = _m1_windows(tf_, covered)
+        wins = _m1_windows(tf_, covered, spec.get("offset", 0))
         cov = covered
     else:
         tf_, _, _, Ff = _W["m5"]  # type: ignore[misc]
-        wins = _m5_windows(times15)
+        wins = _m5_windows(times15, spec.get("offset", 0))
         cov = None
     lo, hi, months = wins[spec["window"]]
     kw = {k: v for k, v in common.BASELINE.items() if not k.startswith("_")}
@@ -220,6 +229,11 @@ def main() -> None:
         "m1_split": M1_SPLIT.date().isoformat(),
         "m1_is_days": sum(d < M1_SPLIT.date().isoformat() for d in covered),
         "m1_oos_days": sum(d >= M1_SPLIT.date().isoformat() for d in covered),
+        "m1_new": M1_NEW.date().isoformat(),
+        "m1_new_days": sum(d >= M1_NEW.date().isoformat() for d in covered),
+        "m1_source": "ASHTAR_M1_DIR day files"
+        if os.environ.get("ASHTAR_M1_DIR")
+        else str(m1data.M1_FILE.relative_to(m1data.ROOT)),
         "m1_bars": int(t1.shape[0]),
         "hours_block": HOURS,
         "orders_sent": False,
@@ -271,7 +285,7 @@ def main() -> None:
                 for s in STOPS
                 for r in TARGETS
                 for se in SESSIONS
-                for w in ("is", "oos")
+                for w in WINDOWS[tf]
             ]
             rows = run(pool, job_sim, specs)
             # $0 runs for the top 10 by in-sample $7
@@ -284,7 +298,7 @@ def main() -> None:
                     "commission": 0.0,
                 }
                 for r in is7
-                for w in ("is", "oos")
+                for w in WINDOWS[tf]
             ]
             rows += run(pool, job_sim, extra)
             out[f"standalone_{tf}"] = rows
@@ -294,10 +308,20 @@ def main() -> None:
                 {"tf": tf, "gate": g, "hours": h, "window": w, "commission": c}
                 for g in [None, *gate_names]
                 for h in (False, True)
-                for w in ("is", "oos")
+                for w in WINDOWS[tf]
                 for c in (0.0, 7.0)
             ]
             out[f"filter_{tf}"] = run(pool, job_engine, especs)
+            # Held-out start-date robustness ($7): hour-block default vs the top 3 in-sample filter rows.
+            is_rows = [r for r in out[f"filter_{tf}"] if r["window"] == "is" and r["commission"] == 7.0]
+            top = sorted(is_rows, key=lambda r: -r["net_pnl"])[:3]
+            cands = {(None, True), *((r["gate"], r["hours"]) for r in top)}
+            rspecs = [
+                {"tf": tf, "gate": g, "hours": h, "window": "oos", "commission": 7.0, "offset": o}
+                for g, h in sorted(cands, key=str)
+                for o in OFFSETS
+            ]
+            out[f"robust_{tf}"] = run(pool, job_engine, rspecs)
             print(f"{tf} filters done, {time.perf_counter() - t0:.0f}s", flush=True)
         mspecs = [
             {"tf": "m5", "gate": None, "hours": h, "window": w, "commission": c, "kw": {"band_mult": m}}

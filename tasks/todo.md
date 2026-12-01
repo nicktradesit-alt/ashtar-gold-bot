@@ -681,3 +681,22 @@ Claimed: Grok (grok/add-m1-data)
 **Dependencies:** none
 **Files likely touched:** `.gitignore`, `data/dukascopy/xauusd_m1_bidask.*`, `docs/DUKASCOPY_DATA.md`, `tasks/todo.md`
 **Estimated scope:** XS
+
+## Task R7b: Re-run the 1-minute MA-confluence study on the finished 1-minute file (research)
+Claimed: Grok (grok/m1-confluence-full)
+
+**Description:** Re-run `reports/m1_confluence/` on `data/dukascopy/xauusd_m1_bidask.npz` (Task D2) with the same in-sample window (before 2026-05-01) and a longer held-out window; add held-out start-date checks; report the days never seen in the first run separately.
+
+**Acceptance criteria:**
+- [x] Exact coverage: 189 covered weekdays 2025-11-10 to 2026-11-06; in-sample 113, held-out 76 (2026-05-04 to 2026-11-06), of which 25 new (2026-09-07 to 2026-11-06)
+- [x] Every 1-minute row uses the same covered days; $0 and $7/lot; 7 held-out start dates for the default and top in-sample filters
+- [x] No engine-default change unless a variant beats the default after $7 at multiple start dates (none did)
+
+**Verification:**
+- [x] `.venv/bin/pytest` (287 passed), `ruff check src tests` (17), `mypy` (8): no new errors
+
+**Result (2026-11-30, America/New_York):** Same conclusion as R7. Hour-block default held-out +$273 after $7 on the 76 days; best in-sample filter (`fast_stack_against` + hour block) -$281 and worse at 7/7 start dates; standalone 1-minute entries 0/108 positive held-out. No default change.
+
+**Dependencies:** Task D2
+**Files likely touched:** `reports/m1_confluence/*`, `docs/INDICATOR_RESEARCH.md`, `tasks/todo.md`
+**Estimated scope:** S

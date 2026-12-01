@@ -1,4 +1,4 @@
-# Moving-average confluence on the 1-minute chart (research, Task R7)
+# Moving-average confluence on the 1-minute chart (research, Tasks R7 and R7b)
 
 Backtest only. Nothing here sends orders or contacts a broker; `orders_sent` is `false` in every row.
 No engine default is changed. Numbers are simulated on historical Dukascopy XAUUSD bid/ask and are not
@@ -18,19 +18,23 @@ to take a trade and see how that works". Read as (interpretation, not the user's
 
 ## Data actually used (exact)
 
-- 1-minute file: the partial Dukascopy M1 cache, copied read-only at 20:14 EST on Nov 30, 2026
-  (the downloader was still running and was not touched). 225,297 tradable 1-minute bars.
-- **164 covered weekdays from 2025-11-10 to 2026-09-02.** A day counts when it has both bid and ask files and
-  at least 600 tradable bars. By month: Nov 15, Dec 22, Jan 21, Feb 20, Mar 20, Apr 15, May 14, Jun 15,
-  Jul 13, Aug 7, Sep 2. The full list is `m1_covered_weekdays` in `m1_confluence.json`.
-- 49 weekdays inside that range are missing or too thin: 2025-12-25, 2026-01-01, 2026-03-02, 2026-03-25, 2026-04-03, 2026-04-06, 2026-04-07, 2026-04-09, 2026-04-17, 2026-04-20, 2026-04-29, 2026-05-01, 2026-05-13, 2026-05-14, 2026-05-15, 2026-05-19, 2026-05-21, 2026-05-27, 2026-06-03, 2026-06-09, 2026-06-10, 2026-06-11, 2026-06-17, 2026-06-25, 2026-06-29, 2026-07-03, 2026-07-07, 2026-07-08, 2026-07-13, 2026-07-14, 2026-07-20, 2026-07-23, 2026-07-24, 2026-07-29, 2026-07-31, 2026-08-03, 2026-08-04, 2026-08-05, 2026-08-07, 2026-08-11, 2026-08-17, 2026-08-18, 2026-08-20, 2026-08-21, 2026-08-25, 2026-08-26, 2026-08-27, 2026-08-28, 2026-08-31.
-  After 2026-09-02 there is no 1-minute data yet.
-- 1-minute split: **in-sample = 113 covered days before 2026-05-01; held-out = 51 covered days from
-  2026-05-01 to 2026-09-02.** 51 days is small (about 2.3 months of trading days). Treat the held-out
-  1-minute results as indicative only.
-- 5-minute proxy (C): the complete M5 file for the full year, Nov 9 2025 to Nov 8 2026, with the same split
-  as Task R5 (held-out from Jul 9 2026). The proxy uses 5-minute bars as the "fast" chart, so the 1m and 5m
-  stacks are the same thing there (rows `fast_stack_with` and `fast_and_5m_stack_with` coincide).
+This is the second run. The first run (Task R7, Nov 30 2026) used a partial snapshot of the download
+(164 weekdays, 2025-11-10 to 2026-09-02); its results are kept in `m1_confluence_partial.json`. This run
+uses the finished file committed in PR #21: `data/dukascopy/xauusd_m1_bidask.npz` (393,120 raw bars;
+106 day-side downloads failed on 92 days, which are missing; nothing is filled). The first 164 days load
+bar-for-bar identically from both sources (checked).
+
+- After the session filter and removal of repeated flat quotes: 260,005 tradable 1-minute bars.
+- **189 covered weekdays from 2025-11-10 to 2026-11-06** (a day counts when it has both bid and ask and at least
+  600 tradable bars). By month: Nov 2025 15, Dec 2025 22, Jan 2026 21, Feb 2026 20, Mar 2026 20, Apr 2026 15, May 2026 14, Jun 2026 15, Jul 2026 13, Aug 2026 7, Sep 2026 11, Oct 2026 12, Nov 2026 4. The full list is `m1_covered_weekdays` in `m1_confluence.json`.
+- 71 weekdays between 2025-11-10 and 2026-11-06 have no usable 1-minute data: 2025-12-25, 2026-01-01, 2026-03-02, 2026-03-25, 2026-04-03, 2026-04-06, 2026-04-07, 2026-04-09, 2026-04-17, 2026-04-20, 2026-04-29, 2026-05-01, 2026-05-13, 2026-05-14, 2026-05-15, 2026-05-19, 2026-05-21, 2026-05-27, 2026-06-03, 2026-06-09, 2026-06-10, 2026-06-11, 2026-06-17, 2026-06-25, 2026-06-29, 2026-07-03, 2026-07-07, 2026-07-08, 2026-07-13, 2026-07-14, 2026-07-20, 2026-07-23, 2026-07-24, 2026-07-29, 2026-07-31, 2026-08-03, 2026-08-04, 2026-08-05, 2026-08-07, 2026-08-11, 2026-08-17, 2026-08-18, 2026-08-20, 2026-08-21, 2026-08-25, 2026-08-26, 2026-08-27, 2026-08-28, 2026-08-31, 2026-09-03, 2026-09-04, 2026-09-08, 2026-09-11, 2026-09-14, 2026-09-17, 2026-09-22, 2026-09-24, 2026-09-25, 2026-09-28, 2026-09-29, 2026-10-01, 2026-10-02, 2026-10-05, 2026-10-06, 2026-10-14, 2026-10-15, 2026-10-16, 2026-10-23, 2026-10-27, 2026-10-28, 2026-11-04.
+- **Split (unchanged from the first run, so the tuning set is the same):**
+  - in-sample = 113 covered days before 2026-05-01 (2025-11-10 to 2026-04-30);
+  - **held-out = 76 covered days from 2026-05-04 to 2026-11-06** (up from 51);
+  - inside it, **25 days from 2026-09-07 to 2026-11-06 were not in the first run at all**, so they are reported
+    separately ("Sep 3 - Nov 6 only"; that column starts a fresh $2,000 account on Sep 3).
+- 5-minute proxy (C): the complete M5 file for the full year, Nov 9 2025 to Nov 8 2026, held-out from Jul 9
+  2026 (same as Task R5). It uses 5-minute bars as the "fast" chart, so the 1m and 5m stacks coincide there.
 
 ## Assumptions (labelled)
 
@@ -53,8 +57,9 @@ to take a trade and see how that works". Read as (interpretation, not the user's
 - Trades per month on the 1-minute windows = trades / (covered weekdays / 21.75). On the 5-minute windows
   it is trades / calendar months.
 - Choice rule: the best row by in-sample $ after $7 is the "pick"; held-out is only looked at afterwards.
-- One start date per window (no multi-start robustness check in this task; Task R5 showed results move
-  with the start date because of the 0.01-lot minimum).
+- Start-date check: the hour-block default and the top 3 in-sample filter rows are re-run with the
+  held-out start moved by 0, 7, 14, ..., 42 days (tables B2 and C1b), because results move with the start
+  date (0.01-lot minimum at $2,000). The standalone grid and the band sweep use one start date.
 
 ## Results
 
@@ -62,46 +67,55 @@ Cells: trades / trades per month / net $ / win rate / max drawdown % of peak / a
 
 ### B. 1-minute filters on the 15m default (M1-covered weekdays only)
 
-| gate | hour block | in-sample $7 | held-out $7 | held-out $0 |
-|---|---|---|---|---|
-| fast_stack_against | yes | 139 / 26.8 / $+938 / 70.5% / 12.4% / +0.107 | 60 / 25.6 / $-137 / 63.3% / 15.3% / -0.018 | $-130 |
-| **none (default entries)** | yes | 166 / 32.0 / $+759 / 69.3% / 12.4% / +0.109 | 88 / 37.5 / $+417 / 70.5% / 11.7% / +0.122 | $+440 |
-| fast_stack_against | no | 158 / 30.4 / $+650 / 69.0% / 13.1% / +0.080 | 60 / 25.6 / $-204 / 63.3% / 15.2% / -0.011 | $-209 |
-| **none (default entries)** | no | 174 / 33.5 / $+540 / 66.7% / 13.0% / +0.075 | 100 / 42.6 / $+101 / 67.0% / 12.1% / +0.070 | $+126 |
-| fast_above_nwe_mid | no | 85 / 16.4 / $+518 / 69.4% / 10.6% / +0.099 | 31 / 13.2 / $-329 / 48.4% / 18.1% / -0.266 | $-291 |
-| fast_above_nwe_mid | yes | 75 / 14.4 / $+511 / 72.0% / 12.2% / +0.149 | 30 / 12.8 / $-260 / 56.7% / 15.7% / -0.147 | $-295 |
-| fast_turn_with | yes | 69 / 13.3 / $+47 / 68.1% / 12.5% / +0.055 | 28 / 11.9 / $-269 / 53.6% / 15.6% / -0.204 | $-266 |
-| fast_ema9_21_with | yes | 40 / 7.7 / $+2 / 67.5% / 11.4% / +0.032 | 25 / 10.7 / $+5 / 68.0% / 11.9% / +0.037 | $+8 |
-| all_tf_stack_with | no | 4 / 0.8 / $-73 / 50.0% / 7.2% / -0.124 | 1 / 0.4 / $-60 / 0.0% / 4.8% / -1.004 | $-60 |
-| all_tf_stack_with | yes | 4 / 0.8 / $-73 / 50.0% / 7.2% / -0.124 | 1 / 0.4 / $-60 / 0.0% / 4.8% / -1.004 | $-60 |
-| fast_and_5m_stack_with | no | 6 / 1.2 / $-168 / 33.3% / 13.2% / -0.438 | 1 / 0.4 / $-60 / 0.0% / 4.8% / -1.004 | $-60 |
-| fast_and_5m_stack_with | yes | 6 / 1.2 / $-168 / 33.3% / 13.2% / -0.438 | 1 / 0.4 / $-60 / 0.0% / 4.8% / -1.004 | $-60 |
-| fast_sma_stack_with | no | 10 / 1.9 / $-171 / 40.0% / 12.1% / -0.413 | 5 / 2.1 / $-109 / 40.0% / 7.9% / -0.274 | $-108 |
-| fast_stack_with | no | 16 / 3.1 / $-182 / 56.2% / 12.4% / -0.150 | 6 / 2.6 / $-31 / 50.0% / 3.0% / -0.086 | $-30 |
-| fast_stack_with | yes | 16 / 3.1 / $-182 / 56.2% / 12.4% / -0.150 | 5 / 2.1 / $+28 / 60.0% / 1.6% / +0.099 | $+29 |
-| fast_sma_stack_with | yes | 9 / 1.7 / $-183 / 33.3% / 12.1% / -0.521 | 4 / 1.7 / $-49 / 50.0% / 5.7% / -0.092 | $-49 |
-| fast_turn_with | no | 54 / 10.4 / $-188 / 61.1% / 15.6% / -0.043 | 28 / 11.9 / $-329 / 46.4% / 18.1% / -0.308 | $-326 |
-| fast_ema9_21_with | no | 32 / 6.2 / $-196 / 59.4% / 15.3% / -0.060 | 23 / 9.8 / $-280 / 52.2% / 15.4% / -0.198 | $-277 |
-| fast_turn_and_15m_1h_with | no | 15 / 2.9 / $-281 / 40.0% / 14.8% / -0.402 | 7 / 3.0 / $+56 / 71.4% / 2.6% / +0.124 | $+57 |
-| fast_turn_and_15m_1h_with | yes | 14 / 2.7 / $-297 / 42.9% / 14.9% / -0.359 | 5 / 2.1 / $+35 / 60.0% / 2.6% / -0.010 | $+36 |
+| gate | hour block | in-sample $7 | held-out $7 | held-out $0 | Sep 3 - Nov 6 only $7 |
+|---|---|---|---|---|---|
+| fast_stack_against | yes | 139 / 26.8 / $+938 / 70.5% / 12.4% / +0.107 | 86 / 24.6 / $-281 / 60.5% / 17.9% / -0.042 | $-270 | 27 / 23.5 / $-144 / 51.8% / 15.8% / -0.096 |
+| **none (default entries)** | yes | 166 / 32.0 / $+759 / 69.3% / 12.4% / +0.109 | 120 / 34.3 / $+273 / 67.5% / 18.0% / +0.087 | $+303 | 29 / 25.2 / $-125 / 55.2% / 17.2% / -0.043 |
+| fast_stack_against | no | 158 / 30.4 / $+650 / 69.0% / 13.1% / +0.080 | 81 / 23.2 / $-332 / 59.3% / 20.4% / -0.059 | $-335 | 28 / 24.4 / $-133 / 53.6% / 15.6% / -0.068 |
+| **none (default entries)** | no | 174 / 33.5 / $+540 / 66.7% / 13.0% / +0.075 | 131 / 37.5 / $-13 / 64.9% / 15.8% / +0.043 | $-13 | 30 / 26.1 / $-78 / 56.7% / 15.4% / -0.018 |
+| fast_above_nwe_mid | no | 85 / 16.4 / $+518 / 69.4% / 10.6% / +0.099 | 39 / 11.2 / $-438 / 43.6% / 21.9% / -0.339 | $-414 | 11 / 9.6 / $-284 / 27.3% / 15.4% / -0.587 |
+| fast_above_nwe_mid | yes | 75 / 14.4 / $+511 / 72.0% / 12.2% / +0.149 | 38 / 10.9 / $-384 / 50.0% / 19.2% / -0.246 | $-403 | 11 / 9.6 / $-284 / 27.3% / 15.4% / -0.587 |
+| fast_turn_with | yes | 69 / 13.3 / $+47 / 68.1% / 12.5% / +0.055 | 38 / 10.9 / $-369 / 50.0% / 18.4% / -0.244 | $-365 | 13 / 11.3 / $-286 / 38.5% / 15.5% / -0.388 |
+| fast_ema9_21_with | yes | 40 / 7.7 / $+2 / 67.5% / 11.4% / +0.032 | 29 / 8.3 / $+86 / 72.4% / 11.9% / +0.101 | $+90 | 4 / 3.5 / $+116 / 100.0% / 2.1% / +0.739 |
+| all_tf_stack_with | no | 4 / 0.8 / $-73 / 50.0% / 7.2% / -0.124 | 1 / 0.3 / $-60 / 0.0% / 4.8% / -1.004 | $-60 | 0 / 0.0 / $+0 / - / 0.0% / - |
+| all_tf_stack_with | yes | 4 / 0.8 / $-73 / 50.0% / 7.2% / -0.124 | 1 / 0.3 / $-60 / 0.0% / 4.8% / -1.004 | $-60 | 0 / 0.0 / $+0 / - / 0.0% / - |
+| fast_and_5m_stack_with | no | 6 / 1.2 / $-168 / 33.3% / 13.2% / -0.438 | 1 / 0.3 / $-60 / 0.0% / 4.8% / -1.004 | $-60 | 0 / 0.0 / $+0 / - / 0.0% / - |
+| fast_and_5m_stack_with | yes | 6 / 1.2 / $-168 / 33.3% / 13.2% / -0.438 | 1 / 0.3 / $-60 / 0.0% / 4.8% / -1.004 | $-60 | 0 / 0.0 / $+0 / - / 0.0% / - |
+| fast_sma_stack_with | no | 10 / 1.9 / $-171 / 40.0% / 12.1% / -0.413 | 5 / 1.4 / $-109 / 40.0% / 7.9% / -0.274 | $-108 | 0 / 0.0 / $+0 / - / 0.0% / - |
+| fast_stack_with | no | 16 / 3.1 / $-182 / 56.2% / 12.4% / -0.150 | 7 / 2.0 / $-0 / 57.1% / 3.0% / +0.009 | $+1 | 1 / 0.9 / $+62 / 100.0% / 0.4% / +1.152 |
+| fast_stack_with | yes | 16 / 3.1 / $-182 / 56.2% / 12.4% / -0.150 | 6 / 1.7 / $+59 / 66.7% / 1.6% / +0.178 | $+60 | 1 / 0.9 / $+62 / 100.0% / 0.4% / +1.152 |
+| fast_sma_stack_with | yes | 9 / 1.7 / $-183 / 33.3% / 12.1% / -0.521 | 4 / 1.1 / $-49 / 50.0% / 5.7% / -0.092 | $-49 | 0 / 0.0 / $+0 / - / 0.0% / - |
+| fast_turn_with | no | 54 / 10.4 / $-188 / 61.1% / 15.6% / -0.043 | 38 / 10.9 / $-429 / 44.7% / 21.4% / -0.321 | $-425 | 13 / 11.3 / $-286 / 38.5% / 15.5% / -0.388 |
+| fast_ema9_21_with | no | 32 / 6.2 / $-196 / 59.4% / 15.3% / -0.060 | 25 / 7.2 / $-260 / 56.0% / 15.4% / -0.141 | $-257 | 4 / 3.5 / $+116 / 100.0% / 2.1% / +0.739 |
+| fast_turn_and_15m_1h_with | no | 15 / 2.9 / $-281 / 40.0% / 14.8% / -0.402 | 10 / 2.9 / $-41 / 60.0% / 6.2% / -0.060 | $-40 | 3 / 2.6 / $-79 / 33.3% / 5.4% / -0.381 |
+| fast_turn_and_15m_1h_with | yes | 14 / 2.7 / $-297 / 42.9% / 14.9% / -0.359 | 8 / 2.3 / $-63 / 50.0% / 6.2% / -0.190 | $-61 | 3 / 2.6 / $-79 / 33.3% / 5.4% / -0.381 |
+
+### B2. 1-minute held-out, start-date check ($7; held-out starts May 1 + N days)
+
+| gate | hour block | +0d | +7d | +14d | +21d | +28d | +35d | +42d |
+|---|---|---|---|---|---|---|---|---|
+| **none (default entries)** | yes | $+273 | $+306 | $+87 | $+245 | $+402 | $+377 | $+382 |
+| fast_stack_against | no | $-332 | $+95 | $-40 | $-35 | $+309 | $+236 | $+211 |
+| fast_stack_against | yes | $-281 | $+42 | $-52 | $-10 | $+308 | $+206 | $+211 |
 
 ### A. 1-minute standalone entries: top 10 by in-sample $7
 
-| trigger | stop xATR | target R | session | in-sample $7 | held-out $7 | held-out $0 |
-|---|---|---|---|---|---|---|
-| pullback_ema21 | 2.0 | 2.0 | hour_block | 325 / 62.6 / $+208 / 44.6% / 25.9% / +0.072 | 102 / 43.5 / $-527 / 34.3% / 27.0% / -0.183 HALT | $-526 |
-| stack_all_new | 2.0 | 1.5 | overlap_12_17 | 112 / 21.6 / $+59 / 43.8% / 23.4% / +0.037 | 55 / 23.5 / $-358 / 38.2% / 24.7% / -0.110 | $-353 |
-| pullback_ema21 | 1.0 | 1.0 | overlap_12_17 | 231 / 44.5 / $-125 / 52.4% / 22.2% / +0.037 | 58 / 24.7 / $-542 / 37.9% / 27.1% / -0.248 HALT | $-543 |
-| pullback_ema21 | 1.0 | 1.5 | overlap_12_17 | 197 / 37.9 / $-126 / 42.1% / 26.1% / +0.042 | 48 / 20.5 / $-541 / 27.1% / 27.1% / -0.308 HALT | $-541 |
-| stack_all_new | 2.0 | 1.0 | overlap_12_17 | 127 / 24.4 / $-136 / 47.2% / 23.0% / -0.010 | 58 / 24.7 / $-430 / 41.4% / 27.0% / -0.177 | $-530 |
-| stack_all_new | 2.0 | 2.0 | overlap_12_17 | 105 / 20.2 / $-138 / 37.1% / 23.6% / +0.019 | 52 / 22.2 / $-307 / 36.5% / 23.9% / -0.109 | $-302 |
-| stack_all_new | 1.0 | 1.0 | overlap_12_17 | 202 / 38.9 / $-188 / 51.0% / 26.1% / +0.008 | 48 / 20.5 / $-522 / 33.3% / 27.1% / -0.325 HALT | $-520 |
-| ema9_21_cross | 1.0 | 1.0 | overlap_12_17 | 143 / 27.5 / $-215 / 51.7% / 24.2% / +0.026 | 43 / 18.3 / $-525 / 32.6% / 27.1% / -0.348 HALT | $-525 |
-| nwe_mid_cross | 1.0 | 2.0 | hour_block | 36 / 6.9 / $-230 / 25.0% / 27.2% / -0.257 HALT | 31 / 13.2 / $-384 / 22.6% / 27.0% / -0.366 HALT | $-367 |
-| pullback_ema21 | 1.0 | 1.0 | all | 69 / 13.3 / $-255 / 44.9% / 27.7% / -0.122 HALT | 36 / 15.4 / $-370 / 33.3% / 27.0% / -0.290 HALT | $-365 |
+| trigger | stop xATR | target R | session | in-sample $7 | held-out $7 | held-out $0 | Sep 3 - Nov 6 only $7 |
+|---|---|---|---|---|---|---|---|
+| pullback_ema21 | 2.0 | 2.0 | hour_block | 325 / 62.6 / $+208 / 44.6% / 25.9% / +0.072 | 102 / 29.2 / $-527 / 34.3% / 27.0% / -0.183 HALT | $-526 | 76 / 66.1 / $-256 / 40.8% / 22.6% / -0.000 |
+| stack_all_new | 2.0 | 1.5 | overlap_12_17 | 112 / 21.6 / $+59 / 43.8% / 23.4% / +0.037 | 77 / 22.0 / $-278 / 41.6% / 24.7% / -0.037 | $-271 | 22 / 19.1 / $+146 / 50.0% / 13.8% / +0.110 |
+| pullback_ema21 | 1.0 | 1.0 | overlap_12_17 | 231 / 44.5 / $-125 / 52.4% / 22.2% / +0.037 | 58 / 16.6 / $-542 / 37.9% / 27.1% / -0.248 HALT | $-543 | 37 / 32.2 / $+440 / 59.5% / 12.4% / +0.181 |
+| pullback_ema21 | 1.0 | 1.5 | overlap_12_17 | 197 / 37.9 / $-126 / 42.1% / 26.1% / +0.042 | 48 / 13.7 / $-541 / 27.1% / 27.1% / -0.308 HALT | $-541 | 32 / 27.8 / $+74 / 46.9% / 17.1% / +0.143 |
+| stack_all_new | 2.0 | 1.0 | overlap_12_17 | 127 / 24.4 / $-136 / 47.2% / 23.0% / -0.010 | 81 / 23.2 / $-417 / 43.2% / 27.0% / -0.126 | $-530 | 23 / 20.0 / $-9 / 47.8% / 13.0% / -0.011 |
+| stack_all_new | 2.0 | 2.0 | overlap_12_17 | 105 / 20.2 / $-138 / 37.1% / 23.6% / +0.019 | 73 / 20.9 / $-267 / 39.7% / 23.9% / -0.025 | $-259 | 21 / 18.3 / $+237 / 47.6% / 13.5% / +0.183 |
+| stack_all_new | 1.0 | 1.0 | overlap_12_17 | 202 / 38.9 / $-188 / 51.0% / 26.1% / +0.008 | 48 / 13.7 / $-522 / 33.3% / 27.1% / -0.325 HALT | $-520 | 35 / 30.5 / $-31 / 51.4% / 16.5% / +0.049 |
+| ema9_21_cross | 1.0 | 1.0 | overlap_12_17 | 143 / 27.5 / $-215 / 51.7% / 24.2% / +0.026 | 43 / 12.3 / $-525 / 32.6% / 27.1% / -0.348 HALT | $-525 | 27 / 23.5 / $+64 / 51.8% / 11.9% / +0.066 |
+| nwe_mid_cross | 1.0 | 2.0 | hour_block | 36 / 6.9 / $-230 / 25.0% / 27.2% / -0.257 HALT | 31 / 8.9 / $-384 / 22.6% / 27.0% / -0.366 HALT | $-367 | 77 / 67.0 / $-516 / 33.8% / 27.1% / -0.120 HALT |
+| pullback_ema21 | 1.0 | 1.0 | all | 69 / 13.3 / $-255 / 44.9% / 27.7% / -0.122 HALT | 36 / 10.3 / $-370 / 33.3% / 27.0% / -0.290 HALT | $-365 | 100 / 87.0 / $-483 / 45.0% / 27.1% / -0.075 HALT |
 
 In-sample: 2 of 108 grid cells made money after $7.
 Held-out: 0 of 108 grid cells made money after $7.
+Sep 3 - Nov 6 only: 34 of 108 grid cells made money after $7.
 
 ### C1. 5-minute proxy filters (full year)
 
@@ -127,6 +141,14 @@ Held-out: 0 of 108 grid cells made money after $7.
 | fast_and_5m_stack_with | yes | 14 / 1.8 / $-206 / 35.7% / 17.0% / -0.396 | 2 / 0.5 / $+130 / 100.0% / 0.9% / +1.091 | $+131 |
 | fast_stack_with | no | 14 / 1.8 / $-206 / 35.7% / 17.0% / -0.396 | 2 / 0.5 / $+130 / 100.0% / 0.9% / +1.091 | $+131 |
 | fast_stack_with | yes | 14 / 1.8 / $-206 / 35.7% / 17.0% / -0.396 | 2 / 0.5 / $+130 / 100.0% / 0.9% / +1.091 | $+131 |
+
+### C1b. 5-minute held-out, start-date check ($7; held-out starts Jul 9 + N days)
+
+| gate | hour block | +0d | +7d | +14d | +21d | +28d | +35d | +42d |
+|---|---|---|---|---|---|---|---|---|
+| **none (default entries)** | yes | $+639 | $+907 | $+514 | $+623 | $+609 | $+622 | $+522 |
+| fast_stack_against | no | $+340 | $+439 | $+170 | $+612 | $+625 | $+649 | $+655 |
+| fast_stack_against | yes | $+559 | $+789 | $+408 | $+625 | $+584 | $+608 | $+614 |
 
 ### C2. 5-minute proxy standalone: top 10 by in-sample $7
 
@@ -163,43 +185,44 @@ Held-out: 12 of 108 grid cells made money after $7.
 | 3.5 | no | 155 / 19.5 / $+256 / 65.8% / 11.9% / +0.070 | 39 / 9.7 / $-310 / 53.8% / 17.4% / -0.240 | $-305 |
 | 3.5 | yes | 147 / 18.5 / $+617 / 67.3% / 11.3% / +0.100 | 45 / 11.2 / $-298 / 55.6% / 16.4% / -0.211 | $-284 |
 
+
 ## What this says (plain words)
 
-- **1-minute confluence as a filter makes the bot trade far less and did not make more money out of
-  sample.** Requiring the 1-minute MAs to point the same way as the trade (`fast_stack_with`, the most literal
-  reading of "confluence") cut trades from about 33 to about 3 a month and lost money in-sample. That is
-  expected: the bot buys at the lower band, when short-term averages still point down.
-- The best in-sample filter was the opposite: `fast_stack_against` (only take the band touch when the
-  1-minute stack still points against the trade, i.e. a real stretch). With the hour block it made +$938
-  in-sample vs +$759 for the hour block alone, but on the 51 held-out days it lost $137 vs +$417 for the
-  hour block alone. On the full-year 5-minute proxy it held out at +$559 vs +$639. **It does not beat the
-  hour-block default.**
-- **Standalone 1-minute confluence entries lose money.** 2 of 108 grid cells were positive in-sample and 0 of
-  108 held out after $7. The in-sample pick (`pullback_ema21`, 2x ATR stop, 2R target, hour block) went from
-  +$208 in-sample to -$527 held out and hit the 27% halt. A one-off sanity check (full 1-minute period, mid prices, no halt; not saved in the JSON) showed
-  the triggers have a small edge of about +0.03 to +0.07 R per trade before costs; the ~$0.68 median spread
-  on 1-minute entries (about 5% of a 1.5x ATR stop) is bigger than that edge. Adding these trades to the bot
-  would add trades but lose money, so a combined run was not pursued.
-- On the 5-minute proxy, only `ema9_21_cross` (1.5x ATR, 1.5R, 12-17 UTC) was positive both in-sample
-  (+$137) and held out (+$73), on 27 held-out trades. It was not the in-sample pick and is too few trades to
-  rely on.
-- **NWE band multiplier: keep 2.5.** 2.5 with the hour block was best in-sample (+$1,439) and best held out
-  (+$639 after $7). A lower mult (2.0) gives more trades (about 40-46 a month) but held out at -$85 with the
-  hour block after $7.
+- **The larger 1-minute held-out window (76 days) confirms the first run: no 1-minute MA-confluence variant
+  beats the hour-block default out of sample.**
+- Hour-block default on the 1-minute days: in-sample +$759 (32.0 trades/mo, 69.3% WR, 12.4% DD,
+  +0.109 R); held-out **+$273** after $7 (120 trades, 34.3/mo, 67.5% WR, 18.0% DD, +0.087 R). The old
+  rule (no hour block) made -$13 held-out on the same days.
+- Literal "confluence" (only trade when the 1-minute stack points the same way as the trade) cuts trading
+  to about 2-3 trades a month and lost $182 in-sample. The bot buys at the lower band, when short-term
+  averages still point down, so this filter removes almost all of its trades.
+- The best in-sample filter, `fast_stack_against` with the hour block (+$938 in-sample), made **-$281**
+  held-out vs +$273 for the default, and did worse than the default at all 7 held-out start dates (B2).
+  On the full-year 5-minute proxy it trailed the default at 5 of 7 start dates (C1b).
+- **Standalone 1-minute entries:** 0 of 108 grid cells made money over the whole held-out window after $7.
+  The in-sample pick (`pullback_ema21`, 2x ATR stop, 2R target, hour block) lost $527 and hit the 27% halt.
+  On the 25 new days alone (Sep 7 - Nov 6), 34 of 108 cells were positive, but the in-sample pick still
+  lost $256. Some other cells were positive there (best of the top 10: +$440 on 37 trades), but those were
+  not chosen in-sample and every one of them lost money over the full held-out window ($267 to $542).
+- Not every window is positive for the default either: on the 25 new days alone the hour-block default lost
+  $125 (29 trades), and the old rule lost $78. The 25-day sample is small.
+- **NWE band multiplier (5-minute proxy, unchanged): keep 2.5.** 2.5 with the hour block was best both
+  in-sample (+$1,439) and held-out (+$639 after $7).
 
 ## Recommendation
 
-No default change. Keep the current default (15m entries with the hour block from PR #18) and NWE mult 2.5. Do not add a
-1-minute MA-confluence filter or 1-minute standalone entries. Re-run this when the 1-minute download
-finishes (more held-out days); the scripts pick up new files automatically.
+No default change, so there is no separate default-change PR: nothing beat the default out of sample after
+$7/lot on the larger window, let alone at several start dates. Keep the current default (15m entries,
+hour block from PR #18, NWE mult 2.5). Do not add a 1-minute MA-confluence filter or 1-minute standalone
+entries.
 
 ## Reproduce
 
 ```bash
-cp -r <m1 cache>/* data/dukascopy/m1_snapshot/   # or set ASHTAR_M1_DIR
-.venv/bin/python reports/m1_confluence/run_m1.py --workers 4   # ~1 minute, writes m1_confluence.json
+# uses data/dukascopy/xauusd_m1_bidask.npz; set ASHTAR_M1_DIR=<folder of day files> to use a day-file cache
+.venv/bin/python reports/m1_confluence/run_m1.py --workers 4   # ~2 minutes, writes m1_confluence.json
 .venv/bin/python reports/m1_confluence/make_report.py          # prints the tables above
 ```
 
 Files: `m1data.py` (load + coverage), `confluence.py` (features, triggers, gates), `sim.py` (standalone
-simulator, tested in `tests/test_m1_confluence_sim.py`), `run_m1.py`, `make_report.py`, `m1_confluence.json`.
+simulator, tested in `tests/test_m1_confluence_sim.py`), `run_m1.py`, `make_report.py`, `m1_confluence.json` (this run), `m1_confluence_partial.json` (first run).
