@@ -75,3 +75,8 @@ Stress tests for `ashtar_v2`:
 1. Point `ashtar shadow` at `ashtar_v2`'s rule (it currently runs the README rule, which loses money counted honestly).
 2. Shadow-run `ashtar_v2` on the GatesFX demo for a few weeks and compare with this backtest.
 3. Test on an earlier year (`scripts/download_dukascopy_m5_prior_year.py`) as a true out-of-sample check.
+
+
+## ICT bot (Task R11, Dec 2 2026)
+
+A separate ICT-model bot was added as research (`reports/ict_study/`). It did not beat the default bot on held-out months or walk-forward folds; see that README.

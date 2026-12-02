@@ -292,6 +292,11 @@ Claimed: Grok (grok/bot-zoo-results)
 
 ---
 
+## Task R11: ICT model bot and ICT confluence (research)
+Claimed: Claude (claude/ict-bot). Status: done. A separate ICT bot (HTF bias, killzones, liquidity sweep, market structure shift with displacement + FVG, FVG/OTE entry, liquidity target) tried in 11,520 settings, plus ICT bias/killzones as a gate on the default. None beat the default in held-out or walk-forward; the most consistent ICT setting (4h flow, NY killzone, swing sweep, FVG edge, 2R) is a shadow candidate only. Results: `reports/ict_study/README.md`. Rerun with more years of data.
+
+---
+
 ## Task R10: Trained model as trade filter; momentum ideas
 Claimed: Claude (claude/ml-filter). Status: done. Walk-forward boosted trees and logistic regression on ~60 structure/momentum/ribbon features: no out-of-sample edge (AUC about 0.5); a fast-move momentum bot and a falling-knife filter also fail held-out. Results: `reports/ml_study/README.md`. Rerun when the prior year's data or live shadow logs exist.
 
