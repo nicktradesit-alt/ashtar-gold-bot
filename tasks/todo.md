@@ -292,6 +292,11 @@ Claimed: Grok (grok/bot-zoo-results)
 
 ---
 
+## Task R12: 1h/15m structure high-frequency bot (research)
+Claimed: Claude (claude/hft-structure). Status: done. 480 settings; none beats the default alone, but the best family (1h flow + HyperTrend agree, 15m break of structure, 1 ATR stop, hold until structure turns, 1% risk, ~34 trades/month) is positive held-out and in all 4 folds and almost uncorrelated with the default. Default + this bot on $4k: about the same profit as the default on $4k with about half the worst drawdown. Results: `reports/hft_structure/README.md`. Next: shadow it beside the default; multi-bot account sharing not built.
+
+---
+
 ## Task R11: ICT model bot and ICT confluence (research)
 Claimed: Claude (claude/ict-bot). Status: done. A separate ICT bot (HTF bias, killzones, liquidity sweep, market structure shift with displacement + FVG, FVG/OTE entry, liquidity target) tried in 11,520 settings, plus ICT bias/killzones as a gate on the default. None beat the default in held-out or walk-forward; the most consistent ICT setting (4h flow, NY killzone, swing sweep, FVG edge, 2R) is a shadow candidate only. Results: `reports/ict_study/README.md`. Rerun with more years of data.
 
