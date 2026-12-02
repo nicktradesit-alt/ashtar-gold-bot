@@ -292,6 +292,11 @@ Claimed: Grok (grok/bot-zoo-results)
 
 ---
 
+## Task R16: ICT 2022 model, macros, IPDA ranges, midnight open, unicorn (research)
+Claimed: Claude (claude/ict-2022). Status: done. 1,440 settings. Best tune +$3,237 but -$456 held-out; all top 10 fail. Macros and IPDA ranges look best in tune and worst afterwards. Results: `reports/ict_2022/README.md`.
+
+---
+
 ## Task R15: ICT swing trades with wide stops and % targets (research)
 Claimed: Claude (claude/ict-swing). Status: done. 6,912 settings (min stop 0.25-0.75% of price, 0.5-2% targets, 1-5 day holds). Best tune median +$2,002 (beats the default in tune) but every top-10 setting lost in held-out (0/7 starts); the 2% targets only paid in the trending first half. Results: `reports/ict_swing/README.md`. Retest on more years.
 
