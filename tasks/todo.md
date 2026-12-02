@@ -753,3 +753,28 @@ Claimed: Grok (grok/ema-grid-study)
 **Dependencies:** none
 **Files likely touched:** `reports/ema_grid/*`, `tests/test_ema_grid_features.py`, `docs/INDICATOR_RESEARCH.md`, `tasks/todo.md`
 **Estimated scope:** M
+
+## Task R1: More trades that still beat the current rule out of sample (research)
+Claimed: Grok (grok/more-trades-r1)
+
+**Description:** The refinement loop's "R1" track: find rule changes that take more trades per month and still beat the current engine default (hour block 0/2/8/20, Task R6) on data they were not chosen on. Backtest research only; nothing touches the live path, the arming gate or any broker. Task R5 covered this against the pre-R6 default; this re-runs it against the hour-block default, adds a minimum-lot rounding option (the $2,000 account skips 89 setups a year at the 0.01-lot minimum) and adds walk-forward folds.
+
+**Declared before running (2026-12-01, America/New_York).** Reference = engine default on main (`reports/more_trades_r1/study.py: REFERENCE`, reproduces +$2,953.48 / 419 trades full year and +$639.32 / 128 held-out after $7/lot). Stage 1 grid, 11 single changes: near_touch_atr 0.20, 0.25; band_mult 2.25, 2.0; HTF bias 1h only; ema_mode E2ct, none; max_positions 2 with second position at half risk; same_bar_reentry; new off-by-default `min_lot_risk_tolerance` 1.5, 2.0. Stage 2: pairwise combinations of the top 3 stage-1 in-sample screen passers (at most 3). At most 14 variants.
+- Windows: in-sample Nov 9 2025 - Jul 9 2026 (choosing); held-out Jul 9 - Nov 8 2026; 4 walk-forward folds (4-month tune, next 2-month test); prior year Nov 9 2024 - Nov 8 2025 only if the throttled download completes (never used for choosing).
+- In-sample screen (for stage 2): more trades/month than the reference, higher $7/lot profit, DD <= 27%, no halt.
+- Pass (plan adoption rule, adapted to the data on disk): in-sample avg R after cost and $7 profit beat the reference, DD <= 27%, no halt, full-year H2 not worse, total R higher at >= 6 of 7 in-sample starts; held-out avg R and $7 profit beat the reference with more trades/month, no halt, total R higher at >= 4 of 7 held-out starts; avg R not lower than the reference in more than 2 of 4 walk-forward test windows; prior year (if available) avg R not lower. A pass that cannot be checked on the three earlier years stays off by default (plan rule 2) and is reported for owner review.
+
+**Acceptance criteria:**
+- [x] Off-by-default `min_lot_risk_tolerance` with tests; default backtest unchanged
+- [x] `reports/more_trades_r1/` script, JSON and README with IS vs held-out vs walk-forward tables, every number labelled as a backtest with its assumptions, number of variants tried
+- [x] Verdict and log entries in `reports/profit_rate_log.md` and `reports/refinement_log.md`
+- [ ] Prior-year check: not done (Dukascopy HTTP 503 on most requests from the box on 2026-12-01; download stopped, no bars invented)
+
+**Verification:**
+- [x] `.venv/bin/pytest` (294 passed; main 290), `ruff check src tests` (17), `mypy` (8): no new errors. Reference reproduces +$2,953.48 / 419 trades and +$639.32 / 128 held-out; study rerun gives identical JSON.
+
+**Result (2026-12-01, America/New_York):** 12 variants tried, none passed; default unchanged. Best in-sample (`near_touch_atr 0.20`, +$1,821 vs +$1,439) lost held-out (+$523 vs +$639, avg R 0.070 vs 0.098, 0/7 held-out starts); a second half-risk position added the most trades but held-out avg R fell to 0.084 and DD rose to 22%; the walk-forward pick beat the reference in 1 of 4 test windows. Backtest numbers, assumptions in `reports/more_trades_r1/README.md`.
+
+**Dependencies:** none
+**Files likely touched:** `src/ashtar_bot/historical_backtest.py`, `tests/test_min_lot_tolerance.py`, `reports/more_trades_r1/*`, `reports/profit_rate_log.md`, `reports/refinement_log.md`, `tasks/todo.md`
+**Estimated scope:** M

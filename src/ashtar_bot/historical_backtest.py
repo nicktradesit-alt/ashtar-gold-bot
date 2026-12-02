@@ -121,6 +121,7 @@ class _Position:
     stop_moved: bool = False
     stopped_on_entry: bool = False
     strong_setup: bool = False
+    min_lot_rounded_up: bool = False
 
 
 @dataclass(frozen=True)
@@ -229,6 +230,7 @@ def run_bidask_backtest(
     exit_signal: tuple[np.ndarray, np.ndarray] | None = None,
     time_stop_bars: int = 0,
     block_entry_hours_utc: tuple[int, ...] = DEFAULT_BLOCK_ENTRY_HOURS_UTC,
+    min_lot_risk_tolerance: float = 0.0,
 ) -> dict[str, object]:
     """Bid/ask backtest. Defaults are the recommended 15m / mult 2.5 / counter-trend half /
     near-touch 0.15 x ATR / E4 (EMA 25 > 50 buys, reverse sells) on closed 1h EMAs / 3.5% risk /
@@ -286,6 +288,9 @@ def run_bidask_backtest(
       "boost_low" 1.0-1.5 (only adds risk in quiet markets). "off" = unchanged.
     - block_entry_hours_utc: no new entries on bars that open in these UTC hours (default
       DEFAULT_BLOCK_ENTRY_HOURS_UTC = 0, 2, 8, 20; pass () for the previous behaviour).
+    - min_lot_risk_tolerance (research, Task R1; default 0.0 = off): when risk-based sizing comes out
+      below the minimum lot, take the minimum lot anyway if its stop risk is at most this multiple
+      of the intended risk (equity x the entry's risk fraction). Counted in "min_lot_rounded_up".
     - Research hooks (all default off, used by reports/indicator_research; arrays are indexed like
       `times` and must be causal, i.e. the value at index i may only use bars before i):
       entry_gate {"buy", "sell", optional "buy_ct", "sell_ct"}: per-bar risk multiplier for a new
@@ -310,6 +315,8 @@ def run_bidask_backtest(
         raise ValueError("bid and ask M5 arrays must align")
     if counter_trend not in COUNTER_TREND_MODES:
         raise ValueError("counter_trend must be skip or half")
+    if not min_lot_risk_tolerance >= 0.0:
+        raise ValueError("min_lot_risk_tolerance must be >= 0")
     if ema_mode not in EMA_MODES:
         raise ValueError("ema_mode must be none, E1, E2, E3, E4, or E2ct")
     if ema_source not in EMA_SOURCES:
@@ -433,6 +440,7 @@ def run_bidask_backtest(
     completed = 0
     trades: list[dict[str, object]] = []
     skipped_min_lot = 0
+    min_lot_rounded_up = 0
     skipped_filter = 0
     skipped_other = 0
     skipped_daily = 0
@@ -686,6 +694,7 @@ def run_bidask_backtest(
                         float(stop_level_at[0][index]), float(stop_level_at[1][index])
                     ),
                     stop_clip_atr=stop_clip_atr,
+                    min_lot_risk_tolerance=min_lot_risk_tolerance,
                 )
                 if info is not None:
                     _record_open_attempt(
@@ -711,10 +720,14 @@ def run_bidask_backtest(
                     closed_this_bar = True
                     if pos.counter_trend:
                         counter_trend_opened += 1
+                    if pos.min_lot_rounded_up:
+                        min_lot_rounded_up += 1
                 elif opened[0] == "opened" and isinstance(opened[1], _Position):
                     positions.append(opened[1])
                     if opened[1].counter_trend:
                         counter_trend_opened += 1
+                    if opened[1].min_lot_rounded_up:
+                        min_lot_rounded_up += 1
                     if record_missed:
                         entry_diag[index] = _entry_confirmation(
                             opened[1], mid_c[:index], window, weights, denominator, bid[index], ask[index], band_mult
@@ -800,6 +813,7 @@ def run_bidask_backtest(
         "max_drawdown": max_dd,
         "max_drawdown_pct_of_peak": max_dd_pct,
         "skipped_min_lot": skipped_min_lot,
+        "min_lot_rounded_up": min_lot_rounded_up,
         "skipped_filter": skipped_filter,
         "skipped_other": skipped_other,
         "skipped_daily": skipped_daily,
@@ -888,6 +902,7 @@ def _maybe_open(
     gate: tuple[float, float, float, float] | None = None,
     stop_levels: tuple[float, float] | None = None,
     stop_clip_atr: tuple[float, float] = (0.5, 4.0),
+    min_lot_risk_tolerance: float = 0.0,
 ) -> tuple[str, _Position | None]:
     if atr <= 0 or history.shape[0] < KERNEL_LENGTH - 1:
         return "skipped", None
@@ -947,7 +962,7 @@ def _maybe_open(
     status, position = _build_position(
         index, stamp, side, fill, atr, equity, completed, risk_fraction, costs, bid_bar, ask_bar,
         remaining_daily, atr_multiple, is_counter, target_scale=target_scale,
-        entry_bar_stop_out=entry_bar_stop_out,
+        entry_bar_stop_out=entry_bar_stop_out, min_lot_risk_tolerance=min_lot_risk_tolerance,
     )
     if position is not None:
         position.strong_setup = is_strong
@@ -1023,6 +1038,7 @@ def _build_position(
     force_min_lot: bool = False,
     target_scale: float = 1.0,
     entry_bar_stop_out: bool = False,
+    min_lot_risk_tolerance: float = 0.0,
 ) -> tuple[str, _Position | None]:
     """Size, stop, and target a fill. Shared by live-path entries and hypothetical simulation."""
 
@@ -1053,6 +1069,13 @@ def _build_position(
     below_min = (
         not decision.accepted and decision.reason == "below_min_lot" and decision.binding_constraint == "account_risk"
     )
+    rounded_up = False
+    if not force_min_lot and below_min and min_lot_risk_tolerance > 0:
+        min_lot_risk = distance * float(costs.min_lot) * float(costs.contract_oz)
+        intended = float(equity) * float(risk_fraction)
+        if 0 < min_lot_risk <= min_lot_risk_tolerance * intended:
+            force_min_lot = True
+            rounded_up = True
     if force_min_lot and below_min:
         lots_forced = Decimal(str(costs.min_lot))
         margin_forced = lots_forced * _money(costs.contract_oz) * _money(fill) / _money(costs.leverage)
@@ -1095,6 +1118,7 @@ def _build_position(
         initial_stop=stop,
         max_favourable=fill,
         stopped_on_entry=breached,
+        min_lot_rounded_up=rounded_up,
     )
 
 
