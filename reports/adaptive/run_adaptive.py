@@ -112,7 +112,8 @@ def main() -> None:
                 best = "default"
             picks.append(best)
             total += monthly[best][months[i]]
-        a_rows.append({"candidates": pool, "lookback_months": k, "switch_margin_r": margin, "adaptive_r": round(total, 2),
+        a_rows.append({"candidates": pool, "lookback_months": k, "switch_margin_r": margin,
+                       "adaptive_r": round(total, 2),
                        "default_r": round(static("default", eval_months), 2),
                        "best_single_in_hindsight": max(names, key=lambda n: static(n, eval_months)),
                        "best_single_r_in_hindsight": round(max(static(n, eval_months) for n in names), 2),
