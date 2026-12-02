@@ -287,13 +287,17 @@ class Outcome:
 
 
 def resolve(m: Market, st: Setup, *, entry: str, stop: str, target: str, pd_filter: bool,
-            be_at: float | None = None, max_hold: int | None = None) -> Outcome | None:
+            be_at: float | None = None, max_hold: int | None = None, stop_pct: float | None = None,
+            target_pct: float | None = None, eod_exit: bool = True) -> Outcome | None:
     """Play one setup forward: limit fill, then stop / target / 16:00 NY exit.
 
     Scalping options (Task R14): stop "tight" sits 0.05 ATR beyond the far edge of the FVG;
     be_at moves the stop to the fill price once price has gone be_at x the risk in favour
     (checked from the bar after it happens); max_hold closes the trade at the close of that
-    many bars after the fill."""
+    many bars after the fill.
+    Swing options (Task R15): stop_pct makes the stop at least that fraction of the entry price
+    away; target_pct sets the target at that fraction of the entry price; eod_exit=False keeps
+    the trade open past 16:00 NY and across days (max_hold still applies)."""
 
     side = st.side
     lo_leg, hi_leg = (st.sweep_extreme, st.leg_far) if side > 0 else (st.leg_far, st.sweep_extreme)
@@ -313,10 +317,14 @@ def resolve(m: Market, st: Setup, *, entry: str, stop: str, target: str, pd_filt
         sp = st.fvg_far - side * 0.05 * st.atr
     else:
         sp = st.fvg_far - side * 0.25 * st.atr
+    if stop_pct is not None and (px - sp) * side < stop_pct * px:
+        sp = px - side * stop_pct * px
     dist = (px - sp) * side
-    if dist <= 0.2 * st.atr or dist > 6 * st.atr:
+    if dist <= 0.2 * st.atr or (stop_pct is None and dist > 6 * st.atr):
         return None
-    if target == "dol":
+    if target_pct is not None:
+        tp = px + side * target_pct * px
+    elif target == "dol":
         if not np.isfinite(st.draw) or (st.draw - px) * side < 1.0 * dist:
             return None
         tp = st.draw
@@ -353,7 +361,8 @@ def resolve(m: Market, st: Setup, *, entry: str, stop: str, target: str, pd_filt
         if max_hold is not None and j - j0 >= max_hold:
             xp = bid[j - 1, 3] if side > 0 else ask[j - 1, 3]
             return Outcome(side, st.day, st.kz, j0, j - 1, fp, dist, float(xp))
-        if j > j0 and m.nyh[j] >= EXIT_NY_HOUR and m.nyh[j] < 17.0 or (j > j0 and m.day[j] != m.day[j0]):
+        eod = eod_exit and j > j0 and (EXIT_NY_HOUR <= m.nyh[j] < 17.0 or m.day[j] != m.day[j0])
+        if eod or (j == m.n - 1):
             xp = bid[j - 1, 3] if side > 0 else ask[j - 1, 3]
             return Outcome(side, st.day, st.kz, j0, j - 1, fp, dist, float(xp))
         lo_x = bid[j, 2] if side > 0 else ask[j, 2]
