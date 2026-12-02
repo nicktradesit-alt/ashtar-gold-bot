@@ -51,3 +51,9 @@ P1 done. No hypothesis tested; no default changed. This JSON is the frozen diagn
 
 ### Caveats
 One year of data that earlier grids were tuned on; $2,000 with a 0.01 minimum lot makes dollars path-dependent; near-touch fills are resting-limit fills (optimistic, Task P2); spread-in-R is an approximation from the entry bar's opening spread.
+
+## Entry 2 — Task R1: more-trade rule changes vs the hour-block default (2026-12-01, America/New_York)
+
+Backtest only: Dukascopy XAUUSD 15m bid/ask, $2,000 start, `$7/lot` round-turn assumption, `stop_out`, 27% halt; in-sample Nov 9 2025 – Jul 9 2026, held-out Jul 9 – Nov 8 2026, 4 walk-forward folds. Reference = engine default (hour block 0/2/8/20): in-sample +$1,439 / 36.2 trades/mo / avg R 0.106; held-out +$639 / 31.9 trades/mo / avg R 0.098; full year +$2,953 / 419 trades.
+
+**Variants tried: 12** (11 declared single changes + 1 declared pairwise combination). **None passed; default unchanged.** Best in-sample, `near_touch_atr 0.20`: +$1,821 in-sample but held-out +$523 (avg R 0.070, 0/7 held-out starts). `max_positions 2` at half risk: most extra trades (+6/mo held-out) but held-out +$356, avg R 0.084, DD 22%. Clean walk-forward pick beat the reference in 1 of 4 test windows. New off-by-default `min_lot_risk_tolerance` (1.5, 2.0) lowered profit in both windows. Prior three years not available (Dukascopy returned HTTP 503 on most requests; download stopped, no bars invented), so the plan's out-of-sample-years criterion could not be checked. Details: `reports/more_trades_r1/README.md`, `results.json`.

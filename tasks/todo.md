@@ -765,12 +765,15 @@ Claimed: Grok (grok/more-trades-r1)
 - Pass (plan adoption rule, adapted to the data on disk): in-sample avg R after cost and $7 profit beat the reference, DD <= 27%, no halt, full-year H2 not worse, total R higher at >= 6 of 7 in-sample starts; held-out avg R and $7 profit beat the reference with more trades/month, no halt, total R higher at >= 4 of 7 held-out starts; avg R not lower than the reference in more than 2 of 4 walk-forward test windows; prior year (if available) avg R not lower. A pass that cannot be checked on the three earlier years stays off by default (plan rule 2) and is reported for owner review.
 
 **Acceptance criteria:**
-- [ ] Off-by-default `min_lot_risk_tolerance` with tests; default backtest unchanged
-- [ ] `reports/more_trades_r1/` script, JSON and README with IS vs held-out vs walk-forward tables, every number labelled as a backtest with its assumptions, number of variants tried
-- [ ] Verdict and log entries in `reports/profit_rate_log.md` and `reports/refinement_log.md`
+- [x] Off-by-default `min_lot_risk_tolerance` with tests; default backtest unchanged
+- [x] `reports/more_trades_r1/` script, JSON and README with IS vs held-out vs walk-forward tables, every number labelled as a backtest with its assumptions, number of variants tried
+- [x] Verdict and log entries in `reports/profit_rate_log.md` and `reports/refinement_log.md`
+- [ ] Prior-year check: not done (Dukascopy HTTP 503 on most requests from the box on 2026-12-01; download stopped, no bars invented)
 
 **Verification:**
-- [ ] `.venv/bin/pytest`, `ruff check src tests` (<= 17), `mypy` (<= 8)
+- [x] `.venv/bin/pytest` (294 passed; main 290), `ruff check src tests` (17), `mypy` (8): no new errors. Reference reproduces +$2,953.48 / 419 trades and +$639.32 / 128 held-out; study rerun gives identical JSON.
+
+**Result (2026-12-01, America/New_York):** 12 variants tried, none passed; default unchanged. Best in-sample (`near_touch_atr 0.20`, +$1,821 vs +$1,439) lost held-out (+$523 vs +$639, avg R 0.070 vs 0.098, 0/7 held-out starts); a second half-risk position added the most trades but held-out avg R fell to 0.084 and DD rose to 22%; the walk-forward pick beat the reference in 1 of 4 test windows. Backtest numbers, assumptions in `reports/more_trades_r1/README.md`.
 
 **Dependencies:** none
 **Files likely touched:** `src/ashtar_bot/historical_backtest.py`, `tests/test_min_lot_tolerance.py`, `reports/more_trades_r1/*`, `reports/profit_rate_log.md`, `reports/refinement_log.md`, `tasks/todo.md`
