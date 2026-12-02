@@ -292,6 +292,11 @@ Claimed: Grok (grok/bot-zoo-results)
 
 ---
 
+## Task R13: Month-by-month self-learning test (research)
+Claimed: Claude (claude/self-learning-test). Status: done. Switching each month to the best recent rule set, or blocking recently losing hours/sides, did worse than keeping the default in every version. Self-tuning stays off; changes need an out-of-sample pass and owner approval. Results: `reports/adaptive/README.md`.
+
+---
+
 ## Task R12: 1h/15m structure high-frequency bot (research)
 Claimed: Claude (claude/hft-structure). Status: done. 480 settings; none beats the default alone, but the best family (1h flow + HyperTrend agree, 15m break of structure, 1 ATR stop, hold until structure turns, 1% risk, ~34 trades/month) is positive held-out and in all 4 folds and almost uncorrelated with the default. Default + this bot on $4k: about the same profit as the default on $4k with about half the worst drawdown. Results: `reports/hft_structure/README.md`. Next: shadow it beside the default; multi-bot account sharing not built.
 

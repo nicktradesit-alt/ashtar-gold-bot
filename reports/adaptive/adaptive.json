@@ -1,0 +1,597 @@
+{
+ "orders_sent": false,
+ "usd_per_r": 70.0,
+ "months": [
+  "2025-12",
+  "2026-01",
+  "2026-02",
+  "2026-03",
+  "2026-04",
+  "2026-05",
+  "2026-06",
+  "2026-07",
+  "2026-08",
+  "2026-09",
+  "2026-10"
+ ],
+ "monthly_r": {
+  "default": {
+   "2025-12": 2.85,
+   "2026-01": 2.77,
+   "2026-02": 3.33,
+   "2026-03": 1.69,
+   "2026-04": 6.68,
+   "2026-05": 2.04,
+   "2026-06": 7.99,
+   "2026-07": 3.8,
+   "2026-08": 7.12,
+   "2026-09": 6.97,
+   "2026-10": 0.73
+  },
+  "band_2.0": {
+   "2025-12": 1.84,
+   "2026-01": 3.64,
+   "2026-02": 5.16,
+   "2026-03": 7.46,
+   "2026-04": 3.87,
+   "2026-05": 1.7,
+   "2026-06": 2.68,
+   "2026-07": -7.75,
+   "2026-08": 5.99,
+   "2026-09": 4.9,
+   "2026-10": 5.28
+  },
+  "band_3.0": {
+   "2025-12": -2.49,
+   "2026-01": 7.66,
+   "2026-02": 3.17,
+   "2026-03": 0.12,
+   "2026-04": 5.09,
+   "2026-05": -1.45,
+   "2026-06": 2.84,
+   "2026-07": 0.77,
+   "2026-08": 2.48,
+   "2026-09": 1.5,
+   "2026-10": 1.94
+  },
+  "touch_0.0": {
+   "2025-12": 0.29,
+   "2026-01": 1.78,
+   "2026-02": 2.47,
+   "2026-03": 3.63,
+   "2026-04": 10.15,
+   "2026-05": -3.88,
+   "2026-06": 4.28,
+   "2026-07": 1.35,
+   "2026-08": 6.99,
+   "2026-09": 3.84,
+   "2026-10": -0.72
+  },
+  "touch_0.3": {
+   "2025-12": -5.69,
+   "2026-01": 3.7,
+   "2026-02": 2.04,
+   "2026-03": -2.62,
+   "2026-04": 2.8,
+   "2026-05": -1.37,
+   "2026-06": 5.98,
+   "2026-07": -4.67,
+   "2026-08": 7.34,
+   "2026-09": 3.2,
+   "2026-10": 2.22
+  },
+  "stop_1.5atr": {
+   "2025-12": 7.92,
+   "2026-01": 6.28,
+   "2026-02": -2.71,
+   "2026-03": 3.78,
+   "2026-04": 9.32,
+   "2026-05": 1.49,
+   "2026-06": 3.73,
+   "2026-07": -11.92,
+   "2026-08": 8.52,
+   "2026-09": 5.92,
+   "2026-10": 1.08
+  },
+  "stop_2.5atr": {
+   "2025-12": 5.17,
+   "2026-01": 3.74,
+   "2026-02": 1.9,
+   "2026-03": 0.75,
+   "2026-04": 6.02,
+   "2026-05": -1.35,
+   "2026-06": 3.74,
+   "2026-07": -2.98,
+   "2026-08": 6.29,
+   "2026-09": 2.91,
+   "2026-10": 1.42
+  },
+  "no_hour_block": {
+   "2025-12": -0.77,
+   "2026-01": 4.23,
+   "2026-02": 2.27,
+   "2026-03": 2.04,
+   "2026-04": 3.69,
+   "2026-05": 1.46,
+   "2026-06": 5.53,
+   "2026-07": -1.37,
+   "2026-08": 7.32,
+   "2026-09": 7.23,
+   "2026-10": 0.19
+  },
+  "no_counter_trend": {
+   "2025-12": 0.32,
+   "2026-01": 1.16,
+   "2026-02": 2.01,
+   "2026-03": -0.27,
+   "2026-04": 1.96,
+   "2026-05": -2.55,
+   "2026-06": 4.96,
+   "2026-07": 3.3,
+   "2026-08": 5.55,
+   "2026-09": 4.87,
+   "2026-10": 0.0
+  },
+  "structure_bot": {
+   "2025-12": -4.53,
+   "2026-01": 37.14,
+   "2026-02": -11.99,
+   "2026-03": 44.11,
+   "2026-04": 5.84,
+   "2026-05": -8.25,
+   "2026-06": 30.2,
+   "2026-07": -20.59,
+   "2026-08": 27.7,
+   "2026-09": 8.49,
+   "2026-10": -2.77
+  }
+ },
+ "A_pick_best_recent": [
+  {
+   "candidates": "same_bot_variants",
+   "lookback_months": 1,
+   "switch_margin_r": 0.0,
+   "adaptive_r": 41.91,
+   "default_r": 43.11,
+   "best_single_in_hindsight": "default",
+   "best_single_r_in_hindsight": 43.11,
+   "picks": [
+    "stop_1.5atr",
+    "band_3.0",
+    "band_2.0",
+    "band_2.0",
+    "touch_0.0",
+    "default",
+    "default",
+    "default",
+    "stop_1.5atr",
+    "no_hour_block"
+   ],
+   "first_month": "2026-01"
+  },
+  {
+   "candidates": "same_bot_variants",
+   "lookback_months": 1,
+   "switch_margin_r": 3.0,
+   "adaptive_r": 37.74,
+   "default_r": 43.11,
+   "best_single_in_hindsight": "default",
+   "best_single_r_in_hindsight": 43.11,
+   "picks": [
+    "stop_1.5atr",
+    "band_3.0",
+    "default",
+    "band_2.0",
+    "touch_0.0",
+    "default",
+    "default",
+    "default",
+    "default",
+    "default"
+   ],
+   "first_month": "2026-01"
+  },
+  {
+   "candidates": "same_bot_variants",
+   "lookback_months": 2,
+   "switch_margin_r": 0.0,
+   "adaptive_r": 19.2,
+   "default_r": 40.34,
+   "best_single_in_hindsight": "default",
+   "best_single_r_in_hindsight": 40.34,
+   "picks": [
+    "stop_1.5atr",
+    "band_3.0",
+    "band_2.0",
+    "touch_0.0",
+    "stop_1.5atr",
+    "default",
+    "default",
+    "default",
+    "no_hour_block"
+   ],
+   "first_month": "2026-02"
+  },
+  {
+   "candidates": "same_bot_variants",
+   "lookback_months": 2,
+   "switch_margin_r": 3.0,
+   "adaptive_r": 24.0,
+   "default_r": 40.34,
+   "best_single_in_hindsight": "default",
+   "best_single_r_in_hindsight": 40.34,
+   "picks": [
+    "stop_1.5atr",
+    "band_3.0",
+    "band_2.0",
+    "touch_0.0",
+    "default",
+    "default",
+    "default",
+    "default",
+    "default"
+   ],
+   "first_month": "2026-02"
+  },
+  {
+   "candidates": "same_bot_variants",
+   "lookback_months": 3,
+   "switch_margin_r": 0.0,
+   "adaptive_r": 31.7,
+   "default_r": 37.02,
+   "best_single_in_hindsight": "default",
+   "best_single_r_in_hindsight": 37.02,
+   "picks": [
+    "stop_1.5atr",
+    "band_2.0",
+    "band_2.0",
+    "stop_1.5atr",
+    "default",
+    "default",
+    "default",
+    "default"
+   ],
+   "first_month": "2026-03"
+  },
+  {
+   "candidates": "same_bot_variants",
+   "lookback_months": 3,
+   "switch_margin_r": 3.0,
+   "adaptive_r": 29.61,
+   "default_r": 37.02,
+   "best_single_in_hindsight": "default",
+   "best_single_r_in_hindsight": 37.02,
+   "picks": [
+    "default",
+    "band_2.0",
+    "band_2.0",
+    "stop_1.5atr",
+    "default",
+    "default",
+    "default",
+    "default"
+   ],
+   "first_month": "2026-03"
+  },
+  {
+   "candidates": "same_bot_variants",
+   "lookback_months": 6,
+   "switch_margin_r": 0.0,
+   "adaptive_r": 10.81,
+   "default_r": 26.61,
+   "best_single_in_hindsight": "default",
+   "best_single_r_in_hindsight": 26.61,
+   "picks": [
+    "stop_1.5atr",
+    "band_2.0",
+    "default",
+    "default",
+    "default"
+   ],
+   "first_month": "2026-06"
+  },
+  {
+   "candidates": "same_bot_variants",
+   "lookback_months": 6,
+   "switch_margin_r": 3.0,
+   "adaptive_r": 22.35,
+   "default_r": 26.61,
+   "best_single_in_hindsight": "default",
+   "best_single_r_in_hindsight": 26.61,
+   "picks": [
+    "stop_1.5atr",
+    "default",
+    "default",
+    "default",
+    "default"
+   ],
+   "first_month": "2026-06"
+  },
+  {
+   "candidates": "with_structure_bot",
+   "lookback_months": 1,
+   "switch_margin_r": 0.0,
+   "adaptive_r": 3.95,
+   "default_r": 43.11,
+   "best_single_in_hindsight": "structure_bot",
+   "best_single_r_in_hindsight": 109.87,
+   "picks": [
+    "stop_1.5atr",
+    "structure_bot",
+    "band_2.0",
+    "structure_bot",
+    "touch_0.0",
+    "default",
+    "structure_bot",
+    "default",
+    "structure_bot",
+    "structure_bot"
+   ],
+   "first_month": "2026-01"
+  },
+  {
+   "candidates": "with_structure_bot",
+   "lookback_months": 1,
+   "switch_margin_r": 3.0,
+   "adaptive_r": 1.68,
+   "default_r": 43.11,
+   "best_single_in_hindsight": "structure_bot",
+   "best_single_r_in_hindsight": 109.87,
+   "picks": [
+    "stop_1.5atr",
+    "structure_bot",
+    "default",
+    "structure_bot",
+    "touch_0.0",
+    "default",
+    "structure_bot",
+    "default",
+    "structure_bot",
+    "default"
+   ],
+   "first_month": "2026-01"
+  },
+  {
+   "candidates": "with_structure_bot",
+   "lookback_months": 2,
+   "switch_margin_r": 0.0,
+   "adaptive_r": 24.16,
+   "default_r": 40.34,
+   "best_single_in_hindsight": "structure_bot",
+   "best_single_r_in_hindsight": 72.73,
+   "picks": [
+    "structure_bot",
+    "structure_bot",
+    "structure_bot",
+    "structure_bot",
+    "stop_1.5atr",
+    "structure_bot",
+    "default",
+    "default",
+    "structure_bot"
+   ],
+   "first_month": "2026-02"
+  },
+  {
+   "candidates": "with_structure_bot",
+   "lookback_months": 2,
+   "switch_margin_r": 3.0,
+   "adaptive_r": 28.42,
+   "default_r": 40.34,
+   "best_single_in_hindsight": "structure_bot",
+   "best_single_r_in_hindsight": 72.73,
+   "picks": [
+    "structure_bot",
+    "structure_bot",
+    "structure_bot",
+    "structure_bot",
+    "default",
+    "structure_bot",
+    "default",
+    "default",
+    "structure_bot"
+   ],
+   "first_month": "2026-02"
+  },
+  {
+   "candidates": "with_structure_bot",
+   "lookback_months": 3,
+   "switch_margin_r": 0.0,
+   "adaptive_r": 67.64,
+   "default_r": 37.02,
+   "best_single_in_hindsight": "structure_bot",
+   "best_single_r_in_hindsight": 84.72,
+   "picks": [
+    "structure_bot",
+    "structure_bot",
+    "structure_bot",
+    "structure_bot",
+    "structure_bot",
+    "default",
+    "structure_bot",
+    "default"
+   ],
+   "first_month": "2026-03"
+  },
+  {
+   "candidates": "with_structure_bot",
+   "lookback_months": 3,
+   "switch_margin_r": 3.0,
+   "adaptive_r": 67.64,
+   "default_r": 37.02,
+   "best_single_in_hindsight": "structure_bot",
+   "best_single_r_in_hindsight": 84.72,
+   "picks": [
+    "structure_bot",
+    "structure_bot",
+    "structure_bot",
+    "structure_bot",
+    "structure_bot",
+    "default",
+    "structure_bot",
+    "default"
+   ],
+   "first_month": "2026-03"
+  },
+  {
+   "candidates": "with_structure_bot",
+   "lookback_months": 6,
+   "switch_margin_r": 0.0,
+   "adaptive_r": 43.03,
+   "default_r": 26.61,
+   "best_single_in_hindsight": "structure_bot",
+   "best_single_r_in_hindsight": 43.03,
+   "picks": [
+    "structure_bot",
+    "structure_bot",
+    "structure_bot",
+    "structure_bot",
+    "structure_bot"
+   ],
+   "first_month": "2026-06"
+  },
+  {
+   "candidates": "with_structure_bot",
+   "lookback_months": 6,
+   "switch_margin_r": 3.0,
+   "adaptive_r": 43.03,
+   "default_r": 26.61,
+   "best_single_in_hindsight": "structure_bot",
+   "best_single_r_in_hindsight": 43.03,
+   "picks": [
+    "structure_bot",
+    "structure_bot",
+    "structure_bot",
+    "structure_bot",
+    "structure_bot"
+   ],
+   "first_month": "2026-06"
+  }
+ ],
+ "B_learn_from_losses": [
+  {
+   "lookback_months": 2,
+   "block_if_lost_r": 2.0,
+   "learned_r": 36.46,
+   "default_r": 40.34,
+   "blocked": {
+    "2026-02": [
+     "14h buy",
+     "15h buy",
+     "23h sell"
+    ],
+    "2026-03": [
+     "23h sell"
+    ],
+    "2026-04": [
+     "14h sell"
+    ],
+    "2026-05": [],
+    "2026-06": [
+     "12h sell"
+    ],
+    "2026-07": [],
+    "2026-08": [],
+    "2026-09": [],
+    "2026-10": []
+   }
+  },
+  {
+   "lookback_months": 2,
+   "block_if_lost_r": 4.0,
+   "learned_r": 39.84,
+   "default_r": 40.34,
+   "blocked": {
+    "2026-02": [],
+    "2026-03": [
+     "23h sell"
+    ],
+    "2026-04": [],
+    "2026-05": [],
+    "2026-06": [],
+    "2026-07": [],
+    "2026-08": [],
+    "2026-09": [],
+    "2026-10": []
+   }
+  },
+  {
+   "lookback_months": 3,
+   "block_if_lost_r": 2.0,
+   "learned_r": 34.5,
+   "default_r": 37.02,
+   "blocked": {
+    "2026-03": [
+     "23h sell"
+    ],
+    "2026-04": [
+     "14h sell",
+     "15h buy",
+     "23h sell"
+    ],
+    "2026-05": [
+     "14h sell"
+    ],
+    "2026-06": [
+     "12h sell",
+     "14h sell"
+    ],
+    "2026-07": [],
+    "2026-08": [],
+    "2026-09": [],
+    "2026-10": []
+   }
+  },
+  {
+   "lookback_months": 3,
+   "block_if_lost_r": 4.0,
+   "learned_r": 36.51,
+   "default_r": 37.02,
+   "blocked": {
+    "2026-03": [
+     "23h sell"
+    ],
+    "2026-04": [],
+    "2026-05": [],
+    "2026-06": [],
+    "2026-07": [],
+    "2026-08": [],
+    "2026-09": [],
+    "2026-10": []
+   }
+  },
+  {
+   "lookback_months": 6,
+   "block_if_lost_r": 2.0,
+   "learned_r": 24.04,
+   "default_r": 26.61,
+   "blocked": {
+    "2026-06": [
+     "12h sell",
+     "23h sell"
+    ],
+    "2026-07": [
+     "14h sell",
+     "19h buy",
+     "23h sell"
+    ],
+    "2026-08": [],
+    "2026-09": [],
+    "2026-10": []
+   }
+  },
+  {
+   "lookback_months": 6,
+   "block_if_lost_r": 4.0,
+   "learned_r": 26.61,
+   "default_r": 26.61,
+   "blocked": {
+    "2026-06": [],
+    "2026-07": [],
+    "2026-08": [],
+    "2026-09": [],
+    "2026-10": []
+   }
+  }
+ ]
+}
