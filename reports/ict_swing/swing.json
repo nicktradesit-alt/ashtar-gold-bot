@@ -1,0 +1,677 @@
+{
+ "orders_sent": false,
+ "finished": "2026-12-02T22:59:52.536042+00:00",
+ "baseline_default": {
+  "tune_median": 1440.18,
+  "held_out": 639.32,
+  "wf_test": [
+   532.95,
+   478.41,
+   420.9,
+   182.89
+  ]
+ },
+ "configs_tried": 6912,
+ "ranked_2_trades_a_month": 3477,
+ "orders_note": "research only",
+ "profitable_in_tune": "1352",
+ "median_tune_result_by_knob": {
+  "entry": {
+   "ce": -127.9,
+   "edge": -149.4,
+   "ote": 63.3
+  },
+  "min_stop_pct": {
+   "0.0025": 55.0,
+   "0.0075": -89.4,
+   "0.005": -168.8
+  },
+  "target_pct": {
+   "0.02": 87.8,
+   "0.015": -24.6,
+   "0.01": -170.3,
+   "0.005": -132.3
+  },
+  "max_hold_5m_bars": {
+   "864": -71.1,
+   "1440": -71.1,
+   "288": -105.7
+  }
+ },
+ "top10": [
+  {
+   "tune_median": 2001.66,
+   "held_out": {
+    "trades": 7,
+    "trades_per_month": 1.7,
+    "net": -384.83,
+    "win_rate": 0.0,
+    "avg_r": -1.006,
+    "profit_factor": 0.0,
+    "max_dd_pct": 19.24
+   },
+   "held_out_starts": [
+    -384.83,
+    -384.83,
+    -346.03,
+    -306.14,
+    -306.14,
+    -306.14,
+    -239.74
+   ],
+   "wf_test": [
+    1367.62,
+    507.12,
+    -177.07,
+    -239.74
+   ],
+   "full": {
+    "trades": 35,
+    "trades_per_month": 2.9,
+    "net": 1829.84,
+    "win_rate": 0.229,
+    "avg_r": 0.724,
+    "profit_factor": 1.61,
+    "max_dd_pct": 21.51
+   },
+   "median_stop_usd_per_oz": 12.02,
+   "median_cost_share_of_risk": 0.058,
+   "settings": {
+    "bias": "h1_flow",
+    "killzone": "ny",
+    "liquidity": "all",
+    "closeback": false,
+    "displacement": 0.8,
+    "entry": "ce",
+    "min_stop_pct": 0.0025,
+    "target_pct": 0.02,
+    "max_hold_5m_bars": 864
+   },
+   "checks": {
+    "tune": "True",
+    "held_out": "False",
+    "held_out_starts": "0/7",
+    "folds": "2/4",
+    "pass": false
+   }
+  },
+  {
+   "tune_median": 2001.66,
+   "held_out": {
+    "trades": 7,
+    "trades_per_month": 1.7,
+    "net": -384.83,
+    "win_rate": 0.0,
+    "avg_r": -1.006,
+    "profit_factor": 0.0,
+    "max_dd_pct": 19.24
+   },
+   "held_out_starts": [
+    -384.83,
+    -384.83,
+    -346.03,
+    -306.14,
+    -306.14,
+    -306.14,
+    -239.74
+   ],
+   "wf_test": [
+    1367.62,
+    507.12,
+    -177.07,
+    -239.74
+   ],
+   "full": {
+    "trades": 35,
+    "trades_per_month": 2.9,
+    "net": 1829.84,
+    "win_rate": 0.229,
+    "avg_r": 0.724,
+    "profit_factor": 1.61,
+    "max_dd_pct": 21.51
+   },
+   "median_stop_usd_per_oz": 12.02,
+   "median_cost_share_of_risk": 0.058,
+   "settings": {
+    "bias": "h1_flow",
+    "killzone": "ny",
+    "liquidity": "all",
+    "closeback": false,
+    "displacement": 0.8,
+    "entry": "ce",
+    "min_stop_pct": 0.0025,
+    "target_pct": 0.02,
+    "max_hold_5m_bars": 1440
+   },
+   "checks": {
+    "tune": "True",
+    "held_out": "False",
+    "held_out_starts": "0/7",
+    "folds": "2/4",
+    "pass": false
+   }
+  },
+  {
+   "tune_median": 1916.64,
+   "held_out": {
+    "trades": 10,
+    "trades_per_month": 2.5,
+    "net": -537.67,
+    "win_rate": 0.0,
+    "avg_r": -1.006,
+    "profit_factor": 0.0,
+    "max_dd_pct": 26.88
+   },
+   "held_out_starts": [
+    -537.67,
+    -537.67,
+    -444.5,
+    -394.67,
+    -394.67,
+    -394.67,
+    -303.82
+   ],
+   "wf_test": [
+    1196.89,
+    447.39,
+    -294.43,
+    -303.82
+   ],
+   "full": {
+    "trades": 40,
+    "trades_per_month": 3.3,
+    "net": 703.38,
+    "win_rate": 0.2,
+    "avg_r": 0.348,
+    "profit_factor": 1.26,
+    "max_dd_pct": 28.77
+   },
+   "median_stop_usd_per_oz": 13.88,
+   "median_cost_share_of_risk": 0.057,
+   "settings": {
+    "bias": "h1_flow",
+    "killzone": "ny",
+    "liquidity": "all",
+    "closeback": false,
+    "displacement": 0.8,
+    "entry": "edge",
+    "min_stop_pct": 0.0025,
+    "target_pct": 0.02,
+    "max_hold_5m_bars": 864
+   },
+   "checks": {
+    "tune": "True",
+    "held_out": "False",
+    "held_out_starts": "0/7",
+    "folds": "1/4",
+    "pass": false
+   }
+  },
+  {
+   "tune_median": 1916.64,
+   "held_out": {
+    "trades": 10,
+    "trades_per_month": 2.5,
+    "net": -537.67,
+    "win_rate": 0.0,
+    "avg_r": -1.006,
+    "profit_factor": 0.0,
+    "max_dd_pct": 26.88
+   },
+   "held_out_starts": [
+    -537.67,
+    -537.67,
+    -444.5,
+    -394.67,
+    -394.67,
+    -394.67,
+    -303.82
+   ],
+   "wf_test": [
+    1196.89,
+    447.39,
+    -294.43,
+    -303.82
+   ],
+   "full": {
+    "trades": 40,
+    "trades_per_month": 3.3,
+    "net": 703.38,
+    "win_rate": 0.2,
+    "avg_r": 0.348,
+    "profit_factor": 1.26,
+    "max_dd_pct": 28.77
+   },
+   "median_stop_usd_per_oz": 13.88,
+   "median_cost_share_of_risk": 0.057,
+   "settings": {
+    "bias": "h1_flow",
+    "killzone": "ny",
+    "liquidity": "all",
+    "closeback": false,
+    "displacement": 0.8,
+    "entry": "edge",
+    "min_stop_pct": 0.0025,
+    "target_pct": 0.02,
+    "max_hold_5m_bars": 1440
+   },
+   "checks": {
+    "tune": "True",
+    "held_out": "False",
+    "held_out_starts": "0/7",
+    "folds": "1/4",
+    "pass": false
+   }
+  },
+  {
+   "tune_median": 1536.4,
+   "held_out": {
+    "trades": 7,
+    "trades_per_month": 1.7,
+    "net": -261.2,
+    "win_rate": 0.143,
+    "avg_r": -0.606,
+    "profit_factor": 0.25,
+    "max_dd_pct": 14.31
+   },
+   "held_out_starts": [
+    -261.2,
+    -261.2,
+    -222.4,
+    -172.35,
+    -172.35,
+    -172.35,
+    -105.94
+   ],
+   "wf_test": [
+    922.9,
+    507.12,
+    -177.07,
+    -105.94
+   ],
+   "full": {
+    "trades": 35,
+    "trades_per_month": 2.9,
+    "net": 1660.33,
+    "win_rate": 0.286,
+    "avg_r": 0.703,
+    "profit_factor": 1.62,
+    "max_dd_pct": 21.06
+   },
+   "median_stop_usd_per_oz": 12.02,
+   "median_cost_share_of_risk": 0.058,
+   "settings": {
+    "bias": "h1_flow",
+    "killzone": "ny",
+    "liquidity": "all",
+    "closeback": false,
+    "displacement": 0.8,
+    "entry": "ce",
+    "min_stop_pct": 0.0025,
+    "target_pct": 0.02,
+    "max_hold_5m_bars": 288
+   },
+   "checks": {
+    "tune": "True",
+    "held_out": "False",
+    "held_out_starts": "0/7",
+    "folds": "2/4",
+    "pass": false
+   }
+  },
+  {
+   "tune_median": 1372.08,
+   "held_out": {
+    "trades": 10,
+    "trades_per_month": 2.5,
+    "net": -447.8,
+    "win_rate": 0.1,
+    "avg_r": -0.732,
+    "profit_factor": 0.07,
+    "max_dd_pct": 22.39
+   },
+   "held_out_starts": [
+    -447.8,
+    -447.8,
+    -303.87,
+    -254.04,
+    -254.04,
+    -254.04,
+    -153.02
+   ],
+   "wf_test": [
+    437.58,
+    447.39,
+    -294.43,
+    -153.02
+   ],
+   "full": {
+    "trades": 40,
+    "trades_per_month": 3.3,
+    "net": 638.04,
+    "win_rate": 0.275,
+    "avg_r": 0.265,
+    "profit_factor": 1.27,
+    "max_dd_pct": 21.98
+   },
+   "median_stop_usd_per_oz": 13.88,
+   "median_cost_share_of_risk": 0.057,
+   "settings": {
+    "bias": "h1_flow",
+    "killzone": "ny",
+    "liquidity": "all",
+    "closeback": false,
+    "displacement": 0.8,
+    "entry": "edge",
+    "min_stop_pct": 0.0025,
+    "target_pct": 0.02,
+    "max_hold_5m_bars": 288
+   },
+   "checks": {
+    "tune": "False",
+    "held_out": "False",
+    "held_out_starts": "0/7",
+    "folds": "0/4",
+    "pass": false
+   }
+  },
+  {
+   "tune_median": 1367.68,
+   "held_out": {
+    "trades": 7,
+    "trades_per_month": 1.7,
+    "net": -384.83,
+    "win_rate": 0.0,
+    "avg_r": -1.006,
+    "profit_factor": 0.0,
+    "max_dd_pct": 19.24
+   },
+   "held_out_starts": [
+    -384.83,
+    -384.83,
+    -346.03,
+    -306.14,
+    -306.14,
+    -306.14,
+    -239.74
+   ],
+   "wf_test": [
+    1367.62,
+    57.05,
+    -177.07,
+    -239.74
+   ],
+   "full": {
+    "trades": 33,
+    "trades_per_month": 2.8,
+    "net": 1063.36,
+    "win_rate": 0.212,
+    "avg_r": 0.572,
+    "profit_factor": 1.41,
+    "max_dd_pct": 21.38
+   },
+   "median_stop_usd_per_oz": 11.71,
+   "median_cost_share_of_risk": 0.06,
+   "settings": {
+    "bias": "h1_flow",
+    "killzone": "ny",
+    "liquidity": "swing",
+    "closeback": false,
+    "displacement": 0.8,
+    "entry": "ce",
+    "min_stop_pct": 0.0025,
+    "target_pct": 0.02,
+    "max_hold_5m_bars": 864
+   },
+   "checks": {
+    "tune": "False",
+    "held_out": "False",
+    "held_out_starts": "0/7",
+    "folds": "1/4",
+    "pass": false
+   }
+  },
+  {
+   "tune_median": 1367.68,
+   "held_out": {
+    "trades": 7,
+    "trades_per_month": 1.7,
+    "net": -384.83,
+    "win_rate": 0.0,
+    "avg_r": -1.006,
+    "profit_factor": 0.0,
+    "max_dd_pct": 19.24
+   },
+   "held_out_starts": [
+    -384.83,
+    -384.83,
+    -346.03,
+    -306.14,
+    -306.14,
+    -306.14,
+    -239.74
+   ],
+   "wf_test": [
+    1367.62,
+    57.05,
+    -177.07,
+    -239.74
+   ],
+   "full": {
+    "trades": 33,
+    "trades_per_month": 2.8,
+    "net": 1063.36,
+    "win_rate": 0.212,
+    "avg_r": 0.572,
+    "profit_factor": 1.41,
+    "max_dd_pct": 21.38
+   },
+   "median_stop_usd_per_oz": 11.71,
+   "median_cost_share_of_risk": 0.06,
+   "settings": {
+    "bias": "h1_flow",
+    "killzone": "ny",
+    "liquidity": "swing",
+    "closeback": false,
+    "displacement": 0.8,
+    "entry": "ce",
+    "min_stop_pct": 0.0025,
+    "target_pct": 0.02,
+    "max_hold_5m_bars": 1440
+   },
+   "checks": {
+    "tune": "False",
+    "held_out": "False",
+    "held_out_starts": "0/7",
+    "folds": "1/4",
+    "pass": false
+   }
+  },
+  {
+   "tune_median": 1295.05,
+   "held_out": {
+    "trades": 9,
+    "trades_per_month": 2.2,
+    "net": -134.48,
+    "win_rate": 0.111,
+    "avg_r": -0.228,
+    "profit_factor": 0.69,
+    "max_dd_pct": 21.94
+   },
+   "held_out_starts": [
+    -134.48,
+    -134.48,
+    -134.48,
+    -134.48,
+    -134.48,
+    -134.48,
+    -90.88
+   ],
+   "wf_test": [
+    -174.48,
+    1657.14,
+    -179.35,
+    3.0
+   ],
+   "full": {
+    "trades": 25,
+    "trades_per_month": 2.1,
+    "net": 990.93,
+    "win_rate": 0.24,
+    "avg_r": 0.583,
+    "profit_factor": 1.65,
+    "max_dd_pct": 24.24
+   },
+   "median_stop_usd_per_oz": 11.46,
+   "median_cost_share_of_risk": 0.057,
+   "settings": {
+    "bias": "h4_flow",
+    "killzone": "sb",
+    "liquidity": "swing",
+    "closeback": false,
+    "displacement": 0.8,
+    "entry": "edge",
+    "min_stop_pct": 0.0025,
+    "target_pct": 0.015,
+    "max_hold_5m_bars": 864
+   },
+   "checks": {
+    "tune": "False",
+    "held_out": "False",
+    "held_out_starts": "0/7",
+    "folds": "1/4",
+    "pass": false
+   }
+  },
+  {
+   "tune_median": 1295.05,
+   "held_out": {
+    "trades": 9,
+    "trades_per_month": 2.2,
+    "net": -134.48,
+    "win_rate": 0.111,
+    "avg_r": -0.228,
+    "profit_factor": 0.69,
+    "max_dd_pct": 21.94
+   },
+   "held_out_starts": [
+    -134.48,
+    -134.48,
+    -134.48,
+    -134.48,
+    -134.48,
+    -134.48,
+    -90.88
+   ],
+   "wf_test": [
+    -174.48,
+    1657.14,
+    -179.35,
+    3.0
+   ],
+   "full": {
+    "trades": 25,
+    "trades_per_month": 2.1,
+    "net": 990.93,
+    "win_rate": 0.24,
+    "avg_r": 0.583,
+    "profit_factor": 1.65,
+    "max_dd_pct": 24.24
+   },
+   "median_stop_usd_per_oz": 11.46,
+   "median_cost_share_of_risk": 0.057,
+   "settings": {
+    "bias": "h4_flow",
+    "killzone": "sb",
+    "liquidity": "swing",
+    "closeback": false,
+    "displacement": 0.8,
+    "entry": "edge",
+    "min_stop_pct": 0.0025,
+    "target_pct": 0.015,
+    "max_hold_5m_bars": 1440
+   },
+   "checks": {
+    "tune": "False",
+    "held_out": "False",
+    "held_out_starts": "0/7",
+    "folds": "1/4",
+    "pass": false
+   }
+  }
+ ],
+ "best_by_target_pct": {
+  "0.005": {
+   "tune_median": 431.11,
+   "settings": [
+    [
+     "none",
+     "lon",
+     "swing",
+     true,
+     0.8
+    ],
+    [
+     "ote",
+     0.0025,
+     0.005,
+     288
+    ]
+   ]
+  },
+  "0.01": {
+   "tune_median": 603.52,
+   "settings": [
+    [
+     "h1_flow",
+     "lon_ny",
+     "swing",
+     true,
+     0.8
+    ],
+    [
+     "ote",
+     0.005,
+     0.01,
+     864
+    ]
+   ]
+  },
+  "0.015": {
+   "tune_median": 1295.05,
+   "settings": [
+    [
+     "h4_flow",
+     "sb",
+     "swing",
+     false,
+     0.8
+    ],
+    [
+     "edge",
+     0.0025,
+     0.015,
+     864
+    ]
+   ]
+  },
+  "0.02": {
+   "tune_median": 2001.66,
+   "settings": [
+    [
+     "h1_flow",
+     "ny",
+     "all",
+     false,
+     0.8
+    ],
+    [
+     "ce",
+     0.0025,
+     0.02,
+     864
+    ]
+   ]
+  }
+ }
+}

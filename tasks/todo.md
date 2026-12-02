@@ -292,6 +292,11 @@ Claimed: Grok (grok/bot-zoo-results)
 
 ---
 
+## Task R15: ICT swing trades with wide stops and % targets (research)
+Claimed: Claude (claude/ict-swing). Status: done. 6,912 settings (min stop 0.25-0.75% of price, 0.5-2% targets, 1-5 day holds). Best tune median +$2,002 (beats the default in tune) but every top-10 setting lost in held-out (0/7 starts); the 2% targets only paid in the trending first half. Results: `reports/ict_swing/README.md`. Retest on more years.
+
+---
+
 ## Task R14: ICT scalper with tight stops and small targets (research)
 Claimed: Claude (claude/ict-scalp). Status: done. 9,216 settings (tight/normal stop, 1-2R, break-even, time exits). None of the 162 with at least 3 trades a month made money even in tune; spread + commission are ~14% of a typical scalp stop. Results: `reports/ict_scalp/README.md`.
 
