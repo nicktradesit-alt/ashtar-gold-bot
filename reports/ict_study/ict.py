@@ -286,8 +286,14 @@ class Outcome:
     exit_price: float
 
 
-def resolve(m: Market, st: Setup, *, entry: str, stop: str, target: str, pd_filter: bool) -> Outcome | None:
-    """Play one setup forward: limit fill, then stop / target / 16:00 NY exit."""
+def resolve(m: Market, st: Setup, *, entry: str, stop: str, target: str, pd_filter: bool,
+            be_at: float | None = None, max_hold: int | None = None) -> Outcome | None:
+    """Play one setup forward: limit fill, then stop / target / 16:00 NY exit.
+
+    Scalping options (Task R14): stop "tight" sits 0.05 ATR beyond the far edge of the FVG;
+    be_at moves the stop to the fill price once price has gone be_at x the risk in favour
+    (checked from the bar after it happens); max_hold closes the trade at the close of that
+    many bars after the fill."""
 
     side = st.side
     lo_leg, hi_leg = (st.sweep_extreme, st.leg_far) if side > 0 else (st.leg_far, st.sweep_extreme)
@@ -303,6 +309,8 @@ def resolve(m: Market, st: Setup, *, entry: str, stop: str, target: str, pd_filt
             return None
     if stop == "sweep" or entry == "ote":
         sp = st.sweep_extreme - side * 0.1 * st.atr
+    elif stop == "tight":
+        sp = st.fvg_far - side * 0.05 * st.atr
     else:
         sp = st.fvg_far - side * 0.25 * st.atr
     dist = (px - sp) * side
@@ -338,8 +346,13 @@ def resolve(m: Market, st: Setup, *, entry: str, stop: str, target: str, pd_filt
     if (fp - sp) * side <= 0:
         return None
     dist = (fp - sp) * side
+    be_px = fp + side * be_at * dist if be_at else None
+    armed = False
     j = j0
     while j < m.n:
+        if max_hold is not None and j - j0 >= max_hold:
+            xp = bid[j - 1, 3] if side > 0 else ask[j - 1, 3]
+            return Outcome(side, st.day, st.kz, j0, j - 1, fp, dist, float(xp))
         if j > j0 and m.nyh[j] >= EXIT_NY_HOUR and m.nyh[j] < 17.0 or (j > j0 and m.day[j] != m.day[j0]):
             xp = bid[j - 1, 3] if side > 0 else ask[j - 1, 3]
             return Outcome(side, st.day, st.kz, j0, j - 1, fp, dist, float(xp))
@@ -349,6 +362,10 @@ def resolve(m: Market, st: Setup, *, entry: str, stop: str, target: str, pd_filt
             return Outcome(side, st.day, st.kz, j0, j, fp, dist, float(sp))
         if j > j0 and ((side > 0 and hi_x >= tp) or (side < 0 and lo_x <= tp)):
             return Outcome(side, st.day, st.kz, j0, j, fp, dist, float(tp))
+        reached = be_px is not None and ((side > 0 and hi_x >= be_px) or (side < 0 and lo_x <= be_px))
+        if not armed and reached and j > j0:
+            armed = True
+            sp = fp  # applies from the next bar
         j += 1
     return None
 

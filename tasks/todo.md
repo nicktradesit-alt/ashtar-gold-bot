@@ -292,6 +292,11 @@ Claimed: Grok (grok/bot-zoo-results)
 
 ---
 
+## Task R14: ICT scalper with tight stops and small targets (research)
+Claimed: Claude (claude/ict-scalp). Status: done. 9,216 settings (tight/normal stop, 1-2R, break-even, time exits). None of the 162 with at least 3 trades a month made money even in tune; spread + commission are ~14% of a typical scalp stop. Results: `reports/ict_scalp/README.md`.
+
+---
+
 ## Task R13: Month-by-month self-learning test (research)
 Claimed: Claude (claude/self-learning-test). Status: done. Switching each month to the best recent rule set, or blocking recently losing hours/sides, did worse than keeping the default in every version. Self-tuning stays off; changes need an out-of-sample pass and owner approval. Results: `reports/adaptive/README.md`.
 
