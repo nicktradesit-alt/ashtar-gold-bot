@@ -1,0 +1,148 @@
+{
+ "orders_sent": false,
+ "structure_bot": {
+  "direction_1h": "both",
+  "trigger_15m": "bos",
+  "stop_atr": "1.0",
+  "block_hours": false,
+  "exit": "flip"
+ },
+ "full": {
+  "default_2000": {
+   "net": 2953.48,
+   "max_drawdown_usd": 1029.6,
+   "trades": 419
+  },
+  "structure_bot_2000": {
+   "net": 2677.9,
+   "max_drawdown_usd": 889.99,
+   "trades": 413
+  },
+  "both_4000": {
+   "net": 5631.38,
+   "max_drawdown_usd": 1107.17,
+   "trades": 832
+  },
+  "default_4000": {
+   "net": 5906.95,
+   "max_drawdown_usd": 2059.2,
+   "trades": 419
+  },
+  "daily_correlation": 0.03
+ },
+ "oos": {
+  "default_2000": {
+   "net": 639.32,
+   "max_drawdown_usd": 502.06,
+   "trades": 128
+  },
+  "structure_bot_2000": {
+   "net": 474.61,
+   "max_drawdown_usd": 372.74,
+   "trades": 120
+  },
+  "both_4000": {
+   "net": 1113.92,
+   "max_drawdown_usd": 548.29,
+   "trades": 248
+  },
+  "default_4000": {
+   "net": 1278.63,
+   "max_drawdown_usd": 1004.12,
+   "trades": 128
+  },
+  "daily_correlation": 0.001
+ },
+ "wf1test": {
+  "default_2000": {
+   "net": 532.95,
+   "max_drawdown_usd": 154.93,
+   "trades": 57
+  },
+  "structure_bot_2000": {
+   "net": 903.31,
+   "max_drawdown_usd": 157.78,
+   "trades": 63
+  },
+  "both_4000": {
+   "net": 1436.26,
+   "max_drawdown_usd": 243.16,
+   "trades": 120
+  },
+  "default_4000": {
+   "net": 1065.9,
+   "max_drawdown_usd": 309.86,
+   "trades": 57
+  },
+  "daily_correlation": 0.479
+ },
+ "wf2test": {
+  "default_2000": {
+   "net": 478.2,
+   "max_drawdown_usd": 203.5,
+   "trades": 81
+  },
+  "structure_bot_2000": {
+   "net": 177.75,
+   "max_drawdown_usd": 192.74,
+   "trades": 93
+  },
+  "both_4000": {
+   "net": 655.95,
+   "max_drawdown_usd": 342.73,
+   "trades": 174
+  },
+  "default_4000": {
+   "net": 956.41,
+   "max_drawdown_usd": 407.0,
+   "trades": 81
+  },
+  "daily_correlation": -0.084
+ },
+ "wf3test": {
+  "default_2000": {
+   "net": 420.9,
+   "max_drawdown_usd": 145.58,
+   "trades": 65
+  },
+  "structure_bot_2000": {
+   "net": 316.36,
+   "max_drawdown_usd": 265.68,
+   "trades": 63
+  },
+  "both_4000": {
+   "net": 737.26,
+   "max_drawdown_usd": 261.05,
+   "trades": 128
+  },
+  "default_4000": {
+   "net": 841.8,
+   "max_drawdown_usd": 291.15,
+   "trades": 65
+  },
+  "daily_correlation": -0.033
+ },
+ "wf4test": {
+  "default_2000": {
+   "net": 182.89,
+   "max_drawdown_usd": 415.69,
+   "trades": 57
+  },
+  "structure_bot_2000": {
+   "net": 59.96,
+   "max_drawdown_usd": 294.83,
+   "trades": 58
+  },
+  "both_4000": {
+   "net": 242.85,
+   "max_drawdown_usd": 483.09,
+   "trades": 115
+  },
+  "default_4000": {
+   "net": 365.78,
+   "max_drawdown_usd": 831.38,
+   "trades": 57
+  },
+  "daily_correlation": 0.021
+ }
+}
