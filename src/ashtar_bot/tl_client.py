@@ -24,7 +24,7 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from urllib.parse import urlencode
 
-from ashtar_bot.broker import demo_rest_base
+from ashtar_bot.broker import OFFICIAL_LIVE_REST_BASE, demo_rest_base
 
 log = logging.getLogger(__name__)
 
@@ -129,8 +129,10 @@ class ReadClient:
         transport: Transport | None = None,
         clock: Callable[[], datetime] | None = None,
         timeout: float = DEFAULT_TIMEOUT,
+        live: bool = False,
     ) -> None:
-        self._base = demo_rest_base(base_url)
+        # Live uses the one documented live root; nothing user-typed reaches the network.
+        self._base = OFFICIAL_LIVE_REST_BASE if live else demo_rest_base(base_url)
         self._credentials = credentials
         self._transport: Transport = transport or urllib_transport
         self._clock = clock or _utcnow

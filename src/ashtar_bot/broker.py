@@ -20,10 +20,12 @@ from ashtar_bot.risk import InstrumentSpec, SizeDecision
 # the Python client documents. The client appends /backend-api itself.
 OFFICIAL_DEMO_ORIGIN = "https://demo.tradelocker.com"
 OFFICIAL_DEMO_REST_BASE = "https://demo.tradelocker.com/backend-api"
+OFFICIAL_LIVE_REST_BASE = "https://live.tradelocker.com/backend-api"
 DOCUMENTED_API_VERSION = "2.11.0"
 DOCUMENTED_PYTHON_CLIENT = "tradelocker==0.56.2"
 
-# Hard latch. There is no environment variable that flips this.
+# Hard latch for the old preview path (plan_demo_orders / transmit). Real orders go only through
+# tl_trade.TradeClient, which the `ashtar trade` command builds after its own checks.
 BROKER_TRANSMISSION_ENABLED: bool = False
 
 SECRET_KEYS = {

@@ -33,8 +33,9 @@ Report checks honestly. If you couldn't run something (no network, no Node), say
 
 ## Safety rules (do not relax without a dedicated, reviewed task)
 
-- Broker transmission stays disarmed until the arming task in `tasks/todo.md` is done and reviewed. Don't flip `BROKER_TRANSMISSION_ENABLED` or add a shortcut around it.
-- Accept only documented TradeLocker hosts in `broker.demo_rest_base` (and, when that task exists, a reviewed live allowlist). No user-typed hosts.
+- Owner decision (Dec 5 2026): the bot may trade demo or live accounts. Real orders go only through `tl_trade.TradeClient`, built by `ashtar trade` (Task T1). Live mode requires `mode: live` in the settings file and the typed `--accept-live-risk` phrase. The old preview latch `BROKER_TRANSMISSION_ENABLED` stays false.
+- Only the two documented TradeLocker roots: `demo.tradelocker.com/backend-api` and `live.tradelocker.com/backend-api`. No user-typed hosts.
+- Every order carries an absolute stop loss and take profit. Never retry an order POST; reconcile from positions instead. Keep the max-drawdown halt, daily loss limit, kill switch and size check.
 - An order id is not a fill, a modify acknowledgement is not protection, and a close acknowledgement is not flat. Confirm everything from a position/order snapshot.
 - Unknown broker responses fail closed and are never retried into a second order.
 - Credentials come from the OS keychain or environment, never files, logs, fixtures, screenshots or chat. Use `broker.redact()` on anything that might be logged.

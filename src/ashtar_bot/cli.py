@@ -1,6 +1,7 @@
 """Local commands. ``accounts``, ``preflight --live``, ``shadow`` and ``chart`` contact a broker.
 
-Broker contact is GET-only aside from sign-in.
+``trade`` places real orders (demo or live, from the settings file); every other command is
+GET-only aside from sign-in.
 """
 
 from __future__ import annotations
@@ -27,6 +28,8 @@ from ashtar_bot.synthetic import SYNTHETIC_BARS, synthetic_candles
 from ashtar_bot.tl_client import AuthLost, Credentials, ReadClient, Transport, UpstreamError
 from ashtar_bot.tl_feed import LiveFeed
 from ashtar_bot.tl_reader import DataRefused, read_account
+from ashtar_bot.trade_cli import add_commands
+from ashtar_bot.trade_cli import run as run_trade_command
 
 
 def main(
@@ -72,6 +75,7 @@ def main(
     chart.add_argument("--host", default="127.0.0.1")
     chart.add_argument("--port", type=int, default=8765)
     chart.add_argument("--once", action="store_true", help="print one JSON snapshot and exit (no web server)")
+    add_commands(sub)
     args = parser.parse_args(list(argv) if argv is not None else None)
     out = stdout or sys.stdout
     incoming = stdin or sys.stdin
@@ -81,6 +85,8 @@ def main(
             json.dump({"accepted": True, "rest_base": base, "contacted": False}, out)
             out.write("\n")
             return 0
+        if args.command in ("settings", "trade", "kill", "resume", "status"):
+            return run_trade_command(args, out, transport)
         if args.command == "accounts":
             return _accounts(args.url, out, transport)
         if args.command == "shadow":
