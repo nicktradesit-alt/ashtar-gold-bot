@@ -292,6 +292,19 @@ Claimed: Grok (grok/bot-zoo-results)
 
 ---
 
+## Task T1: Automatic trading on demo or live (orders, risk limits, kill switch, restart recovery)
+Claimed: Claude (claude/live-trading). Status: built and tested against a fake broker; not yet run against a real TradeLocker account. Replaces the scope of Tasks 7-10 at the owner's request (no mandatory demo period).
+- [x] `settings.py`: owner settings (risk, 25% max drawdown, daily limit, soft throttle, counter-trend size, profit target scale, stop ATR, lot cap, news skip, blocked hours) with tested values, hard bounds and warnings
+- [x] `live_signal.py`: live decisions replay the backtest engine on closed 15m bars plus the current quote; `scripts/check_live_parity.py` matches 40/40 backtest entries with 9,000 bars of history
+- [x] `tl_trade.py`: market orders with absolute SL/TP, positions, account equity, close; no POST retries
+- [x] `live_trader.py`: one position at a time, sizing from broker instrument data, confirmation from positions, lots-vs-units size check, unprotected-position close, max drawdown halt, daily limit, soft throttle, kill switch, state saved for restarts, JSONL trade journal
+- [x] `ashtar settings / trade / kill / resume / status`
+- [ ] First real run on the owner's account (demo or live) and comparison of the journal with the backtest
+- [ ] Second strategy (1h/15m structure bot) sharing the account
+- [ ] Release-schedule file past Nov 2026 (weekly claims are generated meanwhile)
+
+---
+
 ## Task R16: ICT 2022 model, macros, IPDA ranges, midnight open, unicorn (research)
 Claimed: Claude (claude/ict-2022). Status: done. 1,440 settings. Best tune +$3,237 but -$456 held-out; all top 10 fail. Macros and IPDA ranges look best in tune and worst afterwards. Results: `reports/ict_2022/README.md`.
 
