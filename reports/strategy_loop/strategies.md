@@ -12,7 +12,7 @@ if it beats the default bot on tune, held-out, >=5/7 starts and >=3/4 folds.
 
 | # | Name | Core idea | Status |
 |---|------|-----------|--------|
-| S1 | Keltner squeeze release (1h) | Volatility compression then expansion | Pine coded (pine/S1_keltner_squeeze.pine). TradingView run 2026-12-06: 0 trades on the ~2,000 1h bars the account loads, so INCONCLUSIVE, not a result |
+| S1 | Keltner squeeze release (1h) | Volatility compression then expansion | Pine coded (pine/S1_keltner_squeeze.pine). First TradingView run had 0 trades: 98 releases and 19 signals were found but sizing floored to 0 oz on a $2k account. Fixed to fractional oz (2 dp). Re-run pending |
 
 ## S1 - Keltner squeeze release (1h)
 
