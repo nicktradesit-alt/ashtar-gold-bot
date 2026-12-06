@@ -292,6 +292,11 @@ Claimed: Grok (grok/bot-zoo-results)
 
 ---
 
+## Task R17: 1h liquidity reversal bot with bigger targets (research)
+Claimed: Claude (claude/liquidity-1h). Status: done. 720 settings; 341 had 6+ trades a month, but only 17 made money held-out (median -$362 at 1% risk); bigger targets did worse; none pass. 81% of 1h turning points followed a sweep of older 1h liquidity, but most sweeps don't turn. Results: `reports/liquidity_1h/README.md`.
+
+---
+
 ## Task T2: Sellable desktop app (UI, keychain, licensing, builds, legal drafts)
 Claimed: Claude (claude/desktop-app). Status: built; Windows/Mac builds run on GitHub Actions; not yet tested by a buyer.
 - [x] `ashtar-app`: local black-and-green app over the trading engine. Screens: dashboard, broker connection, risk & profit settings with tested values and warnings, license, trade log. The risk disclosure must be accepted before start; live start needs the typed phrase. The kill switch and clear-halt buttons work.
