@@ -292,6 +292,11 @@ Claimed: Grok (grok/bot-zoo-results)
 
 ---
 
+## Task R18: Take profit vs losing months on the default bot (research)
+Claimed: Claude (claude/take-profit-study). Status: done. 72 exit settings. No setting removes losing months (best 1 of 11). Smaller targets mean steadier months but less profit (x0.75: 1 losing month, +$2,852 vs +$2,953; fails held-out narrowly). Break-even at 70% passed the rule but its neighbours collapse, so it isn't adopted. Default unchanged. Results: `reports/take_profit/README.md`.
+
+---
+
 ## Task R17: 1h liquidity reversal bot with bigger targets (research)
 Claimed: Claude (claude/liquidity-1h). Status: done. 720 settings; 341 had 6+ trades a month, but only 17 made money held-out (median -$362 at 1% risk); bigger targets did worse; none pass. 81% of 1h turning points followed a sweep of older 1h liquidity, but most sweeps don't turn. Results: `reports/liquidity_1h/README.md`.
 
