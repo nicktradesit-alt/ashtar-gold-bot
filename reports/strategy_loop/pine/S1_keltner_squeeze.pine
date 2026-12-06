@@ -38,14 +38,14 @@ var int entBar = na
 
 if strategy.position_size == 0
     if longSig and longDist > 0
-        q = math.floor(strategy.equity * riskPct / 100 / longDist)
+        q = math.floor(strategy.equity * riskPct / 100 / longDist * 100) / 100
         if q > 0
             slP := close - longDist
             tpP := close + rr * longDist
             entBar := bar_index + 1
             strategy.entry("L", strategy.long, qty=q)
     else if shortSig and shortDist > 0
-        q = math.floor(strategy.equity * riskPct / 100 / shortDist)
+        q = math.floor(strategy.equity * riskPct / 100 / shortDist * 100) / 100
         if q > 0
             slP := close + shortDist
             tpP := close - rr * shortDist
