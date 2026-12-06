@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "Offline ASHTAR BOT research engine for a Pine v6 5-minute GOLD structure. Broker transmission is disarmed."
 readme = "README.md"
 requires-python = ">=3.12"
-dependencies = ["numpy>=1.26", "cryptography>=41", "keyring>=24"]
+dependencies = ["numpy>=1.26", "cryptography>=41", "keyring>=24", "tzdata>=2024.1"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "mypy>=1.11", "ruff>=0.6"]
