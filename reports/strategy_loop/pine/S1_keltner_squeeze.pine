@@ -1,0 +1,63 @@
+//@version=6
+strategy("S1 Keltner Squeeze Release", overlay=true, initial_capital=2000,
+     default_qty_type=strategy.fixed, commission_type=strategy.commission.cash_per_contract,
+     commission_value=0.035, slippage=3, pyramiding=0, process_orders_on_close=false)
+
+minSq   = input.int(6, "Min squeeze bars", minval=2)
+kcMult  = input.float(1.5, "KC ATR mult", step=0.25)
+rr      = input.float(2.0, "Reward:Risk", step=0.5)
+riskPct = input.float(1.0, "Risk % per trade")
+maxBars = input.int(24, "Time stop (bars)")
+
+bbMid = ta.sma(close, 20)
+bbDev = 2.0 * ta.stdev(close, 20)
+kcMid = ta.ema(close, 20)
+atr   = ta.atr(14)
+sq    = (bbMid + bbDev) < (kcMid + kcMult * atr) and (bbMid - bbDev) > (kcMid - kcMult * atr)
+var int run = 0
+run := sq ? run + 1 : 0
+release = not sq and nz(run[1]) >= minSq
+n = math.max(nz(run[1]), 1)
+trend = ta.ema(close, 50) - ta.ema(close, 50)[5]
+hh6 = ta.highest(high, 6)[1]
+ll6 = ta.lowest(low, 6)[1]
+hr = hour(time, "UTC")
+inHours = hr >= 6 and hr <= 16
+
+longSig  = release and inHours and close > kcMid and close > hh6 and trend > 0
+shortSig = release and inHours and close < kcMid and close < ll6 and trend < 0
+
+winLow  = ta.lowest(low, n)
+winHigh = ta.highest(high, n)
+longDist  = math.min(math.min(close - winLow, 1.5 * atr), 2.5 * atr)
+shortDist = math.min(math.min(winHigh - close, 1.5 * atr), 2.5 * atr)
+
+var float slP = na
+var float tpP = na
+var int entBar = na
+
+if strategy.position_size == 0
+    if longSig and longDist > 0
+        q = math.floor(strategy.equity * riskPct / 100 / longDist)
+        if q > 0
+            slP := close - longDist
+            tpP := close + rr * longDist
+            entBar := bar_index + 1
+            strategy.entry("L", strategy.long, qty=q)
+    else if shortSig and shortDist > 0
+        q = math.floor(strategy.equity * riskPct / 100 / shortDist)
+        if q > 0
+            slP := close + shortDist
+            tpP := close - rr * shortDist
+            entBar := bar_index + 1
+            strategy.entry("S", strategy.short, qty=q)
+
+if strategy.position_size > 0
+    strategy.exit("xL", "L", stop=slP, limit=tpP)
+if strategy.position_size < 0
+    strategy.exit("xS", "S", stop=slP, limit=tpP)
+if strategy.position_size != 0 and bar_index - entBar >= maxBars
+    strategy.close_all(comment="time stop")
+
+plot(kcMid, "EMA20", color=color.new(color.green, 40))
+bgcolor(sq ? color.new(color.gray, 85) : na)
