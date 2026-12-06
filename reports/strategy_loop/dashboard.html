@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ASHTAR Strategy Control Panel</title>
+<style>
+:root{--bg:#07090a;--card:#0e1311;--line:#1e2a24;--tx:#d8e4dd;--mut:#7d8f85;--g:#2ee59d;--r:#ff5c6c;--y:#f2c14e;--b:#5aa9ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 system-ui,sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{padding:20px 22px 8px;display:flex;flex-wrap:wrap;gap:12px;align-items:baseline;justify-content:space-between}
+h1{margin:0;font-size:20px;letter-spacing:.04em}h1 b{color:var(--g)}
+.mut{color:var(--mut)}.bar{padding:8px 22px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;border-bottom:1px solid var(--line)}
+select,input,button{background:var(--card);color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font:inherit}
+button{cursor:pointer}button:hover{border-color:var(--g)}button.on{border-color:var(--g);color:var(--g)}
+label{display:flex;gap:6px;align-items:center;color:var(--mut)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+main{padding:16px 22px 40px;display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.card.top{border-color:var(--g);box-shadow:0 0 0 1px rgba(46,229,157,.25)}
+.hd{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.nm{font-weight:650;font-size:15px;overflow-wrap:anywhere}.sub{color:var(--mut);font-size:12px}
+.tag{font-size:11px;border-radius:99px;padding:2px 9px;border:1px solid var(--line);white-space:nowrap}
+.st-passed{color:var(--g);border-color:var(--g)}.st-testing{color:var(--y);border-color:var(--y)}.st-rejected{color:var(--r);border-color:var(--r)}.st-research{color:var(--b);border-color:var(--b)}
+.kp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.k{background:#0a0f0d;border:1px solid var(--line);border-radius:8px;padding:7px 9px;min-width:0}
+.k span{display:block;color:var(--mut);font-size:11px}.k b{font-size:15px;font-variant-numeric:tabular-nums}
+.pos{color:var(--g)}.neg{color:var(--r)}.warn{color:var(--y);font-size:12px}
+.ft{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}
+.empty{grid-column:1/-1;border:1px dashed var(--line);border-radius:12px;padding:28px;color:var(--mut)}
+.empty h2{color:var(--tx);margin:0 0 8px;font-size:17px}code{background:#0a0f0d;padding:1px 5px;border-radius:4px}
+.sample{background:#3a2a05;color:var(--y);padding:8px 22px;font-weight:600;display:none}
+dialog{background:var(--card);color:var(--tx);border:1px solid var(--g);border-radius:12px;width:min(900px,94vw);max-height:88vh;padding:0}
+dialog::backdrop{background:rgba(0,0,0,.7)}.dh{display:flex;justify-content:space-between;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line)}
+pre{margin:0;padding:14px;overflow:auto;max-height:62vh;font:12px/1.5 ui-monospace,monospace;white-space:pre}
+.rules{padding:12px 14px;white-space:pre-wrap}
+</style>
+<header><h1><b>ASHTAR</b> STRATEGY CONTROL PANEL</h1><div class="mut" id="count"></div></header>
+<div class="sample" id="sample">SAMPLE DATA - invented numbers to preview the layout. NOT real backtests.</div>
+<div class="bar">
+ <label>Sort <select id="sort">
+  <option value="score">Best overall (auto)</option><option value="profit_factor">Profit factor</option>
+  <option value="max_dd_pct">Lowest drawdown</option><option value="return_pct">Return %</option>
+  <option value="trades">Number of trades</option><option value="win_rate">Win rate</option>
+  <option value="avg_trade">Avg trade</option><option value="last_tested">Last tested</option></select></label>
+ <div class="chips" id="stchips"></div>
+ <label>Side <select id="dir"><option value="">All</option><option>long</option><option>short</option><option>both</option></select></label>
+ <label>Symbol <select id="sym"><option value="">All</option></select></label>
+ <label>Min PF <input id="fpf" type="number" step="0.1" value="0" style="width:70px"></label>
+ <label>Max DD % <input id="fdd" type="number" step="1" placeholder="any" style="width:70px"></label>
+ <label>Min trades <input id="ftr" type="number" step="10" value="0" style="width:80px"></label>
+ <label><input id="smp" type="checkbox"> preview sample data</label>
+</div>
+<main id="grid"></main>
+<dialog id="dlg"><div class="dh"><b id="dt"></b><span><button id="cp">Copy</button> <button id="cl">Close</button></span></div>
+ <div class="rules" id="dr"></div><pre id="dc"></pre></dialog>
+<script>
+const REAL = [];
+const SAMPLE=[
+{id:"x1",name:"SAMPLE A",symbol:"XAUUSD",timeframe:"1h",direction:"both",status:"passed",net_profit:3120,return_pct:31.2,profit_factor:1.62,max_dd_pct:11.4,trades:212,win_rate:46,avg_trade:14.7,start:"2024-01-01",end:"2026-11-01",created:"2026-12-01",last_tested:"2026-12-05",rules:"Sample rules.",pine:"// sample\n//@version=6\nstrategy('sample')"},
+{id:"x2",name:"SAMPLE B",symbol:"XAUUSD",timeframe:"15m",direction:"long",status:"testing",net_profit:900,return_pct:9,profit_factor:1.18,max_dd_pct:19,trades:58,win_rate:41,avg_trade:15.5,start:"2025-06-01",end:"2026-11-01",created:"2026-12-02",last_tested:"2026-12-06",rules:"Sample rules.",pine:"// sample"},
+{id:"x3",name:"SAMPLE C",symbol:"XAUUSD",timeframe:"4h",direction:"short",status:"rejected",net_profit:-410,return_pct:-4.1,profit_factor:0.88,max_dd_pct:23,trades:14,win_rate:35,avg_trade:-29,start:"2025-01-01",end:"2026-11-01",created:"2026-12-03",last_tested:"2026-12-06",rules:"Sample rules.",pine:"// sample"}];
+const NUM=["net_profit","return_pct","profit_factor","max_dd_pct","trades","win_rate","avg_trade"];
+const ok=s=>s&&s.pine&&String(s.pine).trim()&&s.start&&s.end&&NUM.every(k=>typeof s[k]==="number"&&isFinite(s[k]))&&s.trades>0;
+const $=id=>document.getElementById(id);let stat=new Set();
+function rank(arr,f,inv){const v=arr.map(f);return arr.map((_,i)=>{const lt=v.filter(x=>inv?x>v[i]:x<v[i]).length;return arr.length>1?lt/(arr.length-1):.5})}
+function scored(list){const pf=rank(list,s=>s.profit_factor),dd=rank(list,s=>s.max_dd_pct,true),rt=rank(list,s=>s.return_pct),tr=rank(list,s=>Math.log(s.trades));
+ return list.map((s,i)=>({...s,score:Math.round(100*(.35*pf[i]+.25*dd[i]+.25*rt[i]+.15*tr[i])*(s.trades<30?.6:1))}))}
+function fmt(n,d=2){return n.toLocaleString(undefined,{maximumFractionDigits:d,minimumFractionDigits:d})}
+function render(){const data=$("smp").checked?SAMPLE:REAL;$("sample").style.display=$("smp").checked?"block":"none";
+ const all=scored(data.filter(ok));const hidden=data.length-all.length;
+ const syms=[...new Set(all.map(s=>s.symbol))];const cur=$("sym").value;$("sym").innerHTML='<option value="">All</option>'+syms.map(x=>`<option${x===cur?" selected":""}>${x}</option>`).join("");
+ const f={d:$("dir").value,y:$("sym").value,pf:+$("fpf").value||0,dd:$("fdd").value===""?1e9:+$("fdd").value,tr:+$("ftr").value||0};
+ let L=all.filter(s=>(!stat.size||stat.has(s.status))&&(!f.d||s.direction===f.d)&&(!f.y||s.symbol===f.y)&&s.profit_factor>=f.pf&&s.max_dd_pct<=f.dd&&s.trades>=f.tr);
+ const k=$("sort").value;L.sort((a,b)=>k==="last_tested"?String(b[k]).localeCompare(a[k]):k==="max_dd_pct"?a[k]-b[k]:b[k]-a[k]);
+ const topIds=new Set([...all].sort((a,b)=>b.score-a.score).slice(0,3).map(s=>s.id));
+ $("count").textContent=`${L.length} shown of ${all.length} backtested`+(hidden?` - ${hidden} entr${hidden>1?"ies":"y"} hidden (incomplete results or no Pine code)`:"");
+ const g=$("grid");g.textContent="";
+ if(!L.length){const e=document.createElement("div");e.className="empty";
+  e.innerHTML=all.length?"<h2>No strategies match these filters</h2>Loosen the filters above.":"<h2>No backtested strategies yet</h2>A strategy appears here only after it has been coded in Pine Script and backtested, with the real results recorded in <code>reports/strategy_loop/registry.json</code>. Strategies that are only written as rules (like S1 in strategies.md) are not shown. Use the preview checkbox to see the layout with invented sample numbers.";
+  g.appendChild(e);return}
+ for(const s of L){const c=document.createElement("div");c.className="card"+(topIds.has(s.id)&&k==="score"?" top":"");
+  const cls=v=>v>0?"pos":v<0?"neg":"";
+  const kp=[["Net profit",(s.net_profit<0?"-":"")+"$"+fmt(Math.abs(s.net_profit),0),cls(s.net_profit)],["Return",fmt(s.return_pct)+"%",cls(s.return_pct)],["Profit factor",fmt(s.profit_factor),s.profit_factor>=1?"pos":"neg"],["Max drawdown",fmt(s.max_dd_pct)+"%",""],["Trades",s.trades,""],["Win rate",fmt(s.win_rate,1)+"%",""],["Avg trade / expectancy",(s.avg_trade<0?"-":"")+"$"+fmt(Math.abs(s.avg_trade)),cls(s.avg_trade)],["Side",s.direction,""],["Score",s.score,""]];
+  c.innerHTML=`<div class="hd"><div><div class="nm"></div><div class="sub sy"></div></div><span class="tag st-${s.status}">${s.status}</span></div><div class="kp">${kp.map(x=>`<div class="k"><span>${x[0]}</span><b class="${x[2]}">${x[1]}</b></div>`).join("")}</div><div class="sub dt"></div>${s.trades<30?'<div class="warn">Fewer than 30 trades: result is statistically weak.</div>':""}<div class="ft"><button class="bp">View Pine script</button><button class="br">Rules</button></div>`;
+  c.querySelector(".nm").textContent=(topIds.has(s.id)&&k==="score"?"★ ":"")+s.name;
+  c.querySelector(".sy").textContent=s.symbol+" - "+s.timeframe;
+  c.querySelector(".dt").textContent=`Tested ${s.start} to ${s.end} - created ${s.created||"?"} - last tested ${s.last_tested||"?"}`;
+  c.querySelector(".bp").onclick=()=>open(s,"pine");c.querySelector(".br").onclick=()=>open(s,"rules");g.appendChild(c)}}
+function open(s,m){$("dt").textContent=s.name+(m==="pine"?" - Pine script":" - rules");$("dr").style.display=m==="rules"?"block":"none";$("dc").style.display=m==="pine"?"block":"none";$("cp").style.display=m==="pine"?"":"none";
+ $("dr").textContent=s.rules||"No description recorded.";$("dc").textContent=s.pine;$("dlg").showModal()}
+$("cl").onclick=()=>$("dlg").close();
+$("cp").onclick=async()=>{try{await navigator.clipboard.writeText($("dc").textContent);$("cp").textContent="Copied"}catch(e){const r=document.createRange();r.selectNodeContents($("dc"));getSelection().removeAllRanges();getSelection().addRange(r);$("cp").textContent="Selected - press Ctrl+C"}setTimeout(()=>$("cp").textContent="Copy",1800)};
+const chips=$("stchips");["research","testing","passed","rejected"].forEach(n=>{const b=document.createElement("button");b.textContent=n;b.onclick=()=>{stat.has(n)?stat.delete(n):stat.add(n);b.classList.toggle("on");render()};chips.appendChild(b)});
+["sort","dir","sym","fpf","fdd","ftr","smp"].forEach(i=>$(i).addEventListener("input",render));render();
+</script></body></html>
