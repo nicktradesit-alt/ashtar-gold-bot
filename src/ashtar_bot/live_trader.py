@@ -106,6 +106,8 @@ class Trader:
     state_path: Path = STATE_PATH
     kill_path: Path = KILL_PATH
     _bars: tuple[np.ndarray, np.ndarray, int] | None = None  # times, closes-as-bars, fetched bar
+    last_equity: float = 0.0
+    last_status: str = ""
 
     # ---------------------------------------------------------------- helpers
     def _positions(self) -> list[Position]:
@@ -156,6 +158,7 @@ class Trader:
                 self._halt("position_without_stop_and_target", positions)
                 return "halted"
         equity = float(self._equity())
+        self.last_equity = equity
         day = now.strftime("%Y-%m-%d")
         if day != self.state.day_key:
             self.state.day_key, self.state.day_anchor = day, equity
@@ -286,6 +289,7 @@ class Trader:
                 status = self.step()
             except (UpstreamError, DataRefused) as exc:
                 status = f"broker_error:{exc}"
+            self.last_status = status
             if status != last:
                 self.journal.write("status", status=status)
                 last = status

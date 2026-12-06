@@ -292,6 +292,20 @@ Claimed: Grok (grok/bot-zoo-results)
 
 ---
 
+## Task T2: Sellable desktop app (UI, keychain, licensing, builds, legal drafts)
+Claimed: Claude (claude/desktop-app). Status: built; Windows/Mac builds run on GitHub Actions; not yet tested by a buyer.
+- [x] `ashtar-app`: local black-and-green app over the trading engine. Screens: dashboard, broker connection, risk & profit settings with tested values and warnings, license, trade log. The risk disclosure must be accepted before start; live start needs the typed phrase. The kill switch and clear-halt buttons work.
+- [x] Local server on 127.0.0.1 only, with a per-launch API token, a Host check and CSP
+- [x] Broker login in the OS keychain (keyring), never in files
+- [x] Ed25519 offline license keys (`scripts/license_tool.py`); developer build until the owner adds the public key
+- [x] `.github/workflows/desktop.yml` (Windows .exe and macOS binary, optional code signing, releases on tags) and `ci.yml`
+- [x] `docs/USER_GUIDE.md`, `docs/SELLING.md`, `docs/legal/*` drafts for lawyer review
+- [ ] Owner: legal review, license key pair, store, code-signing certificates
+- [ ] Second strategy (structure bot) in the app
+- [ ] Auto-update check
+
+---
+
 ## Task T1: Automatic trading on demo or live (orders, risk limits, kill switch, restart recovery)
 Claimed: Claude (claude/live-trading). Status: built and tested against a fake broker; not yet run against a real TradeLocker account. Replaces the scope of Tasks 7-10 at the owner's request (no mandatory demo period).
 - [x] `settings.py`: owner settings (risk, 25% max drawdown, daily limit, soft throttle, counter-trend size, profit target scale, stop ATR, lot cap, news skip, blocked hours) with tested values, hard bounds and warnings

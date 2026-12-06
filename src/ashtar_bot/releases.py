@@ -10,7 +10,10 @@ from collections.abc import Iterable
 from datetime import UTC, datetime
 from pathlib import Path
 
-DEFAULT_PATH = Path(__file__).resolve().parents[2] / "data" / "releases" / "us_releases_2025_2026.csv"
+_REPO_PATH = Path(__file__).resolve().parents[2] / "data" / "releases" / "us_releases_2025_2026.csv"
+# The desktop app ships a copy inside the package (the repo folder isn't there when installed).
+_PACKAGED_PATH = Path(__file__).resolve().parent / "resources" / "us_releases_2025_2026.csv"
+DEFAULT_PATH = _REPO_PATH if _REPO_PATH.exists() else _PACKAGED_PATH
 HIGH_IMPACT = ("NFP", "CPI", "FOMC", "PPI", "RETAIL_SALES")
 ALL_KINDS = HIGH_IMPACT + ("JOBLESS_CLAIMS",)
 
