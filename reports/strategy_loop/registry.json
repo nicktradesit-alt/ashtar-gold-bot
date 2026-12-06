@@ -1,0 +1,4 @@
+{
+  "_readme": "Only strategies that were coded in Pine Script AND actually backtested belong here. Each needs: pine (full source), start/end, trades, profit_factor, net_profit, return_pct, max_dd_pct, win_rate, avg_trade. Copy results from the backtester output, never estimate. Then run: python build_dashboard.py",
+  "strategies": []
+}
