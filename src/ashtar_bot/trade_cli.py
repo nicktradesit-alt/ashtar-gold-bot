@@ -110,9 +110,11 @@ def _trade(args: argparse.Namespace, out: TextIO, transport: Transport | None) -
     return 0
 
 
-def connect(settings: cfg.TradingSettings, transport: Transport | None = None) -> Trader:
+def connect(settings: cfg.TradingSettings, transport: Transport | None = None,
+            credentials: Credentials | None = None) -> Trader:
     live = settings.mode == "live"
-    client = TradeClient("https://demo.tradelocker.com", Credentials.from_env(), transport=transport, live=live)
+    creds = credentials or Credentials.from_env()
+    client = TradeClient("https://demo.tradelocker.com", creds, transport=transport, live=live)
     client.login()
     listed = client.get("/auth/jwt/all-accounts")
     rows = [r for r in listed.get("accounts", []) if isinstance(r, dict)] if isinstance(listed, dict) else []

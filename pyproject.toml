@@ -4,13 +4,14 @@ version = "0.1.0"
 description = "Offline ASHTAR BOT research engine for a Pine v6 5-minute GOLD structure. Broker transmission is disarmed."
 readme = "README.md"
 requires-python = ">=3.12"
-dependencies = ["numpy>=1.26"]
+dependencies = ["numpy>=1.26", "cryptography>=41", "keyring>=24"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "mypy>=1.11", "ruff>=0.6"]
 
 [project.scripts]
 ashtar = "ashtar_bot.cli:main"
+ashtar-app = "ashtar_bot.app:main"
 
 [build-system]
 requires = ["setuptools>=68"]
@@ -52,4 +53,4 @@ ignore_missing_imports = true
 
 
 [tool.setuptools.package-data]
-ashtar_bot = ["py.typed", "chart_static/*"]
+ashtar_bot = ["py.typed", "chart_static/*", "app_static/*", "resources/*"]

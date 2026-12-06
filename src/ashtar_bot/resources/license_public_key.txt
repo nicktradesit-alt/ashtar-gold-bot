@@ -1,0 +1,1 @@
+# Paste the public key printed by: python scripts/license_tool.py init
