@@ -38,7 +38,7 @@ jobs:
       - name: Build
         run: >
           pyinstaller --noconfirm --onefile --name ASHTAR
-          --collect-data ashtar_bot --collect-submodules keyring
+          --collect-data ashtar_bot --collect-data tzdata --collect-submodules keyring
           --collect-submodules ashtar_bot
           packaging/ashtar_app_entry.py
       # Optional code signing. Add these repository secrets to turn it on:
