@@ -38,3 +38,13 @@ Verdict: **no rule passes.** The two 1h fade-ER rules beat the default in tune (
 skip) but lose most of the tune profit (+1,058 to +1,102 vs +1,440), the same pattern as the earlier falling-knife
 test: the bot makes its money buying sharp dips. Trend-strength gates (ER, Choppiness) cut profit in tune and held-out
 alike. Engine default unchanged; nothing implemented.
+
+### 1b. Same idea, second grid (a later run that did not see 1 first) - FAIL (Dec 7 2026)
+
+Code and raw results: `bot_config/regime_er_chop_v2/` (`run.py`, `results.json`). 32 settings: ER(n) and Choppiness(n),
+n in {14, 28}, 15m and 1h, thresholds ER 0.30/0.45 and CHOP 38.2/50, skip or half size. Same baseline and protocol.
+**0 of 32 pass.** Only ER(28) 15m >0.45 skip beat the default in tune (+1,514) but made +536 held-out, 2/7 starts, 2/4 folds.
+ER(14) 15m >0.45 skip had the best held-out (+818, 7/7 starts, 3/4 folds) but tune only +164. ER(28) 1h >0.30 skip:
+tune +1,315, held-out +683, 6/7 starts, 2/4 folds, still fails tune and folds. All Choppiness settings lost.
+Conclusion matches 1: regime gates of this kind are exhausted; do not retry other ER/CHOP thresholds.
+Next untried ideas: Fisher Transform, Hull MA slope, Stochastic RSI, QQE, Vortex, Chandelier exit as a stop.
