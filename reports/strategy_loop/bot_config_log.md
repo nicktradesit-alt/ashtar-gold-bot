@@ -28,3 +28,20 @@ profit (tune is below the default), so the held-out gain is not consistent. Tune
 signature of noise. Default unchanged.
 Reproduce: `PYTHONPATH=src python3 reports/strategy_loop/bot_config/chop_er/run_chop_er.py`; raw output `chop_er.json`.
 Not tried yet (ideas): Vortex, Fisher Transform, Hull MA slope, Squeeze Momentum, Chandelier exit, QQE, StochRSI, Williams %R.
+
+## 2. Vortex(14) and Hull MA(21) slope directional gates (`bot_config/vortex_hma/`)
+
+Gate on 15m entries from the last closed 15m or 1h bar: a buy needs Vortex VI+ > VI- (or HMA(21) above its value 3 bars ago),
+a sell needs the opposite; otherwise skip or half size. 8 settings, whole grid (tune median / held-out / starts beat / folds beat),
+default = 1,440 / 639:
+
+| Gate | Skip | Half |
+|---|---|---|
+| Vortex 15m | -160 / 95 / 0/7 / 0/4 | -81 / 209 / 0/7 / 0/4 |
+| Vortex 1h | 366 / 334 / 0/7 / 0/4 | 555 / 387 / 0/7 / 0/4 |
+| HMA slope 15m | 4 / 309 / 0/7 / 1/4 | 400 / 425 / 0/7 / 1/4 |
+| HMA slope 1h | 372 / -13 / 0/7 / 0/4 | 635 / 192 / 0/7 / 0/4 |
+
+Verdict: **FAIL, all 8 far below the default** on every test. The default's profit leans on counter-trend (half-size) reversions,
+so with-trend direction gates remove the edge. Default unchanged. Raw: `bot_config/vortex_hma/vortex_hma.json`.
+Not tried yet: Fisher Transform, Squeeze Momentum, Chandelier exit, QQE, StochRSI, Williams %R.
