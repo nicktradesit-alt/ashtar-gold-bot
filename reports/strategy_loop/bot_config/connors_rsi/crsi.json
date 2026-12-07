@@ -1,0 +1,821 @@
+{
+ "orders_sent": false,
+ "default": {
+  "setting": "default",
+  "tune_median": 1440.18,
+  "tune_runs": [
+   1439.05,
+   1439.05,
+   1440.18,
+   1540.78,
+   1442.82,
+   1438.44,
+   1517.82
+  ],
+  "tune_trades": 288,
+  "held_out": {
+   "net_pnl": 639.32,
+   "trades": 128,
+   "win_rate": 0.6797,
+   "max_dd_pct": 17.51,
+   "halted": false
+  },
+  "held_out_starts": [
+   639.32,
+   907.37,
+   514.49,
+   623.12,
+   608.84,
+   622.06,
+   522.4
+  ],
+  "folds": [
+   532.95,
+   478.41,
+   420.9,
+   182.89
+  ]
+ },
+ "grid": [
+  {
+   "setting": "15m x10 need_half",
+   "tune_median": 864.98,
+   "tune_runs": [
+    868.34,
+    868.34,
+    860.95,
+    864.98,
+    862.68,
+    855.53,
+    868.21
+   ],
+   "tune_trades": 231,
+   "held_out": {
+    "net_pnl": 148.51,
+    "trades": 102,
+    "win_rate": 0.6569,
+    "max_dd_pct": 13.37,
+    "halted": false
+   },
+   "held_out_starts": [
+    148.51,
+    330.35,
+    97.91,
+    207.4,
+    194.68,
+    196.95,
+    207.13
+   ],
+   "folds": [
+    -23.94,
+    315.29,
+    121.59,
+    2.51
+   ],
+   "starts_beat": 0,
+   "folds_beat": 0,
+   "pass": false
+  },
+  {
+   "setting": "15m x10 need_skip",
+   "tune_median": 992.49,
+   "tune_runs": [
+    1392.91,
+    1392.91,
+    1392.91,
+    184.6,
+    903.09,
+    901.46,
+    992.49
+   ],
+   "tune_trades": 104,
+   "held_out": {
+    "net_pnl": 145.46,
+    "trades": 42,
+    "win_rate": 0.6429,
+    "max_dd_pct": 9.15,
+    "halted": false
+   },
+   "held_out_starts": [
+    145.46,
+    206.29,
+    149.45,
+    173.12,
+    145.6,
+    102.36,
+    301.61
+   ],
+   "folds": [
+    -92.87,
+    283.58,
+    25.78,
+    174.78
+   ],
+   "starts_beat": 0,
+   "folds_beat": 0,
+   "pass": false
+  },
+  {
+   "setting": "15m x10 avoid_half",
+   "tune_median": 1044.31,
+   "tune_runs": [
+    1044.31,
+    1044.31,
+    1045.69,
+    1049.9,
+    1046.82,
+    1044.3,
+    1042.05
+   ],
+   "tune_trades": 276,
+   "held_out": {
+    "net_pnl": 560.48,
+    "trades": 124,
+    "win_rate": 0.6855,
+    "max_dd_pct": 16.88,
+    "halted": false
+   },
+   "held_out_starts": [
+    560.48,
+    815.44,
+    437.02,
+    619.44,
+    543.28,
+    554.99,
+    364.58
+   ],
+   "folds": [
+    514.27,
+    342.3,
+    387.6,
+    152.32
+   ],
+   "starts_beat": 0,
+   "folds_beat": 0,
+   "pass": false
+  },
+  {
+   "setting": "15m x10 avoid_skip",
+   "tune_median": 1084.06,
+   "tune_runs": [
+    272.83,
+    272.83,
+    1122.05,
+    869.38,
+    1123.08,
+    1084.06,
+    1118.35
+   ],
+   "tune_trades": 181,
+   "held_out": {
+    "net_pnl": 607.99,
+    "trades": 114,
+    "win_rate": 0.693,
+    "max_dd_pct": 15.88,
+    "halted": false
+   },
+   "held_out_starts": [
+    607.99,
+    709.29,
+    304.03,
+    532.24,
+    544.57,
+    489.57,
+    214.5
+   ],
+   "folds": [
+    284.93,
+    472.25,
+    486.23,
+    86.98
+   ],
+   "starts_beat": 0,
+   "folds_beat": 1,
+   "pass": false
+  },
+  {
+   "setting": "15m x20 need_half",
+   "tune_median": 1251.56,
+   "tune_runs": [
+    1631.69,
+    1631.69,
+    1412.72,
+    1251.56,
+    650.3,
+    649.67,
+    867.41
+   ],
+   "tune_trades": 276,
+   "held_out": {
+    "net_pnl": 464.78,
+    "trades": 116,
+    "win_rate": 0.6724,
+    "max_dd_pct": 14.69,
+    "halted": false
+   },
+   "held_out_starts": [
+    464.78,
+    613.68,
+    369.37,
+    533.9,
+    529.87,
+    561.51,
+    488.06
+   ],
+   "folds": [
+    361.45,
+    202.68,
+    266.61,
+    97.96
+   ],
+   "starts_beat": 0,
+   "folds_beat": 0,
+   "pass": false
+  },
+  {
+   "setting": "15m x20 need_skip",
+   "tune_median": 1052.95,
+   "tune_runs": [
+    1686.54,
+    1686.54,
+    1686.54,
+    901.88,
+    890.28,
+    891.24,
+    1052.95
+   ],
+   "tune_trades": 214,
+   "held_out": {
+    "net_pnl": 125.8,
+    "trades": 89,
+    "win_rate": 0.6292,
+    "max_dd_pct": 16.27,
+    "halted": false
+   },
+   "held_out_starts": [
+    125.8,
+    457.29,
+    121.97,
+    410.82,
+    500.61,
+    493.82,
+    500.75
+   ],
+   "folds": [
+    155.48,
+    108.25,
+    7.24,
+    248.14
+   ],
+   "starts_beat": 0,
+   "folds_beat": 1,
+   "pass": false
+  },
+  {
+   "setting": "15m x20 avoid_half",
+   "tune_median": 635.45,
+   "tune_runs": [
+    639.67,
+    639.67,
+    -33.16,
+    539.59,
+    776.1,
+    635.45,
+    545.98
+   ],
+   "tune_trades": 239,
+   "held_out": {
+    "net_pnl": 327.7,
+    "trades": 114,
+    "win_rate": 0.6842,
+    "max_dd_pct": 13.65,
+    "halted": false
+   },
+   "held_out_starts": [
+    327.7,
+    508.35,
+    150.68,
+    311.86,
+    209.18,
+    209.94,
+    140.55
+   ],
+   "folds": [
+    136.72,
+    366.64,
+    202.18,
+    119.18
+   ],
+   "starts_beat": 0,
+   "folds_beat": 0,
+   "pass": false
+  },
+  {
+   "setting": "15m x20 avoid_skip",
+   "tune_median": 1.76,
+   "tune_runs": [
+    492.43,
+    492.43,
+    -182.99,
+    -190.6,
+    87.23,
+    1.76,
+    -26.94
+   ],
+   "tune_trades": 170,
+   "held_out": {
+    "net_pnl": 189.65,
+    "trades": 74,
+    "win_rate": 0.6622,
+    "max_dd_pct": 13.35,
+    "halted": false
+   },
+   "held_out_starts": [
+    189.65,
+    223.24,
+    -7.2,
+    188.8,
+    79.25,
+    11.01,
+    -24.62
+   ],
+   "folds": [
+    114.06,
+    398.47,
+    269.41,
+    -1.07
+   ],
+   "starts_beat": 0,
+   "folds_beat": 0,
+   "pass": false
+  },
+  {
+   "setting": "60m x10 need_half",
+   "tune_median": 615.5,
+   "tune_runs": [
+    662.83,
+    662.83,
+    527.71,
+    615.5,
+    615.53,
+    480.55,
+    480.39
+   ],
+   "tune_trades": 217,
+   "held_out": {
+    "net_pnl": 175.03,
+    "trades": 104,
+    "win_rate": 0.6827,
+    "max_dd_pct": 11.91,
+    "halted": false
+   },
+   "held_out_starts": [
+    175.03,
+    397.96,
+    175.12,
+    324.4,
+    208.46,
+    254.5,
+    103.68
+   ],
+   "folds": [
+    58.68,
+    263.95,
+    183.05,
+    -9.83
+   ],
+   "starts_beat": 0,
+   "folds_beat": 0,
+   "pass": false
+  },
+  {
+   "setting": "60m x10 need_skip",
+   "tune_median": 305.49,
+   "tune_runs": [
+    305.49,
+    305.49,
+    305.49,
+    294.67,
+    441.25,
+    175.93,
+    302.12
+   ],
+   "tune_trades": 44,
+   "held_out": {
+    "net_pnl": 39.44,
+    "trades": 20,
+    "win_rate": 0.7,
+    "max_dd_pct": 4.97,
+    "halted": false
+   },
+   "held_out_starts": [
+    39.44,
+    98.64,
+    98.64,
+    147.33,
+    21.03,
+    21.03,
+    -37.42
+   ],
+   "folds": [
+    28.42,
+    92.94,
+    108.21,
+    -40.36
+   ],
+   "starts_beat": 0,
+   "folds_beat": 0,
+   "pass": false
+  },
+  {
+   "setting": "60m x10 avoid_half",
+   "tune_median": 1192.44,
+   "tune_runs": [
+    1192.44,
+    1192.44,
+    1184.99,
+    1183.74,
+    1147.95,
+    1199.01,
+    1198.0
+   ],
+   "tune_trades": 274,
+   "held_out": {
+    "net_pnl": 654.5,
+    "trades": 122,
+    "win_rate": 0.6721,
+    "max_dd_pct": 17.12,
+    "halted": false
+   },
+   "held_out_starts": [
+    654.5,
+    784.95,
+    481.89,
+    579.7,
+    580.66,
+    560.54,
+    457.37
+   ],
+   "folds": [
+    494.26,
+    420.33,
+    387.04,
+    204.25
+   ],
+   "starts_beat": 1,
+   "folds_beat": 1,
+   "pass": false
+  },
+  {
+   "setting": "60m x10 avoid_skip",
+   "tune_median": 1127.42,
+   "tune_runs": [
+    765.53,
+    765.53,
+    1127.42,
+    1032.74,
+    1175.96,
+    1162.65,
+    1172.5
+   ],
+   "tune_trades": 235,
+   "held_out": {
+    "net_pnl": 685.4,
+    "trades": 112,
+    "win_rate": 0.6786,
+    "max_dd_pct": 17.45,
+    "halted": false
+   },
+   "held_out_starts": [
+    685.4,
+    827.86,
+    481.79,
+    524.53,
+    663.08,
+    652.27,
+    563.78
+   ],
+   "folds": [
+    516.63,
+    410.07,
+    361.67,
+    369.56
+   ],
+   "starts_beat": 4,
+   "folds_beat": 1,
+   "pass": false
+  },
+  {
+   "setting": "60m x20 need_half",
+   "tune_median": 443.81,
+   "tune_runs": [
+    393.96,
+    393.96,
+    263.06,
+    443.81,
+    496.9,
+    609.7,
+    605.22
+   ],
+   "tune_trades": 228,
+   "held_out": {
+    "net_pnl": 386.48,
+    "trades": 116,
+    "win_rate": 0.6897,
+    "max_dd_pct": 14.15,
+    "halted": false
+   },
+   "held_out_starts": [
+    386.48,
+    588.46,
+    443.11,
+    486.01,
+    451.49,
+    439.36,
+    286.08
+   ],
+   "folds": [
+    139.31,
+    169.04,
+    243.4,
+    89.44
+   ],
+   "starts_beat": 0,
+   "folds_beat": 0,
+   "pass": false
+  },
+  {
+   "setting": "60m x20 need_skip",
+   "tune_median": 86.59,
+   "tune_runs": [
+    86.59,
+    86.59,
+    86.59,
+    -38.56,
+    311.39,
+    369.92,
+    368.46
+   ],
+   "tune_trades": 121,
+   "held_out": {
+    "net_pnl": 158.92,
+    "trades": 62,
+    "win_rate": 0.6935,
+    "max_dd_pct": 14.68,
+    "halted": false
+   },
+   "held_out_starts": [
+    158.92,
+    326.71,
+    124.84,
+    328.86,
+    259.64,
+    157.12,
+    253.02
+   ],
+   "folds": [
+    19.63,
+    45.51,
+    164.17,
+    24.53
+   ],
+   "starts_beat": 0,
+   "folds_beat": 0,
+   "pass": false
+  },
+  {
+   "setting": "60m x20 avoid_half",
+   "tune_median": 1152.71,
+   "tune_runs": [
+    141.54,
+    141.54,
+    1206.41,
+    1202.84,
+    1152.71,
+    1138.51,
+    1220.87
+   ],
+   "tune_trades": 156,
+   "held_out": {
+    "net_pnl": 491.12,
+    "trades": 110,
+    "win_rate": 0.6818,
+    "max_dd_pct": 16.21,
+    "halted": false
+   },
+   "held_out_starts": [
+    491.12,
+    643.43,
+    243.86,
+    427.96,
+    425.96,
+    439.66,
+    346.01
+   ],
+   "folds": [
+    397.45,
+    427.14,
+    338.53,
+    118.03
+   ],
+   "starts_beat": 0,
+   "folds_beat": 0,
+   "pass": false
+  },
+  {
+   "setting": "60m x20 avoid_skip",
+   "tune_median": 367.09,
+   "tune_runs": [
+    367.09,
+    367.09,
+    162.27,
+    158.08,
+    1019.76,
+    948.32,
+    948.26
+   ],
+   "tune_trades": 137,
+   "held_out": {
+    "net_pnl": 378.04,
+    "trades": 78,
+    "win_rate": 0.6795,
+    "max_dd_pct": 14.68,
+    "halted": false
+   },
+   "held_out_starts": [
+    378.04,
+    438.95,
+    120.23,
+    158.63,
+    300.97,
+    359.96,
+    264.54
+   ],
+   "folds": [
+    244.64,
+    415.44,
+    284.24,
+    101.34
+   ],
+   "starts_beat": 0,
+   "folds_beat": 0,
+   "pass": false
+  },
+  {
+   "setting": "15m exit 70",
+   "tune_median": 1176.77,
+   "tune_runs": [
+    1190.13,
+    1190.13,
+    858.85,
+    1176.77,
+    856.19,
+    1177.64,
+    977.39
+   ],
+   "tune_trades": 302,
+   "held_out": {
+    "net_pnl": 383.31,
+    "trades": 134,
+    "win_rate": 0.6716,
+    "max_dd_pct": 15.75,
+    "halted": false
+   },
+   "held_out_starts": [
+    383.31,
+    399.57,
+    321.71,
+    354.43,
+    303.99,
+    344.68,
+    359.89
+   ],
+   "folds": [
+    316.01,
+    369.96,
+    248.05,
+    102.53
+   ],
+   "starts_beat": 0,
+   "folds_beat": 0,
+   "pass": false
+  },
+  {
+   "setting": "15m exit 90",
+   "tune_median": 1450.72,
+   "tune_runs": [
+    1449.59,
+    1449.59,
+    1450.72,
+    1608.55,
+    1462.71,
+    1437.08,
+    1562.03
+   ],
+   "tune_trades": 288,
+   "held_out": {
+    "net_pnl": 669.03,
+    "trades": 128,
+    "win_rate": 0.6797,
+    "max_dd_pct": 17.68,
+    "halted": false
+   },
+   "held_out_starts": [
+    669.03,
+    936.89,
+    522.22,
+    683.32,
+    659.86,
+    607.68,
+    510.16
+   ],
+   "folds": [
+    555.45,
+    478.41,
+    414.53,
+    296.78
+   ],
+   "starts_beat": 5,
+   "folds_beat": 2,
+   "pass": false
+  },
+  {
+   "setting": "60m exit 70",
+   "tune_median": 1571.82,
+   "tune_runs": [
+    1573.72,
+    1573.72,
+    1562.48,
+    1569.36,
+    1566.44,
+    1577.17,
+    1571.82
+   ],
+   "tune_trades": 291,
+   "held_out": {
+    "net_pnl": 459.1,
+    "trades": 128,
+    "win_rate": 0.6875,
+    "max_dd_pct": 18.72,
+    "halted": false
+   },
+   "held_out_starts": [
+    459.1,
+    709.68,
+    476.32,
+    612.22,
+    534.1,
+    521.02,
+    520.71
+   ],
+   "folds": [
+    552.07,
+    520.89,
+    288.86,
+    144.42
+   ],
+   "starts_beat": 0,
+   "folds_beat": 2,
+   "pass": false
+  },
+  {
+   "setting": "60m exit 90",
+   "tune_median": 1440.18,
+   "tune_runs": [
+    1439.05,
+    1439.05,
+    1440.18,
+    1540.78,
+    1442.82,
+    1438.44,
+    1517.82
+   ],
+   "tune_trades": 288,
+   "held_out": {
+    "net_pnl": 639.32,
+    "trades": 128,
+    "win_rate": 0.6797,
+    "max_dd_pct": 17.51,
+    "halted": false
+   },
+   "held_out_starts": [
+    639.32,
+    907.37,
+    514.49,
+    623.12,
+    608.84,
+    622.06,
+    522.4
+   ],
+   "folds": [
+    532.95,
+    478.41,
+    420.9,
+    182.89
+   ],
+   "starts_beat": 0,
+   "folds_beat": 0,
+   "pass": false
+  }
+ ]
+}
