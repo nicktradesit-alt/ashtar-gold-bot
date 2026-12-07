@@ -71,6 +71,9 @@ FEATS = None
 
 
 def gate_for(g):
+    global FEATS
+    if FEATS is None:  # built per process, so spawn-based pools (Windows/macOS) work too
+        FEATS = build()
     name, tf, mode = g
     v = FEATS[(name, tf)]
     fin = np.isfinite(v)
@@ -95,8 +98,6 @@ def evaluate(g):
 
 
 def main():
-    global FEATS
-    FEATS = build()
     b = lambda spec: engine.run({**spec, "commission": True})["net_pnl"]  # noqa: E731
     base = {"tune_median": statistics.median(b({"window": "tune", "offset": o}) for o in engine.TUNE_OFFSETS),
             "held_out": b({"window": "oos"}), "held_out_starts": [b({"window": "oos", "offset": o}) for o in engine.OFFSETS],
