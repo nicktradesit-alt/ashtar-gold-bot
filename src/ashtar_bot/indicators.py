@@ -251,6 +251,42 @@ def hypertrend(
     return HyperTrend(average, upper, lower, direction, hide)
 
 
+def parabolic_sar_direction(
+    high: FloatArray, low: FloatArray, close: FloatArray, step: float, cap: float
+) -> FloatArray:
+    """Parabolic SAR trend after each bar closes: +1 up, -1 down, 0 on the first bar.
+
+    Wilder's recursion as in TradingView `ta.sar(step, step, cap)`. The value at index i uses bars
+    up to and including i only.
+    """
+
+    n = int(close.shape[0])
+    direction = np.zeros(n, dtype=np.float64)
+    if n < 2:
+        return direction
+    up = bool(close[1] >= close[0])
+    extreme = max(high[0], high[1]) if up else min(low[0], low[1])
+    sar = min(low[0], low[1]) if up else max(high[0], high[1])
+    factor = step
+    following = sar
+    for i in range(1, n):
+        if i >= 2:
+            sar = following
+            if up and low[i] < sar:
+                up, sar, extreme, factor = False, max(extreme, high[i]), low[i], step
+            elif not up and high[i] > sar:
+                up, sar, extreme, factor = True, min(extreme, low[i]), high[i], step
+            elif up and high[i] > extreme:
+                extreme, factor = high[i], min(factor + step, cap)
+            elif not up and low[i] < extreme:
+                extreme, factor = low[i], min(factor + step, cap)
+        following = sar + factor * (extreme - sar)
+        # the next bar's SAR may not sit inside the last two bars' range
+        following = min(following, low[i], low[i - 1]) if up else max(following, high[i], high[i - 1])
+        direction[i] = 1.0 if up else -1.0
+    return direction
+
+
 def apply_signal_filters(
     buy: BoolArray,
     sell: BoolArray,
