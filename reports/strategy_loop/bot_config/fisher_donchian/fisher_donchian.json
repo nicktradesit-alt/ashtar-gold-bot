@@ -1,0 +1,571 @@
+{
+ "orders_sent": false,
+ "baseline": {
+  "tune_median": 1440.18,
+  "held_out": 639.32,
+  "held_out_tpm": 31.9,
+  "held_out_dd": 17.51,
+  "held_out_starts": [
+   639.32,
+   907.37,
+   514.49,
+   623.12,
+   608.84,
+   622.06,
+   522.4
+  ],
+  "wf_test": [
+   532.95,
+   478.41,
+   420.9,
+   182.89
+  ],
+  "cfg": null
+ },
+ "grid": [
+  {
+   "tune_median": 757.25,
+   "held_out": 321.83,
+   "held_out_tpm": 18.7,
+   "held_out_dd": 13.82,
+   "held_out_starts": [
+    321.83,
+    348.54,
+    250.74,
+    401.41,
+    347.63,
+    249.69,
+    113.77
+   ],
+   "wf_test": [
+    51.41,
+    120.82,
+    235.1,
+    78.77
+   ],
+   "cfg": [
+    "fisher",
+    9,
+    1.5,
+    "require_skip"
+   ],
+   "checks": {
+    "tune": false,
+    "held_out": false,
+    "starts": "0/7",
+    "folds": "0/4",
+    "pass": false
+   }
+  },
+  {
+   "tune_median": 860.27,
+   "held_out": 373.18,
+   "held_out_tpm": 28.9,
+   "held_out_dd": 15.62,
+   "held_out_starts": [
+    373.18,
+    540.89,
+    373.27,
+    481.07,
+    427.55,
+    464.27,
+    192.22
+   ],
+   "wf_test": [
+    157.35,
+    208.21,
+    235.55,
+    75.14
+   ],
+   "cfg": [
+    "fisher",
+    9,
+    1.5,
+    "require_half"
+   ],
+   "checks": {
+    "tune": false,
+    "held_out": false,
+    "starts": "0/7",
+    "folds": "0/4",
+    "pass": false
+   }
+  },
+  {
+   "tune_median": 830.76,
+   "held_out": 429.36,
+   "held_out_tpm": 16.7,
+   "held_out_dd": 13.11,
+   "held_out_starts": [
+    429.36,
+    550.59,
+    241.8,
+    265.57,
+    415.18,
+    386.26,
+    459.45
+   ],
+   "wf_test": [
+    384.01,
+    487.48,
+    309.38,
+    143.36
+   ],
+   "cfg": [
+    "fisher",
+    9,
+    1.5,
+    "avoid_skip"
+   ],
+   "checks": {
+    "tune": false,
+    "held_out": false,
+    "starts": "0/7",
+    "folds": "1/4",
+    "pass": false
+   }
+  },
+  {
+   "tune_median": 833.56,
+   "held_out": 433.07,
+   "held_out_tpm": 26.7,
+   "held_out_dd": 13.89,
+   "held_out_starts": [
+    433.07,
+    635.43,
+    319.5,
+    437.25,
+    437.69,
+    425.33,
+    382.47
+   ],
+   "wf_test": [
+    399.2,
+    433.69,
+    312.83,
+    110.19
+   ],
+   "cfg": [
+    "fisher",
+    9,
+    1.5,
+    "avoid_half"
+   ],
+   "checks": {
+    "tune": false,
+    "held_out": false,
+    "starts": "0/7",
+    "folds": "0/4",
+    "pass": false
+   }
+  },
+  {
+   "tune_median": 212.81,
+   "held_out": 260.95,
+   "held_out_tpm": 18.0,
+   "held_out_dd": 11.27,
+   "held_out_starts": [
+    260.95,
+    324.71,
+    196.33,
+    330.66,
+    198.77,
+    161.39,
+    124.29
+   ],
+   "wf_test": [
+    -4.0,
+    -175.18,
+    211.45,
+    38.1
+   ],
+   "cfg": [
+    "fisher",
+    18,
+    1.5,
+    "require_skip"
+   ],
+   "checks": {
+    "tune": false,
+    "held_out": false,
+    "starts": "0/7",
+    "folds": "0/4",
+    "pass": false
+   }
+  },
+  {
+   "tune_median": 687.27,
+   "held_out": 428.76,
+   "held_out_tpm": 29.7,
+   "held_out_dd": 12.13,
+   "held_out_starts": [
+    428.76,
+    600.32,
+    428.86,
+    555.62,
+    418.44,
+    408.5,
+    281.93
+   ],
+   "wf_test": [
+    98.33,
+    91.93,
+    237.57,
+    201.85
+   ],
+   "cfg": [
+    "fisher",
+    18,
+    1.5,
+    "require_half"
+   ],
+   "checks": {
+    "tune": false,
+    "held_out": false,
+    "starts": "0/7",
+    "folds": "1/4",
+    "pass": false
+   }
+  },
+  {
+   "tune_median": 1005.5,
+   "held_out": 287.92,
+   "held_out_tpm": 18.5,
+   "held_out_dd": 14.79,
+   "held_out_starts": [
+    287.92,
+    337.98,
+    137.6,
+    225.63,
+    297.85,
+    337.01,
+    336.0
+   ],
+   "wf_test": [
+    360.55,
+    572.14,
+    255.53,
+    67.47
+   ],
+   "cfg": [
+    "fisher",
+    18,
+    1.5,
+    "avoid_skip"
+   ],
+   "checks": {
+    "tune": false,
+    "held_out": false,
+    "starts": "0/7",
+    "folds": "1/4",
+    "pass": false
+   }
+  },
+  {
+   "tune_median": 1152.71,
+   "held_out": 395.74,
+   "held_out_tpm": 27.9,
+   "held_out_dd": 15.95,
+   "held_out_starts": [
+    395.74,
+    632.31,
+    314.8,
+    478.05,
+    396.86,
+    477.42,
+    377.93
+   ],
+   "wf_test": [
+    400.36,
+    494.77,
+    277.72,
+    107.69
+   ],
+   "cfg": [
+    "fisher",
+    18,
+    1.5,
+    "avoid_half"
+   ],
+   "checks": {
+    "tune": false,
+    "held_out": false,
+    "starts": "0/7",
+    "folds": "1/4",
+    "pass": false
+   }
+  },
+  {
+   "tune_median": 785.56,
+   "held_out": -58.88,
+   "held_out_tpm": 21.7,
+   "held_out_dd": 15.96,
+   "held_out_starts": [
+    -58.88,
+    378.09,
+    369.86,
+    438.38,
+    423.84,
+    447.89,
+    351.39
+   ],
+   "wf_test": [
+    128.96,
+    216.72,
+    -155.36,
+    196.51
+   ],
+   "cfg": [
+    "donch",
+    20,
+    0.2,
+    "require_skip"
+   ],
+   "checks": {
+    "tune": false,
+    "held_out": false,
+    "starts": "0/7",
+    "folds": "1/4",
+    "pass": false
+   }
+  },
+  {
+   "tune_median": 841.99,
+   "held_out": 446.16,
+   "held_out_tpm": 29.2,
+   "held_out_dd": 16.75,
+   "held_out_starts": [
+    446.16,
+    600.98,
+    445.97,
+    547.96,
+    542.14,
+    599.75,
+    461.82
+   ],
+   "wf_test": [
+    294.33,
+    314.46,
+    212.86,
+    204.4
+   ],
+   "cfg": [
+    "donch",
+    20,
+    0.2,
+    "require_half"
+   ],
+   "checks": {
+    "tune": false,
+    "held_out": false,
+    "starts": "0/7",
+    "folds": "1/4",
+    "pass": false
+   }
+  },
+  {
+   "tune_median": 428.2,
+   "held_out": 171.16,
+   "held_out_tpm": 15.0,
+   "held_out_dd": 13.01,
+   "held_out_starts": [
+    171.16,
+    189.87,
+    -172.6,
+    69.66,
+    69.8,
+    61.73,
+    87.16
+   ],
+   "wf_test": [
+    159.29,
+    180.45,
+    349.68,
+    -170.93
+   ],
+   "cfg": [
+    "donch",
+    20,
+    0.2,
+    "avoid_skip"
+   ],
+   "checks": {
+    "tune": false,
+    "held_out": false,
+    "starts": "0/7",
+    "folds": "0/4",
+    "pass": false
+   }
+  },
+  {
+   "tune_median": 407.75,
+   "held_out": 478.62,
+   "held_out_tpm": 29.4,
+   "held_out_dd": 9.57,
+   "held_out_starts": [
+    478.62,
+    650.31,
+    234.67,
+    398.57,
+    341.71,
+    318.54,
+    275.29
+   ],
+   "wf_test": [
+    155.4,
+    271.69,
+    300.89,
+    122.04
+   ],
+   "cfg": [
+    "donch",
+    20,
+    0.2,
+    "avoid_half"
+   ],
+   "checks": {
+    "tune": false,
+    "held_out": false,
+    "starts": "0/7",
+    "folds": "0/4",
+    "pass": false
+   }
+  },
+  {
+   "tune_median": 335.16,
+   "held_out": 245.7,
+   "held_out_tpm": 22.0,
+   "held_out_dd": 15.01,
+   "held_out_starts": [
+    245.7,
+    521.46,
+    347.05,
+    461.79,
+    428.47,
+    364.07,
+    362.84
+   ],
+   "wf_test": [
+    -45.43,
+    77.53,
+    136.38,
+    77.07
+   ],
+   "cfg": [
+    "donch",
+    50,
+    0.2,
+    "require_skip"
+   ],
+   "checks": {
+    "tune": false,
+    "held_out": false,
+    "starts": "0/7",
+    "folds": "0/4",
+    "pass": false
+   }
+  },
+  {
+   "tune_median": 699.08,
+   "held_out": 409.3,
+   "held_out_tpm": 29.7,
+   "held_out_dd": 15.93,
+   "held_out_starts": [
+    409.3,
+    575.93,
+    358.64,
+    484.58,
+    428.46,
+    429.55,
+    346.25
+   ],
+   "wf_test": [
+    225.24,
+    318.99,
+    285.0,
+    10.84
+   ],
+   "cfg": [
+    "donch",
+    50,
+    0.2,
+    "require_half"
+   ],
+   "checks": {
+    "tune": false,
+    "held_out": false,
+    "starts": "0/7",
+    "folds": "0/4",
+    "pass": false
+   }
+  },
+  {
+   "tune_median": -62.9,
+   "held_out": 250.06,
+   "held_out_tpm": 15.5,
+   "held_out_dd": 14.82,
+   "held_out_starts": [
+    250.06,
+    263.69,
+    68.18,
+    94.52,
+    153.09,
+    73.31,
+    92.55
+   ],
+   "wf_test": [
+    188.52,
+    261.03,
+    216.93,
+    61.55
+   ],
+   "cfg": [
+    "donch",
+    50,
+    0.2,
+    "avoid_skip"
+   ],
+   "checks": {
+    "tune": false,
+    "held_out": false,
+    "starts": "0/7",
+    "folds": "0/4",
+    "pass": false
+   }
+  },
+  {
+   "tune_median": 784.7,
+   "held_out": 496.96,
+   "held_out_tpm": 29.4,
+   "held_out_dd": 11.81,
+   "held_out_starts": [
+    496.96,
+    646.63,
+    283.32,
+    455.56,
+    458.77,
+    492.97,
+    288.24
+   ],
+   "wf_test": [
+    181.68,
+    289.94,
+    268.89,
+    214.65
+   ],
+   "cfg": [
+    "donch",
+    50,
+    0.2,
+    "avoid_half"
+   ],
+   "checks": {
+    "tune": false,
+    "held_out": false,
+    "starts": "0/7",
+    "folds": "1/4",
+    "pass": false
+   }
+  }
+ ]
+}

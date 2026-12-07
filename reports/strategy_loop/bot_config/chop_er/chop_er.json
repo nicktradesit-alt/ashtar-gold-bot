@@ -1,0 +1,567 @@
+{
+ "orders_sent": false,
+ "baseline": {
+  "spec": null,
+  "tune_median": 1440.18,
+  "held_out": 639.32,
+  "held_trades_pm": 31.9,
+  "held_dd": 17.51,
+  "held_out_starts": [
+   639.32,
+   907.37,
+   514.49,
+   623.12,
+   608.84,
+   622.06,
+   522.4
+  ],
+  "wf_test": [
+   532.95,
+   478.41,
+   420.9,
+   182.89
+  ]
+ },
+ "grid": [
+  {
+   "spec": [
+    "chop14",
+    "lt",
+    38.2,
+    0.0
+   ],
+   "tune_median": 976.31,
+   "held_out": 519.44,
+   "held_trades_pm": 22.2,
+   "held_dd": 13.81,
+   "held_out_starts": [
+    519.44,
+    612.19,
+    339.65,
+    521.61,
+    524.88,
+    530.67,
+    356.58
+   ],
+   "wf_test": [
+    491.85,
+    373.5,
+    358.83,
+    190.03
+   ],
+   "starts_beat": 0,
+   "folds_beat": 1,
+   "pass": false
+  },
+  {
+   "spec": [
+    "chop14",
+    "lt",
+    38.2,
+    0.5
+   ],
+   "tune_median": 1283.28,
+   "held_out": 596.02,
+   "held_trades_pm": 28.2,
+   "held_dd": 15.96,
+   "held_out_starts": [
+    596.02,
+    762.97,
+    405.42,
+    595.9,
+    543.92,
+    599.68,
+    397.49
+   ],
+   "wf_test": [
+    460.36,
+    360.21,
+    405.97,
+    203.19
+   ],
+   "starts_beat": 0,
+   "folds_beat": 1,
+   "pass": false
+  },
+  {
+   "spec": [
+    "chop14",
+    "lt",
+    45.0,
+    0.0
+   ],
+   "tune_median": 549.16,
+   "held_out": 1055.28,
+   "held_trades_pm": 18.2,
+   "held_dd": 12.83,
+   "held_out_starts": [
+    1055.28,
+    1046.57,
+    719.27,
+    840.31,
+    857.42,
+    827.51,
+    556.47
+   ],
+   "wf_test": [
+    216.14,
+    394.29,
+    639.53,
+    381.67
+   ],
+   "starts_beat": 7,
+   "folds_beat": 2,
+   "pass": false
+  },
+  {
+   "spec": [
+    "chop14",
+    "lt",
+    45.0,
+    0.5
+   ],
+   "tune_median": 738.04,
+   "held_out": 905.71,
+   "held_trades_pm": 28.2,
+   "held_dd": 13.9,
+   "held_out_starts": [
+    905.71,
+    920.61,
+    571.59,
+    701.98,
+    642.61,
+    638.95,
+    456.82
+   ],
+   "wf_test": [
+    314.2,
+    360.74,
+    640.81,
+    273.3
+   ],
+   "starts_beat": 6,
+   "folds_beat": 2,
+   "pass": false
+  },
+  {
+   "spec": [
+    "chop28",
+    "lt",
+    38.2,
+    0.0
+   ],
+   "tune_median": 1373.56,
+   "held_out": 448.27,
+   "held_trades_pm": 25.7,
+   "held_dd": 15.23,
+   "held_out_starts": [
+    448.27,
+    713.48,
+    354.88,
+    512.43,
+    519.42,
+    528.25,
+    362.06
+   ],
+   "wf_test": [
+    518.66,
+    382.07,
+    328.29,
+    134.03
+   ],
+   "starts_beat": 0,
+   "folds_beat": 0,
+   "pass": false
+  },
+  {
+   "spec": [
+    "chop28",
+    "lt",
+    38.2,
+    0.5
+   ],
+   "tune_median": 1444.14,
+   "held_out": 537.65,
+   "held_trades_pm": 29.7,
+   "held_dd": 14.85,
+   "held_out_starts": [
+    537.65,
+    810.33,
+    418.86,
+    632.69,
+    599.39,
+    596.35,
+    405.88
+   ],
+   "wf_test": [
+    479.54,
+    362.46,
+    354.08,
+    159.28
+   ],
+   "starts_beat": 1,
+   "folds_beat": 0,
+   "pass": false
+  },
+  {
+   "spec": [
+    "chop28",
+    "lt",
+    45.0,
+    0.0
+   ],
+   "tune_median": 471.88,
+   "held_out": 279.05,
+   "held_trades_pm": 19.5,
+   "held_dd": 13.28,
+   "held_out_starts": [
+    279.05,
+    526.98,
+    272.48,
+    308.25,
+    413.82,
+    487.34,
+    503.62
+   ],
+   "wf_test": [
+    521.93,
+    358.23,
+    11.62,
+    340.09
+   ],
+   "starts_beat": 0,
+   "folds_beat": 1,
+   "pass": false
+  },
+  {
+   "spec": [
+    "chop28",
+    "lt",
+    45.0,
+    0.5
+   ],
+   "tune_median": 1156.97,
+   "held_out": 443.34,
+   "held_trades_pm": 26.9,
+   "held_dd": 14.09,
+   "held_out_starts": [
+    443.34,
+    704.75,
+    326.57,
+    545.0,
+    492.56,
+    567.93,
+    469.14
+   ],
+   "wf_test": [
+    555.78,
+    414.04,
+    178.79,
+    266.17
+   ],
+   "starts_beat": 0,
+   "folds_beat": 2,
+   "pass": false
+  },
+  {
+   "spec": [
+    "er10",
+    "gt",
+    0.4,
+    0.0
+   ],
+   "tune_median": 329.31,
+   "held_out": 659.9,
+   "held_trades_pm": 16.2,
+   "held_dd": 10.07,
+   "held_out_starts": [
+    659.9,
+    886.35,
+    389.47,
+    496.62,
+    427.1,
+    427.1,
+    587.65
+   ],
+   "wf_test": [
+    279.49,
+    150.99,
+    289.87,
+    394.09
+   ],
+   "starts_beat": 2,
+   "folds_beat": 1,
+   "pass": false
+  },
+  {
+   "spec": [
+    "er10",
+    "gt",
+    0.4,
+    0.5
+   ],
+   "tune_median": 523.78,
+   "held_out": 792.49,
+   "held_trades_pm": 29.2,
+   "held_dd": 13.24,
+   "held_out_starts": [
+    792.49,
+    816.38,
+    508.42,
+    522.8,
+    504.89,
+    505.65,
+    504.45
+   ],
+   "wf_test": [
+    392.72,
+    190.65,
+    517.13,
+    229.38
+   ],
+   "starts_beat": 1,
+   "folds_beat": 2,
+   "pass": false
+  },
+  {
+   "spec": [
+    "er10",
+    "gt",
+    0.55,
+    0.0
+   ],
+   "tune_median": 856.77,
+   "held_out": 736.04,
+   "held_trades_pm": 22.7,
+   "held_dd": 13.0,
+   "held_out_starts": [
+    736.04,
+    1076.68,
+    535.45,
+    752.01,
+    717.87,
+    776.74,
+    559.0
+   ],
+   "wf_test": [
+    364.56,
+    521.35,
+    462.33,
+    293.81
+   ],
+   "starts_beat": 7,
+   "folds_beat": 3,
+   "pass": false
+  },
+  {
+   "spec": [
+    "er10",
+    "gt",
+    0.55,
+    0.5
+   ],
+   "tune_median": 917.68,
+   "held_out": 856.18,
+   "held_trades_pm": 30.2,
+   "held_dd": 16.96,
+   "held_out_starts": [
+    856.18,
+    891.26,
+    548.92,
+    628.17,
+    572.82,
+    652.36,
+    422.14
+   ],
+   "wf_test": [
+    446.92,
+    451.61,
+    668.27,
+    189.44
+   ],
+   "starts_beat": 4,
+   "folds_beat": 2,
+   "pass": false
+  },
+  {
+   "spec": [
+    "er20",
+    "gt",
+    0.3,
+    0.0
+   ],
+   "tune_median": 892.68,
+   "held_out": 253.41,
+   "held_trades_pm": 20.7,
+   "held_dd": 12.73,
+   "held_out_starts": [
+    253.41,
+    406.08,
+    240.2,
+    377.52,
+    330.04,
+    337.21,
+    278.79
+   ],
+   "wf_test": [
+    379.55,
+    292.63,
+    69.33,
+    266.57
+   ],
+   "starts_beat": 0,
+   "folds_beat": 1,
+   "pass": false
+  },
+  {
+   "spec": [
+    "er20",
+    "gt",
+    0.3,
+    0.5
+   ],
+   "tune_median": 922.93,
+   "held_out": 365.08,
+   "held_trades_pm": 27.7,
+   "held_dd": 13.87,
+   "held_out_starts": [
+    365.08,
+    747.7,
+    308.19,
+    523.82,
+    464.39,
+    527.66,
+    312.64
+   ],
+   "wf_test": [
+    415.6,
+    293.16,
+    200.97,
+    233.31
+   ],
+   "starts_beat": 0,
+   "folds_beat": 1,
+   "pass": false
+  },
+  {
+   "spec": [
+    "er20",
+    "gt",
+    0.45,
+    0.0
+   ],
+   "tune_median": 1536.66,
+   "held_out": 424.59,
+   "held_trades_pm": 25.4,
+   "held_dd": 12.95,
+   "held_out_starts": [
+    424.59,
+    688.21,
+    210.63,
+    502.76,
+    405.2,
+    505.13,
+    372.57
+   ],
+   "wf_test": [
+    530.3,
+    434.89,
+    220.04,
+    187.42
+   ],
+   "starts_beat": 0,
+   "folds_beat": 1,
+   "pass": false
+  },
+  {
+   "spec": [
+    "er20",
+    "gt",
+    0.45,
+    0.5
+   ],
+   "tune_median": 1300.65,
+   "held_out": 557.96,
+   "held_trades_pm": 29.4,
+   "held_dd": 13.93,
+   "held_out_starts": [
+    557.96,
+    871.34,
+    460.18,
+    622.3,
+    551.99,
+    617.93,
+    462.18
+   ],
+   "wf_test": [
+    484.89,
+    425.25,
+    312.67,
+    205.87
+   ],
+   "starts_beat": 0,
+   "folds_beat": 1,
+   "pass": false
+  },
+  {
+   "spec": [
+    "chop14",
+    "gt",
+    61.8,
+    0.0
+   ],
+   "tune_median": 1051.37,
+   "held_out": 408.47,
+   "held_trades_pm": 29.9,
+   "held_dd": 17.25,
+   "held_out_starts": [
+    408.47,
+    537.4,
+    363.43,
+    521.03,
+    526.31,
+    522.71,
+    376.53
+   ],
+   "wf_test": [
+    57.13,
+    437.57,
+    172.99,
+    182.89
+   ],
+   "starts_beat": 0,
+   "folds_beat": 0,
+   "pass": false
+  },
+  {
+   "spec": [
+    "chop14",
+    "gt",
+    61.8,
+    0.5
+   ],
+   "tune_median": 1439.05,
+   "held_out": 547.64,
+   "held_trades_pm": 31.7,
+   "held_dd": 16.9,
+   "held_out_starts": [
+    547.64,
+    747.33,
+    494.42,
+    590.53,
+    549.64,
+    585.58,
+    464.85
+   ],
+   "wf_test": [
+    310.9,
+    468.03,
+    328.52,
+    182.89
+   ],
+   "starts_beat": 0,
+   "folds_beat": 0,
+   "pass": false
+  }
+ ]
+}
