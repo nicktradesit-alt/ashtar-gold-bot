@@ -27,4 +27,26 @@ Verdict: **FAIL, none pass.** The only gates that beat the default held-out (CHO
 profit (tune is below the default), so the held-out gain is not consistent. Tune and held-out disagree, which is the
 signature of noise. Default unchanged.
 Reproduce: `PYTHONPATH=src python3 reports/strategy_loop/bot_config/chop_er/run_chop_er.py`; raw output `chop_er.json`.
-Not tried yet (ideas): Vortex, Fisher Transform, Hull MA slope, Squeeze Momentum, Chandelier exit, QQE, StochRSI, Williams %R.
+
+## 2. Squeeze Momentum (TTM-style) and Hull MA slope gates (`bot_config/squeeze_hma/`)
+
+Same harness and gate mechanics as study 1 (15m, indicator values from bars closed before the entry bar; weight 0 = skip,
+0.5 = half size). Squeeze = Bollinger(20, 2) inside Keltner(20, 1.5 x SMA of true range); momentum = linreg(20) of close minus the
+average of the Donchian midline and SMA20. HMA21 slope is in ATR14 per bar. 10 settings, whole grid
+(tune / held-out / starts beat / folds beat; default is 1,440 / 639 / folds [533, 478, 421, 183]):
+
+| Rule | Skip | Half |
+|---|---|---|
+| Squeeze on | 1745 / 658 / 7/7 / 1/4 | 1120 / 601 / 0/7 / 1/4 |
+| Momentum still moving against the trade (buy: falling) | 140 / 21 / 0/7 / 0/4 | 541 / 269 / 0/7 / 0/4 |
+| Momentum same sign as the trade's wrong side (buy while <0) | 14 / 326 / 0/7 / 1/4 | 129 / 458 / 0/7 / 0/4 |
+| HMA21 slope against the fade > 0.10 ATR | 218 / 213 / 0/7 / 0/4 | 527 / 391 / 0/7 / 0/4 |
+| HMA21 slope against the fade > 0.25 ATR | 521 / 360 / 0/7 / 0/4 | 676 / 425 / 0/7 / 0/4 |
+
+Verdict: **FAIL, none pass.** Momentum and HMA-slope gates remove good trades (every one is worse than the default on tune
+and held-out): the bot's profitable entries are the ones that fade a move, so confirming momentum or trend hurts. Skipping
+entries during a squeeze beat the default on tune (+$305), held-out (+$19) and all 7 held-out starts, but only 1 of 4 folds, and
+the held-out gain is small enough to be noise. Lead worth one follow-up only with a different squeeze definition fixed in advance
+(do not tune on this result). Default unchanged, no engine change.
+Reproduce: `PYTHONPATH=src python3 reports/strategy_loop/bot_config/squeeze_hma/run_sq.py`; raw output `squeeze_hma.json`.
+Not tried yet (ideas): Vortex, Fisher Transform, Chandelier exit, QQE, StochRSI, Williams %R.
