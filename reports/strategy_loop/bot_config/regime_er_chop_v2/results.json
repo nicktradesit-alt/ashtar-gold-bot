@@ -1,0 +1,1018 @@
+{
+ "orders_sent": false,
+ "baseline": {
+  "tune_median": 1440.18,
+  "held_out": 639.32,
+  "held_dd": 17.51,
+  "tpm": 31.9,
+  "held_out_starts": [
+   639.32,
+   907.37,
+   514.49,
+   623.12,
+   608.84,
+   622.06,
+   522.4
+  ],
+  "wf_test": [
+   532.95,
+   478.41,
+   420.9,
+   182.89
+  ]
+ },
+ "grid": [
+  {
+   "tune_median": -109.82,
+   "held_out": 526.34,
+   "held_dd": 7.9,
+   "tpm": 15.5,
+   "held_out_starts": [
+    526.34,
+    745.16,
+    504.05,
+    525.73,
+    427.62,
+    401.54,
+    493.09
+   ],
+   "wf_test": [
+    9.55,
+    200.1,
+    255.98,
+    340.6
+   ],
+   "spec": [
+    "er",
+    15,
+    14,
+    0.3,
+    "skip"
+   ],
+   "starts_beaten": "0/7",
+   "folds_beaten": "1/4",
+   "passes": false
+  },
+  {
+   "tune_median": 164.5,
+   "held_out": 818.12,
+   "held_dd": 13.61,
+   "tpm": 22.0,
+   "held_out_starts": [
+    818.12,
+    977.35,
+    523.28,
+    683.53,
+    692.81,
+    663.41,
+    542.37
+   ],
+   "wf_test": [
+    403.67,
+    563.68,
+    531.53,
+    335.06
+   ],
+   "spec": [
+    "er",
+    15,
+    14,
+    0.45,
+    "skip"
+   ],
+   "starts_beaten": "7/7",
+   "folds_beaten": "3/4",
+   "passes": false
+  },
+  {
+   "tune_median": 370.62,
+   "held_out": 729.19,
+   "held_dd": 11.49,
+   "tpm": 28.2,
+   "held_out_starts": [
+    729.19,
+    744.25,
+    474.83,
+    596.75,
+    507.5,
+    484.31,
+    459.66
+   ],
+   "wf_test": [
+    112.78,
+    172.86,
+    432.35,
+    246.6
+   ],
+   "spec": [
+    "er",
+    15,
+    14,
+    0.3,
+    "half"
+   ],
+   "starts_beaten": "1/7",
+   "folds_beaten": "2/4",
+   "passes": false
+  },
+  {
+   "tune_median": 780.01,
+   "held_out": 767.25,
+   "held_dd": 14.93,
+   "tpm": 29.2,
+   "held_out_starts": [
+    767.25,
+    886.0,
+    527.68,
+    644.8,
+    621.39,
+    617.73,
+    491.4
+   ],
+   "wf_test": [
+    419.31,
+    472.16,
+    516.19,
+    199.64
+   ],
+   "spec": [
+    "er",
+    15,
+    14,
+    0.45,
+    "half"
+   ],
+   "starts_beaten": "4/7",
+   "folds_beaten": "2/4",
+   "passes": false
+  },
+  {
+   "tune_median": 1025.85,
+   "held_out": 199.49,
+   "held_dd": 16.34,
+   "tpm": 23.2,
+   "held_out_starts": [
+    199.49,
+    399.05,
+    76.05,
+    266.06,
+    369.06,
+    369.31,
+    184.29
+   ],
+   "wf_test": [
+    269.63,
+    445.47,
+    166.77,
+    73.97
+   ],
+   "spec": [
+    "er",
+    15,
+    28,
+    0.3,
+    "skip"
+   ],
+   "starts_beaten": "0/7",
+   "folds_beaten": "0/4",
+   "passes": false
+  },
+  {
+   "tune_median": 1513.66,
+   "held_out": 536.05,
+   "held_dd": 16.29,
+   "tpm": 27.4,
+   "held_out_starts": [
+    536.05,
+    898.94,
+    445.25,
+    514.81,
+    628.55,
+    637.38,
+    458.6
+   ],
+   "wf_test": [
+    189.03,
+    504.73,
+    314.74,
+    270.18
+   ],
+   "spec": [
+    "er",
+    15,
+    28,
+    0.45,
+    "skip"
+   ],
+   "starts_beaten": "2/7",
+   "folds_beaten": "2/4",
+   "passes": false
+  },
+  {
+   "tune_median": 1077.97,
+   "held_out": 404.28,
+   "held_dd": 14.32,
+   "tpm": 28.2,
+   "held_out_starts": [
+    404.28,
+    681.66,
+    332.81,
+    505.71,
+    532.56,
+    543.58,
+    357.36
+   ],
+   "wf_test": [
+    247.59,
+    380.19,
+    228.62,
+    181.26
+   ],
+   "spec": [
+    "er",
+    15,
+    28,
+    0.3,
+    "half"
+   ],
+   "starts_beaten": "0/7",
+   "folds_beaten": "0/4",
+   "passes": false
+  },
+  {
+   "tune_median": 1221.22,
+   "held_out": 560.45,
+   "held_dd": 17.33,
+   "tpm": 29.9,
+   "held_out_starts": [
+    560.45,
+    893.14,
+    483.3,
+    609.54,
+    610.5,
+    604.67,
+    477.02
+   ],
+   "wf_test": [
+    188.88,
+    410.16,
+    383.07,
+    210.01
+   ],
+   "spec": [
+    "er",
+    15,
+    28,
+    0.45,
+    "half"
+   ],
+   "starts_beaten": "1/7",
+   "folds_beaten": "1/4",
+   "passes": false
+  },
+  {
+   "tune_median": 625.63,
+   "held_out": 520.71,
+   "held_dd": 17.07,
+   "tpm": 19.0,
+   "held_out_starts": [
+    520.71,
+    569.62,
+    348.47,
+    347.22,
+    451.67,
+    357.53,
+    308.8
+   ],
+   "wf_test": [
+    28.07,
+    232.81,
+    562.92,
+    -12.64
+   ],
+   "spec": [
+    "er",
+    60,
+    14,
+    0.3,
+    "skip"
+   ],
+   "starts_beaten": "0/7",
+   "folds_beaten": "1/4",
+   "passes": false
+  },
+  {
+   "tune_median": 376.25,
+   "held_out": 506.1,
+   "held_dd": 14.73,
+   "tpm": 24.9,
+   "held_out_starts": [
+    506.1,
+    637.36,
+    368.73,
+    486.36,
+    638.05,
+    526.85,
+    526.65
+   ],
+   "wf_test": [
+    104.93,
+    295.31,
+    237.58,
+    273.43
+   ],
+   "spec": [
+    "er",
+    60,
+    14,
+    0.45,
+    "skip"
+   ],
+   "starts_beaten": "2/7",
+   "folds_beaten": "1/4",
+   "passes": false
+  },
+  {
+   "tune_median": 791.77,
+   "held_out": 610.5,
+   "held_dd": 15.03,
+   "tpm": 28.2,
+   "held_out_starts": [
+    610.5,
+    707.19,
+    405.01,
+    519.89,
+    520.85,
+    458.35,
+    365.55
+   ],
+   "wf_test": [
+    206.63,
+    314.39,
+    471.55,
+    95.32
+   ],
+   "spec": [
+    "er",
+    60,
+    14,
+    0.3,
+    "half"
+   ],
+   "starts_beaten": "0/7",
+   "folds_beaten": "1/4",
+   "passes": false
+  },
+  {
+   "tune_median": 812.6,
+   "held_out": 489.04,
+   "held_dd": 16.82,
+   "tpm": 29.4,
+   "held_out_starts": [
+    489.04,
+    599.37,
+    376.94,
+    520.29,
+    521.04,
+    523.16,
+    405.44
+   ],
+   "wf_test": [
+    262.23,
+    329.96,
+    286.29,
+    177.53
+   ],
+   "spec": [
+    "er",
+    60,
+    14,
+    0.45,
+    "half"
+   ],
+   "starts_beaten": "0/7",
+   "folds_beaten": "0/4",
+   "passes": false
+  },
+  {
+   "tune_median": 1314.79,
+   "held_out": 683.47,
+   "held_dd": 13.57,
+   "tpm": 26.4,
+   "held_out_starts": [
+    683.47,
+    909.65,
+    604.6,
+    665.06,
+    664.66,
+    573.51,
+    540.88
+   ],
+   "wf_test": [
+    324.15,
+    284.71,
+    443.78,
+    267.77
+   ],
+   "spec": [
+    "er",
+    60,
+    28,
+    0.3,
+    "skip"
+   ],
+   "starts_beaten": "6/7",
+   "folds_beaten": "2/4",
+   "passes": false
+  },
+  {
+   "tune_median": 1145.45,
+   "held_out": 612.41,
+   "held_dd": 15.76,
+   "tpm": 30.9,
+   "held_out_starts": [
+    612.41,
+    844.23,
+    475.9,
+    629.57,
+    567.8,
+    561.02,
+    572.42
+   ],
+   "wf_test": [
+    356.75,
+    377.55,
+    351.16,
+    263.31
+   ],
+   "spec": [
+    "er",
+    60,
+    28,
+    0.45,
+    "skip"
+   ],
+   "starts_beaten": "2/7",
+   "folds_beaten": "1/4",
+   "passes": false
+  },
+  {
+   "tune_median": 1081.97,
+   "held_out": 633.35,
+   "held_dd": 14.68,
+   "tpm": 30.9,
+   "held_out_starts": [
+    633.35,
+    805.41,
+    553.67,
+    606.39,
+    606.24,
+    573.01,
+    496.91
+   ],
+   "wf_test": [
+    379.38,
+    351.15,
+    416.22,
+    256.46
+   ],
+   "spec": [
+    "er",
+    60,
+    28,
+    0.3,
+    "half"
+   ],
+   "starts_beaten": "1/7",
+   "folds_beaten": "1/4",
+   "passes": false
+  },
+  {
+   "tune_median": 1127.81,
+   "held_out": 570.63,
+   "held_dd": 17.56,
+   "tpm": 31.2,
+   "held_out_starts": [
+    570.63,
+    882.7,
+    495.47,
+    613.03,
+    549.92,
+    559.97,
+    539.81
+   ],
+   "wf_test": [
+    314.5,
+    387.07,
+    383.36,
+    176.07
+   ],
+   "spec": [
+    "er",
+    60,
+    28,
+    0.45,
+    "half"
+   ],
+   "starts_beaten": "1/7",
+   "folds_beaten": "0/4",
+   "passes": false
+  },
+  {
+   "tune_median": 976.31,
+   "held_out": 519.44,
+   "held_dd": 13.81,
+   "tpm": 22.2,
+   "held_out_starts": [
+    519.44,
+    612.19,
+    339.65,
+    521.61,
+    524.88,
+    530.67,
+    356.58
+   ],
+   "wf_test": [
+    491.85,
+    373.5,
+    358.83,
+    190.03
+   ],
+   "spec": [
+    "chop",
+    15,
+    14,
+    38.2,
+    "skip"
+   ],
+   "starts_beaten": "0/7",
+   "folds_beaten": "1/4",
+   "passes": false
+  },
+  {
+   "tune_median": 699.62,
+   "held_out": 247.56,
+   "held_dd": 14.25,
+   "tpm": 12.0,
+   "held_out_starts": [
+    247.56,
+    327.45,
+    88.83,
+    203.5,
+    212.38,
+    172.49,
+    170.98
+   ],
+   "wf_test": [
+    339.91,
+    397.34,
+    310.94,
+    3.53
+   ],
+   "spec": [
+    "chop",
+    15,
+    14,
+    50.0,
+    "skip"
+   ],
+   "starts_beaten": "0/7",
+   "folds_beaten": "0/4",
+   "passes": false
+  },
+  {
+   "tune_median": 1283.28,
+   "held_out": 596.02,
+   "held_dd": 15.96,
+   "tpm": 28.2,
+   "held_out_starts": [
+    596.02,
+    762.97,
+    405.42,
+    595.9,
+    543.92,
+    599.68,
+    397.49
+   ],
+   "wf_test": [
+    460.36,
+    360.21,
+    405.97,
+    203.19
+   ],
+   "spec": [
+    "chop",
+    15,
+    14,
+    38.2,
+    "half"
+   ],
+   "starts_beaten": "0/7",
+   "folds_beaten": "1/4",
+   "passes": false
+  },
+  {
+   "tune_median": 850.81,
+   "held_out": 376.74,
+   "held_dd": 15.68,
+   "tpm": 26.2,
+   "held_out_starts": [
+    376.74,
+    583.18,
+    310.14,
+    374.3,
+    367.31,
+    343.8,
+    307.49
+   ],
+   "wf_test": [
+    402.78,
+    368.58,
+    336.92,
+    83.46
+   ],
+   "spec": [
+    "chop",
+    15,
+    14,
+    50.0,
+    "half"
+   ],
+   "starts_beaten": "0/7",
+   "folds_beaten": "0/4",
+   "passes": false
+  },
+  {
+   "tune_median": 1373.56,
+   "held_out": 448.27,
+   "held_dd": 15.23,
+   "tpm": 25.7,
+   "held_out_starts": [
+    448.27,
+    713.48,
+    354.88,
+    512.43,
+    519.42,
+    528.25,
+    362.06
+   ],
+   "wf_test": [
+    518.66,
+    382.07,
+    328.29,
+    134.03
+   ],
+   "spec": [
+    "chop",
+    15,
+    28,
+    38.2,
+    "skip"
+   ],
+   "starts_beaten": "0/7",
+   "folds_beaten": "0/4",
+   "passes": false
+  },
+  {
+   "tune_median": 690.05,
+   "held_out": 445.92,
+   "held_dd": 10.51,
+   "tpm": 16.0,
+   "held_out_starts": [
+    445.92,
+    537.11,
+    333.13,
+    381.1,
+    446.93,
+    512.58,
+    542.28
+   ],
+   "wf_test": [
+    136.6,
+    226.22,
+    111.69,
+    383.65
+   ],
+   "spec": [
+    "chop",
+    15,
+    28,
+    50.0,
+    "skip"
+   ],
+   "starts_beaten": "1/7",
+   "folds_beaten": "1/4",
+   "passes": false
+  },
+  {
+   "tune_median": 1444.14,
+   "held_out": 537.65,
+   "held_dd": 14.85,
+   "tpm": 29.7,
+   "held_out_starts": [
+    537.65,
+    810.33,
+    418.86,
+    632.69,
+    599.39,
+    596.35,
+    405.88
+   ],
+   "wf_test": [
+    479.54,
+    362.46,
+    354.08,
+    159.28
+   ],
+   "spec": [
+    "chop",
+    15,
+    28,
+    38.2,
+    "half"
+   ],
+   "starts_beaten": "1/7",
+   "folds_beaten": "0/4",
+   "passes": false
+  },
+  {
+   "tune_median": 870.96,
+   "held_out": 428.49,
+   "held_dd": 14.0,
+   "tpm": 26.4,
+   "held_out_starts": [
+    428.49,
+    679.62,
+    245.63,
+    422.03,
+    417.52,
+    420.91,
+    396.76
+   ],
+   "wf_test": [
+    229.7,
+    247.11,
+    250.47,
+    192.02
+   ],
+   "spec": [
+    "chop",
+    15,
+    28,
+    50.0,
+    "half"
+   ],
+   "starts_beaten": "0/7",
+   "folds_beaten": "1/4",
+   "passes": false
+  },
+  {
+   "tune_median": 977.28,
+   "held_out": 603.78,
+   "held_dd": 16.15,
+   "tpm": 27.9,
+   "held_out_starts": [
+    603.78,
+    857.8,
+    496.01,
+    577.12,
+    764.08,
+    628.7,
+    573.49
+   ],
+   "wf_test": [
+    282.89,
+    374.9,
+    428.6,
+    209.54
+   ],
+   "spec": [
+    "chop",
+    60,
+    14,
+    38.2,
+    "skip"
+   ],
+   "starts_beaten": "3/7",
+   "folds_beaten": "2/4",
+   "passes": false
+  },
+  {
+   "tune_median": 1072.43,
+   "held_out": 351.57,
+   "held_dd": 13.24,
+   "tpm": 14.5,
+   "held_out_starts": [
+    351.57,
+    354.77,
+    37.91,
+    40.19,
+    173.8,
+    95.64,
+    192.05
+   ],
+   "wf_test": [
+    123.24,
+    253.0,
+    356.48,
+    -2.34
+   ],
+   "spec": [
+    "chop",
+    60,
+    14,
+    50.0,
+    "skip"
+   ],
+   "starts_beaten": "0/7",
+   "folds_beaten": "0/4",
+   "passes": false
+  },
+  {
+   "tune_median": 992.31,
+   "held_out": 605.24,
+   "held_dd": 15.86,
+   "tpm": 29.9,
+   "held_out_starts": [
+    605.24,
+    828.17,
+    487.89,
+    609.59,
+    610.55,
+    605.46,
+    489.75
+   ],
+   "wf_test": [
+    318.17,
+    395.51,
+    402.63,
+    206.93
+   ],
+   "spec": [
+    "chop",
+    60,
+    14,
+    38.2,
+    "half"
+   ],
+   "starts_beaten": "1/7",
+   "folds_beaten": "1/4",
+   "passes": false
+  },
+  {
+   "tune_median": 1189.15,
+   "held_out": 474.18,
+   "held_dd": 13.76,
+   "tpm": 26.4,
+   "held_out_starts": [
+    474.18,
+    490.0,
+    149.7,
+    250.07,
+    215.42,
+    257.92,
+    189.35
+   ],
+   "wf_test": [
+    331.35,
+    342.78,
+    389.37,
+    6.46
+   ],
+   "spec": [
+    "chop",
+    60,
+    14,
+    50.0,
+    "half"
+   ],
+   "starts_beaten": "0/7",
+   "folds_beaten": "0/4",
+   "passes": false
+  },
+  {
+   "tune_median": 893.65,
+   "held_out": 616.44,
+   "held_dd": 14.77,
+   "tpm": 28.9,
+   "held_out_starts": [
+    616.44,
+    710.69,
+    519.22,
+    617.2,
+    565.27,
+    578.49,
+    528.92
+   ],
+   "wf_test": [
+    257.61,
+    320.34,
+    373.13,
+    218.01
+   ],
+   "spec": [
+    "chop",
+    60,
+    28,
+    38.2,
+    "skip"
+   ],
+   "starts_beaten": "2/7",
+   "folds_beaten": "1/4",
+   "passes": false
+  },
+  {
+   "tune_median": 420.69,
+   "held_out": 749.3,
+   "held_dd": 11.6,
+   "tpm": 15.5,
+   "held_out_starts": [
+    749.3,
+    797.76,
+    447.5,
+    525.66,
+    511.75,
+    451.59,
+    394.1
+   ],
+   "wf_test": [
+    38.16,
+    -20.3,
+    575.75,
+    169.32
+   ],
+   "spec": [
+    "chop",
+    60,
+    28,
+    50.0,
+    "skip"
+   ],
+   "starts_beaten": "1/7",
+   "folds_beaten": "1/4",
+   "passes": false
+  },
+  {
+   "tune_median": 973.07,
+   "held_out": 549.2,
+   "held_dd": 17.09,
+   "tpm": 31.2,
+   "held_out_starts": [
+    549.2,
+    788.59,
+    450.48,
+    528.39,
+    544.42,
+    529.98,
+    439.8
+   ],
+   "wf_test": [
+    269.7,
+    373.55,
+    395.47,
+    164.13
+   ],
+   "spec": [
+    "chop",
+    60,
+    28,
+    38.2,
+    "half"
+   ],
+   "starts_beaten": "0/7",
+   "folds_beaten": "0/4",
+   "passes": false
+  },
+  {
+   "tune_median": 878.25,
+   "held_out": 631.74,
+   "held_dd": 12.98,
+   "tpm": 26.9,
+   "held_out_starts": [
+    631.74,
+    684.44,
+    442.88,
+    556.36,
+    539.03,
+    548.55,
+    398.0
+   ],
+   "wf_test": [
+    306.16,
+    244.48,
+    488.74,
+    191.09
+   ],
+   "spec": [
+    "chop",
+    60,
+    28,
+    50.0,
+    "half"
+   ],
+   "starts_beaten": "0/7",
+   "folds_beaten": "2/4",
+   "passes": false
+  }
+ ]
+}
