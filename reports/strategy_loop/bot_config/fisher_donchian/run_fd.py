@@ -39,7 +39,7 @@ def fisher(n):
         x = np.nan_to_num(2 * ((hl - ll) / (hh - ll) - 0.5), nan=0.0)
     out = np.zeros(len(C)); v = 0.0; f = 0.0
     for i in range(len(C)):
-        v = 0.66 * x[i] + 0.67 * v
+        v = 0.33 * x[i] + 0.67 * v  # x = 2*(pos-0.5), so 0.33*x == 0.66*(pos-0.5)
         v = min(max(v, -0.999), 0.999)
         f = 0.5 * np.log((1 + v) / (1 - v)) + 0.5 * f
         out[i] = f

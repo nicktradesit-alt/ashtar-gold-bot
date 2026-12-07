@@ -90,21 +90,21 @@ unchanged. Not tried yet: Fisher Transform, Chandelier exit, QQE, 1h-timeframe o
 ## 4. Fisher Transform and Donchian range-position gates (`bot_config/fisher_donchian/`, 2026-12-07)
 
 Same harness (15m, values from bars closed before the entry bar; weight 0 = skip, 0.5 = half). Fisher Transform on the
-hl2 midpoint (n=9 or 18, standard 0.66/0.67 smoothing); stretched = Fisher below -1.5 for a buy, above +1.5 for a sell.
+hl2 midpoint (n=9 or 18, standard 0.66/0.67 smoothing; a first run doubled the 0.66 term, found in review and re-run, table is from the fixed run); stretched = Fisher below -1.5 for a buy, above +1.5 for a sell.
 Donchian position = (close - low_n) / (high_n - low_n) for n=20 or 50; stretched = below 0.2 for a buy, above 0.8 for a sell.
 `require` = trade only when stretched; `avoid` = skip/half when stretched. 16 settings, whole grid, engine backtest only
 (TradingView and Trader_MCP were not used). Default: tune 1,440 / held-out 639 / folds [533, 478, 421, 183].
 
 | Gate | Tune median | Held-out | Starts beat | Folds beat |
 |---|---|---|---|---|
-| fisher9 require_skip | 637 | 249 | 0/7 | 0/4 |
-| fisher9 require_half | 1291 | 424 | 0/7 | 0/4 |
-| fisher9 avoid_skip | -66 | 187 | 0/7 | 1/4 |
-| fisher9 avoid_half | 380 | 351 | 0/7 | 0/4 |
-| fisher18 require_skip | 776 | 267 | 0/7 | 0/4 |
-| fisher18 require_half | 948 | 487 | 0/7 | 0/4 |
-| fisher18 avoid_skip | -103 | 302 | 1/7 | 2/4 |
-| fisher18 avoid_half | -15 | 372 | 0/7 | 1/4 |
+| fisher9 require_skip | 757 | 322 | 0/7 | 0/4 |
+| fisher9 require_half | 860 | 373 | 0/7 | 0/4 |
+| fisher9 avoid_skip | 831 | 429 | 0/7 | 1/4 |
+| fisher9 avoid_half | 834 | 433 | 0/7 | 0/4 |
+| fisher18 require_skip | 213 | 261 | 0/7 | 0/4 |
+| fisher18 require_half | 687 | 429 | 0/7 | 1/4 |
+| fisher18 avoid_skip | 1006 | 288 | 0/7 | 1/4 |
+| fisher18 avoid_half | 1153 | 396 | 0/7 | 1/4 |
 | donch20 require_skip | 786 | -59 | 0/7 | 1/4 |
 | donch20 require_half | 842 | 446 | 0/7 | 1/4 |
 | donch20 avoid_skip | 428 | 171 | 0/7 | 0/4 |
