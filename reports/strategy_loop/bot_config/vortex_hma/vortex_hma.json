@@ -1,0 +1,256 @@
+{
+ "orders_sent": false,
+ "baseline": {
+  "tune_median": 1440.18,
+  "held_out": 639.32,
+  "held_out_starts": [
+   639.32,
+   907.37,
+   514.49,
+   623.12,
+   608.84,
+   622.06,
+   522.4
+  ],
+  "wf_test": [
+   532.95,
+   478.41,
+   420.9,
+   182.89
+  ]
+ },
+ "grid": [
+  {
+   "gate": [
+    "vortex",
+    15,
+    "skip"
+   ],
+   "tune_median": -160.02,
+   "held_out": 95.03,
+   "held_trades_pm": 5.2,
+   "held_dd": 7.36,
+   "held_out_starts": [
+    95.03,
+    211.11,
+    155.35,
+    195.47,
+    247.5,
+    247.5,
+    247.5
+   ],
+   "wf_test": [
+    -170.97,
+    317.58,
+    -0.3,
+    55.24
+   ],
+   "starts_beaten": 0,
+   "folds_beaten": 0,
+   "pass": false
+  },
+  {
+   "gate": [
+    "vortex",
+    15,
+    "half"
+   ],
+   "tune_median": -81.48,
+   "held_out": 209.49,
+   "held_trades_pm": 24.0,
+   "held_dd": 11.31,
+   "held_out_starts": [
+    209.49,
+    429.82,
+    216.53,
+    352.67,
+    334.99,
+    335.75,
+    251.94
+   ],
+   "wf_test": [
+    -76.37,
+    338.28,
+    129.1,
+    89.61
+   ],
+   "starts_beaten": 0,
+   "folds_beaten": 0,
+   "pass": false
+  },
+  {
+   "gate": [
+    "vortex",
+    60,
+    "skip"
+   ],
+   "tune_median": 365.74,
+   "held_out": 333.64,
+   "held_trades_pm": 13.7,
+   "held_dd": 15.17,
+   "held_out_starts": [
+    333.64,
+    333.64,
+    180.74,
+    221.55,
+    285.67,
+    142.79,
+    173.63
+   ],
+   "wf_test": [
+    69.14,
+    313.84,
+    238.45,
+    139.37
+   ],
+   "starts_beaten": 0,
+   "folds_beaten": 0,
+   "pass": false
+  },
+  {
+   "gate": [
+    "vortex",
+    60,
+    "half"
+   ],
+   "tune_median": 555.21,
+   "held_out": 386.83,
+   "held_trades_pm": 26.4,
+   "held_dd": 16.44,
+   "held_out_starts": [
+    386.83,
+    580.47,
+    304.38,
+    417.79,
+    425.53,
+    413.04,
+    188.81
+   ],
+   "wf_test": [
+    142.65,
+    358.4,
+    247.72,
+    115.45
+   ],
+   "starts_beaten": 0,
+   "folds_beaten": 0,
+   "pass": false
+  },
+  {
+   "gate": [
+    "hma",
+    15,
+    "skip"
+   ],
+   "tune_median": 3.91,
+   "held_out": 309.15,
+   "held_trades_pm": 3.5,
+   "held_dd": 2.61,
+   "held_out_starts": [
+    309.15,
+    336.21,
+    211.41,
+    211.41,
+    237.09,
+    237.09,
+    288.52
+   ],
+   "wf_test": [
+    -107.08,
+    101.77,
+    103.93,
+    189.71
+   ],
+   "starts_beaten": 0,
+   "folds_beaten": 1,
+   "pass": false
+  },
+  {
+   "gate": [
+    "hma",
+    15,
+    "half"
+   ],
+   "tune_median": 400.43,
+   "held_out": 425.17,
+   "held_trades_pm": 25.4,
+   "held_dd": 7.75,
+   "held_out_starts": [
+    425.17,
+    629.82,
+    338.59,
+    417.72,
+    398.09,
+    398.86,
+    319.53
+   ],
+   "wf_test": [
+    35.0,
+    280.77,
+    195.06,
+    204.55
+   ],
+   "starts_beaten": 0,
+   "folds_beaten": 1,
+   "pass": false
+  },
+  {
+   "gate": [
+    "hma",
+    60,
+    "skip"
+   ],
+   "tune_median": 371.92,
+   "held_out": -13.15,
+   "held_trades_pm": 13.2,
+   "held_dd": 15.73,
+   "held_out_starts": [
+    -13.15,
+    132.23,
+    61.63,
+    149.06,
+    217.4,
+    173.96,
+    76.92
+   ],
+   "wf_test": [
+    -25.67,
+    278.77,
+    35.47,
+    22.37
+   ],
+   "starts_beaten": 0,
+   "folds_beaten": 0,
+   "pass": false
+  },
+  {
+   "gate": [
+    "hma",
+    60,
+    "half"
+   ],
+   "tune_median": 635.08,
+   "held_out": 192.49,
+   "held_trades_pm": 25.7,
+   "held_dd": 15.83,
+   "held_out_starts": [
+    192.49,
+    405.39,
+    184.8,
+    388.59,
+    395.74,
+    386.32,
+    167.01
+   ],
+   "wf_test": [
+    130.33,
+    324.49,
+    169.68,
+    40.02
+   ],
+   "starts_beaten": 0,
+   "folds_beaten": 0,
+   "pass": false
+  }
+ ]
+}
