@@ -15,7 +15,7 @@ Nothing here is a profit claim or a forecast.
   threshold {38.2,45} x {skip,half} = 8. Full table: `bot_config/er_chop/grid_table.md`, raw: `er_chop.json`.
 - Tune: only 2 of 32 beat the default (ER10 1h >0.4 skip +$1,728; same, half size +$1,653). Both failed held-out
   (+$425, +$448 vs +$639), starts 2/7 and 0/7, folds 1/4 each.
-- Held-out: 30 of 32 beat the default on the Jul-Nov window alone only for CI 45 variants and ER10 15m 0.4 half; the best,
+- Held-out: only 6 of 32 beat the default's +$639 on that window alone (four ER10 15m variants and both CI 15m < 45 variants), and all 6 lost tune. The best,
   CI(14) 15m < 45 skip, +$1,055 held-out and 7/7 starts, but only +$549 on tune (default +$1,440), 2/4 folds.
   CI(14) 15m < 45 half: +$906, 6/7 starts, tune +$738, 2/4 folds. Both fail tune, so neither passes.
 - Passes: 0 of 32. Verdict: **FAIL**. Regime gates from ER/CI mostly cut good trades in tune. The CI 15m held-out
