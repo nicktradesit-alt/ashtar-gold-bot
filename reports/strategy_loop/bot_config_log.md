@@ -50,3 +50,39 @@ the held-out gain is small enough to be noise. Lead worth one follow-up only wit
 (do not tune on this result). Default unchanged, no engine change.
 Reproduce: `PYTHONPATH=src python3 reports/strategy_loop/bot_config/squeeze_hma/run_sq.py`; raw output `squeeze_hma.json`.
 Not tried yet (ideas): Vortex, Fisher Transform, Chandelier exit, QQE, StochRSI, Williams %R.
+
+## 3. Stochastic RSI, Williams %R and Vortex gates (`bot_config/osc/`, 2026-12-07)
+
+Same harness (15m, values from bars closed before the entry bar; weight 0 = skip, 0.5 = half). Stretched = oversold for a
+buy (StochRSI(14,14,3) or Williams %R below lvl; sell mirrored). `require` = trade only when stretched; `avoid` = skip/half
+when stretched. Vortex: "against" = VI- > VI+ for a buy (mirror for a sell). 20 settings, whole grid
+(default 1,440 / 639 / folds [533, 478, 421, 183]). A first run had a NaN bug in StochRSI (it returned no signal); it was fixed
+and the whole grid re-run, the table is from the fixed run.
+
+| Gate | Tune median | Held-out | Starts beat | Folds beat |
+|---|---|---|---|---|
+| stochrsi n14 lvl20 require_skip | 607 | 76 | 0/7 | 0/4 |
+| stochrsi n14 lvl20 require_half | 563 | 394 | 0/7 | 0/4 |
+| stochrsi n14 lvl20 avoid_skip | 777 | 389 | 0/7 | 1/4 |
+| stochrsi n14 lvl20 avoid_half | 857 | 398 | 0/7 | 0/4 |
+| stochrsi n14 lvl30 require_skip | 1527 | 162 | 0/7 | 0/4 |
+| stochrsi n14 lvl30 require_half | 951 | 407 | 0/7 | 0/4 |
+| stochrsi n14 lvl30 avoid_skip | 471 | 400 | 0/7 | 0/4 |
+| stochrsi n14 lvl30 avoid_half | 578 | 516 | 0/7 | 0/4 |
+| willr n14 lvl20 require_skip | 1453 | -118 | 0/7 | 0/4 |
+| willr n14 lvl20 require_half | 1710 | 410 | 0/7 | 0/4 |
+| willr n14 lvl20 avoid_skip | -221 | 200 | 0/7 | 0/4 |
+| willr n14 lvl20 avoid_half | -133 | 545 | 0/7 | 0/4 |
+| willr n28 lvl20 require_skip | 551 | 327 | 1/7 | 1/4 |
+| willr n28 lvl20 require_half | 901 | 502 | 0/7 | 0/4 |
+| willr n28 lvl20 avoid_skip | -130 | 88 | 0/7 | 0/4 |
+| willr n28 lvl20 avoid_half | 358 | 268 | 0/7 | 0/4 |
+| vortex n14 lvl0 against_skip | -160 | 95 | 0/7 | 0/4 |
+| vortex n14 lvl0 against_half | -81 | 209 | 0/7 | 0/4 |
+| vortex n28 lvl0 against_skip | 334 | 148 | 0/7 | 0/4 |
+| vortex n28 lvl0 against_half | 484 | 316 | 0/7 | 0/4 |
+
+Verdict: **FAIL, none pass.** Three settings beat the default on tune (willr14 require skip/half, stochrsi30 require skip) but
+lose held-out and win 0/7 starts and 0/4 folds. Requiring an already-stretched oscillator removes held-out winners; avoiding
+stretch removes the bot's core fade entries. Vortex trend-against gates cut trade count sharply and lose everywhere. Default
+unchanged. Not tried yet: Fisher Transform, Chandelier exit, QQE, 1h-timeframe oscillator gates.
