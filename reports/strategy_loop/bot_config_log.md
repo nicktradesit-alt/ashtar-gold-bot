@@ -45,8 +45,8 @@ when SAR flips against the position (SL and TP stay); `stop` = SAR as the stop w
 Verdict: **1 of 20 passes the protocol: `0.01/0.1 15m exit`. The evidence for it is very thin.** Read this before using it:
 
 - **It rests on 4 trades.** Over the full year the exit fired 4 times (3 times in the tune window, 2 in the held-out window;
-  the windows are run separately). Each of those trades did better than under the default, together +$167.50, and one or
-  more of the top three account for all but $16 of that. The rest of the gap in the table is knock-on: compounding and
+  the windows are run separately). Each of those trades did better than under the default, together +$167.50, and three
+  of them account for all but $16 of that. The rest of the gap in the table is knock-on: compounding and
   different later entries after a slot freed up.
 - **Timing matters.** Exiting one 15m bar later fails: tune $1,437 (default $1,440), held-out $687, folds 1/4.
 - Neighbouring settings (`robust_psar.py`): step 0.01-0.015 with max 0.08-0.2 all pass (12 of 12); step 0.0075 reaches only
