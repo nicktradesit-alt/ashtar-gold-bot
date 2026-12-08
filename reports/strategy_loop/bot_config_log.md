@@ -71,7 +71,7 @@ Robustness checks (`robust_tsi.py`, raw `robust.json`; run after the grid, not u
 
 | Check | Result |
 |---|---|
-| 20 neighbours (lengths 11/6, 13/7, 15/8, 18/9 x level 20, 22.5, 25, 27.5, 30) | 5 pass (4 of them at 13/7); 11 beat the default on both tune and held-out; held-out differences range from -$1 to +$30 |
+| 20 neighbours (lengths 11/6, 13/7, 15/8, 18/9 x level 20, 22.5, 25, 27.5, 30) | 5 pass (4 of them at 13/7); 11 beat the default on both tune and held-out; held-out differences range from -$2 to +$30 |
 | Cost $0 / $14 / $30 per lot round trip | all three fail (4/7, 4/7, 3/7 starts) |
 | Flag read 1 or 2 bars late | both fail (2 bars late: held-out $581 vs $639) |
 | 40 time-shifted copies of the same flags | 0 pass; 5 match or beat it on tune, 8 on held-out, 2 on both |
