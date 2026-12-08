@@ -17,7 +17,7 @@ from zoneinfo import ZoneInfo
 import numpy as np
 
 from ashtar_bot.htf import DEFAULT_HTF_MODE, HtfBar, aggregate_closed, direction_series, entry_agrees
-from ashtar_bot.indicators import atr_nz, ema, gaussian_weights, nw_bands
+from ashtar_bot.indicators import atr_nz, ema, gaussian_weights, nw_bands, ut_bot_direction
 from ashtar_bot.models import KERNEL_LENGTH, Candle
 from ashtar_bot.nwe import ENTRY_BAND_SOURCE, endpoint_from_weights
 from ashtar_bot.releases import load_release_times
@@ -229,6 +229,7 @@ def run_bidask_backtest(
     stop_clip_atr: tuple[float, float] = (0.5, 4.0),
     exit_signal: tuple[np.ndarray, np.ndarray] | None = None,
     time_stop_bars: int = 0,
+    ut_bot_exit: tuple[int, float] | None = None,
     block_entry_hours_utc: tuple[int, ...] = DEFAULT_BLOCK_ENTRY_HOURS_UTC,
     min_lot_risk_tolerance: float = 0.0,
 ) -> dict[str, object]:
@@ -302,6 +303,11 @@ def run_bidask_backtest(
       (exit_buys, exit_sells): close an open position of that side at this bar's close (reason
       "signal_exit") when it was not stopped or targeted on the bar. time_stop_bars: close at the
       bar close once a position has been held this many bars (reason "time_stop").
+    - ut_bot_exit (opt-in, default None = off; backtest only, not wired to live trading):
+      (ATR length, key) of a UT Bot trailing stop on the entry bars' mid prices. When its direction
+      flips against an open position, close it at that bar's close (reason "signal_exit") if it was
+      not stopped or targeted on the bar. Stop and target are unchanged. Studied on 15m gold only,
+      where it fired a handful of times; see reports/strategy_loop/bot_config_log.md.
     - record_missed: return "missed_setups" (setups the run did not take, with the reason)
       and "entry_diag" for later hypothetical simulation. No effect on trading.
     - risk_progress: "add_after_loss" raises risk by the step after each loss, capped,
@@ -369,6 +375,8 @@ def run_bidask_backtest(
         raise ValueError("entry_gate needs buy and sell arrays")
     if time_stop_bars < 0:
         raise ValueError("time_stop_bars must be >= 0")
+    if ut_bot_exit is not None and not (ut_bot_exit[0] >= 1 and ut_bot_exit[1] > 0):
+        raise ValueError("ut_bot_exit must be (ATR length >= 1, key > 0)")
     if any(not 0 <= int(hour) <= 23 for hour in block_entry_hours_utc):
         raise ValueError("block_entry_hours_utc must be UTC hours 0-23")
     if not 0 < stop_clip_atr[0] <= stop_clip_atr[1]:
@@ -398,6 +406,8 @@ def run_bidask_backtest(
     bands = nw_bands(mid_c, 8.0, 3.0)
     residual = np.abs(mid_c - bands.estimate)
     atr = atr_nz(mid_h, mid_l, mid_c, 14)
+    if ut_bot_exit is not None:
+        exit_signal = _with_ut_bot_exit(exit_signal, mid_h, mid_l, mid_c, ut_bot_exit)
     atr_ref = _rolling_mean(atr, vol_size_lookback) if vol_size != "off" else None
     entry_block = _entry_block(
         times, mid_h, mid_l, atr, bar_minutes, max_prior_range_atr, max_atr_spike, cooldown_range_atr,
@@ -977,6 +987,25 @@ def _gate_values(gate: dict[str, np.ndarray] | None, index: int) -> tuple[float,
     buy_ct = float(gate["buy_ct"][index]) if "buy_ct" in gate else buy
     sell_ct = float(gate["sell_ct"][index]) if "sell_ct" in gate else sell
     return buy, sell, buy_ct, sell_ct
+
+
+def _with_ut_bot_exit(
+    exit_signal: tuple[np.ndarray, np.ndarray] | None,
+    mid_h: np.ndarray,
+    mid_l: np.ndarray,
+    mid_c: np.ndarray,
+    ut_bot_exit: tuple[int, float],
+) -> tuple[np.ndarray, np.ndarray]:
+    """Exit arrays (buys, sells) for bars where the UT Bot flips, merged with any caller signal."""
+
+    direction = ut_bot_direction(mid_h, mid_l, mid_c, *ut_bot_exit)
+    before = np.concatenate([[0.0], direction[:-1]])
+    buys = (direction == -1) & (before == 1)
+    sells = (direction == 1) & (before == -1)
+    if exit_signal is not None:
+        buys = buys | np.asarray(exit_signal[0], dtype=bool)
+        sells = sells | np.asarray(exit_signal[1], dtype=bool)
+    return buys, sells
 
 
 def _research_exit(

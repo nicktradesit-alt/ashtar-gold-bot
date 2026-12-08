@@ -251,6 +251,39 @@ def hypertrend(
     return HyperTrend(average, upper, lower, direction, hide)
 
 
+def ut_bot_direction(
+    high: FloatArray, low: FloatArray, close: FloatArray, length: int, key: float, warmup: int = 100
+) -> FloatArray:
+    """UT Bot Alerts direction after each bar closes: +1 above its trailing stop, -1 below.
+
+    The stop trails close by `key` x ATR (Wilder, seeded with the first range). The first `warmup`
+    bars are 0. The value at index i uses bars up to and including i only.
+    """
+
+    n = int(close.shape[0])
+    direction = np.zeros(n, dtype=np.float64)
+    if n == 0:
+        return direction
+    atr = float(high[0] - low[0])
+    stop = float(close[0]) - key * atr
+    for i in range(1, n):
+        last, now = float(close[i - 1]), float(close[i])
+        true_range = max(float(high[i] - low[i]), abs(float(high[i]) - last), abs(float(low[i]) - last))
+        atr += (true_range - atr) / length
+        loss = key * atr
+        if now > stop and last > stop:
+            stop = max(stop, now - loss)
+        elif now < stop and last < stop:
+            stop = min(stop, now + loss)
+        elif now > stop:
+            stop = now - loss
+        else:
+            stop = now + loss
+        if i >= warmup:
+            direction[i] = 1.0 if now > stop else -1.0
+    return direction
+
+
 def apply_signal_filters(
     buy: BoolArray,
     sell: BoolArray,
