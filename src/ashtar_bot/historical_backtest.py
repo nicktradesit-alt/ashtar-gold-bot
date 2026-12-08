@@ -17,7 +17,7 @@ from zoneinfo import ZoneInfo
 import numpy as np
 
 from ashtar_bot.htf import DEFAULT_HTF_MODE, HtfBar, aggregate_closed, direction_series, entry_agrees
-from ashtar_bot.indicators import atr_nz, ema, gaussian_weights, nw_bands
+from ashtar_bot.indicators import atr_nz, ema, gaussian_weights, nw_bands, variance_ratio
 from ashtar_bot.models import KERNEL_LENGTH, Candle
 from ashtar_bot.nwe import ENTRY_BAND_SOURCE, endpoint_from_weights
 from ashtar_bot.releases import load_release_times
@@ -229,6 +229,7 @@ def run_bidask_backtest(
     stop_clip_atr: tuple[float, float] = (0.5, 4.0),
     exit_signal: tuple[np.ndarray, np.ndarray] | None = None,
     time_stop_bars: int = 0,
+    variance_ratio_skip: tuple[int, int, float] | None = None,
     block_entry_hours_utc: tuple[int, ...] = DEFAULT_BLOCK_ENTRY_HOURS_UTC,
     min_lot_risk_tolerance: float = 0.0,
 ) -> dict[str, object]:
@@ -302,6 +303,11 @@ def run_bidask_backtest(
       (exit_buys, exit_sells): close an open position of that side at this bar's close (reason
       "signal_exit") when it was not stopped or targeted on the bar. time_stop_bars: close at the
       bar close once a position has been held this many bars (reason "time_stop").
+    - variance_ratio_skip (opt-in, default None = off; backtest only, not wired to live trading):
+      (n, q, floor). Block new entries while the variance ratio of the last n closed 1h mid returns,
+      at a q-bar horizon, is below floor. No effect until n returns exist. Open trades are untouched.
+      Only (200, 4, 0.8) passed the research protocol, and neighbouring values did not; see
+      reports/strategy_loop/bot_config_log.md before using it.
     - record_missed: return "missed_setups" (setups the run did not take, with the reason)
       and "entry_diag" for later hypothetical simulation. No effect on trading.
     - risk_progress: "add_after_loss" raises risk by the step after each loss, capped,
@@ -369,6 +375,10 @@ def run_bidask_backtest(
         raise ValueError("entry_gate needs buy and sell arrays")
     if time_stop_bars < 0:
         raise ValueError("time_stop_bars must be >= 0")
+    if variance_ratio_skip is not None:
+        window, horizon, floor = variance_ratio_skip
+        if not (1 < horizon < window and floor > 0):
+            raise ValueError("variance_ratio_skip must be (n, q, floor) with 1 < q < n and floor > 0")
     if any(not 0 <= int(hour) <= 23 for hour in block_entry_hours_utc):
         raise ValueError("block_entry_hours_utc must be UTC hours 0-23")
     if not 0 < stop_clip_atr[0] <= stop_clip_atr[1]:
@@ -413,6 +423,8 @@ def run_bidask_backtest(
     bars_1h = aggregate_closed(candles, 60, bar_minutes)
     bars_2h = aggregate_closed(candles, 120, bar_minutes)
     bars_4h = aggregate_closed(candles, 240, bar_minutes)
+    if variance_ratio_skip is not None:
+        entry_gate = _with_variance_ratio_skip(entry_gate, times, bars_1h, variance_ratio_skip)
     aligned_1h = _align(times, bars_1h, direction_series(bars_1h, "hypertrend"))
     aligned_2h = _align(times, bars_2h, direction_series(bars_2h, "hypertrend"))
     aligned_4h = _align(times, bars_4h, direction_series(bars_4h, "hypertrend"))
@@ -977,6 +989,25 @@ def _gate_values(gate: dict[str, np.ndarray] | None, index: int) -> tuple[float,
     buy_ct = float(gate["buy_ct"][index]) if "buy_ct" in gate else buy
     sell_ct = float(gate["sell_ct"][index]) if "sell_ct" in gate else sell
     return buy, sell, buy_ct, sell_ct
+
+
+def _with_variance_ratio_skip(
+    gate: dict[str, np.ndarray] | None,
+    times: np.ndarray,
+    bars_1h: list[HtfBar],
+    setting: tuple[int, int, float],
+) -> dict[str, np.ndarray]:
+    """Entry gate that is 0 where the last closed 1h variance ratio is below the floor."""
+
+    window, horizon, floor = setting
+    values = variance_ratio(np.array([bar.close for bar in bars_1h], dtype=np.float64), window, horizon)
+    closed_at = np.array([int(bar.close_time.timestamp()) for bar in bars_1h], dtype=np.int64)
+    last = np.searchsorted(closed_at, times.astype(np.int64), side="right") - 1
+    blocked = np.zeros(times.shape[0], dtype=bool)
+    seen = last >= 0
+    blocked[seen] = values[last[seen]] < floor  # False while NaN
+    base = gate if gate is not None else {"buy": np.ones(times.shape[0]), "sell": np.ones(times.shape[0])}
+    return {name: np.where(blocked, 0.0, np.asarray(scale, dtype=np.float64)) for name, scale in base.items()}
 
 
 def _research_exit(
