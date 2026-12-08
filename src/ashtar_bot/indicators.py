@@ -251,6 +251,29 @@ def hypertrend(
     return HyperTrend(average, upper, lower, direction, hide)
 
 
+def ultimate_oscillator(high: FloatArray, low: FloatArray, close: FloatArray) -> FloatArray:
+    """Larry Williams' Ultimate Oscillator (7/14/28) after each bar closes, from 0 to 100.
+
+    NaN for the first 27 bars. A window with no true range counts as 0.5. The value at index i uses
+    bars up to and including i only.
+    """
+
+    n_bars = int(close.shape[0])
+    before = np.concatenate([close[:1], close[:-1]])
+    floor = np.minimum(low, before)
+    pressure = close - floor
+    true_range = np.maximum(high, before) - floor
+    total = np.zeros(n_bars, dtype=np.float64)
+    for length, weight in ((7, 4.0), (14, 2.0), (28, 1.0)):
+        ratio = np.full(n_bars, np.nan, dtype=np.float64)
+        if n_bars >= length:
+            num = np.lib.stride_tricks.sliding_window_view(pressure, length).sum(axis=1)
+            den = np.lib.stride_tricks.sliding_window_view(true_range, length).sum(axis=1)
+            ratio[length - 1 :] = np.divide(num, den, out=np.full(num.shape[0], 0.5), where=den > 0)
+        total += weight * ratio
+    return 100.0 * total / 7.0
+
+
 def apply_signal_filters(
     buy: BoolArray,
     sell: BoolArray,
