@@ -251,6 +251,30 @@ def hypertrend(
     return HyperTrend(average, upper, lower, direction, hide)
 
 
+def true_strength_index(close: FloatArray, long_length: int, short_length: int) -> FloatArray:
+    """True Strength Index scaled to -100..100: doubly smoothed change over doubly smoothed size.
+
+    NaN for the first long_length + short_length bars and while price has not moved at all. The
+    value at index i uses closes up to index i only.
+    """
+
+    if long_length < 1 or short_length < 1:
+        raise ValueError("TSI lengths must be positive")
+    series = np.asarray(close, dtype=np.float64)
+    change = np.diff(series, prepend=np.nan)
+
+    def smooth(values: FloatArray) -> FloatArray:
+        first = ema(values, long_length)
+        first[: long_length - 1] = np.nan
+        return ema(first, short_length)
+
+    top = smooth(change)
+    bottom = smooth(np.abs(change))
+    out = np.divide(100.0 * top, bottom, out=np.full(series.shape[0], np.nan), where=bottom > 0)
+    out[: long_length + short_length] = np.nan
+    return out
+
+
 def apply_signal_filters(
     buy: BoolArray,
     sell: BoolArray,

@@ -1,0 +1,1210 @@
+{
+ "orders_sent": false,
+ "checks": [
+  {
+   "check": "neighbour",
+   "lengths": [
+    11,
+    6,
+    6
+   ],
+   "level": 20.0,
+   "default_tune": 1440.18,
+   "tune": 1356.72,
+   "default_held": 639.32,
+   "held": 669.24,
+   "starts_beat": 5,
+   "folds_beat": 3,
+   "folds": [
+    579.5,
+    347.19,
+    447.37,
+    189.43
+   ],
+   "pass": false
+  },
+  {
+   "check": "neighbour",
+   "lengths": [
+    11,
+    6,
+    6
+   ],
+   "level": 22.5,
+   "default_tune": 1440.18,
+   "tune": 1413.18,
+   "default_held": 639.32,
+   "held": 643.36,
+   "starts_beat": 5,
+   "folds_beat": 3,
+   "folds": [
+    579.5,
+    357.58,
+    443.14,
+    207.64
+   ],
+   "pass": false
+  },
+  {
+   "check": "neighbour",
+   "lengths": [
+    11,
+    6,
+    6
+   ],
+   "level": 25.0,
+   "default_tune": 1440.18,
+   "tune": 1532.38,
+   "default_held": 639.32,
+   "held": 644.71,
+   "starts_beat": 1,
+   "folds_beat": 2,
+   "folds": [
+    579.5,
+    467.35,
+    443.14,
+    182.89
+   ],
+   "pass": false
+  },
+  {
+   "check": "neighbour",
+   "lengths": [
+    11,
+    6,
+    6
+   ],
+   "level": 27.5,
+   "default_tune": 1440.18,
+   "tune": 1532.38,
+   "default_held": 639.32,
+   "held": 644.71,
+   "starts_beat": 1,
+   "folds_beat": 2,
+   "folds": [
+    579.5,
+    467.35,
+    443.14,
+    182.89
+   ],
+   "pass": false
+  },
+  {
+   "check": "neighbour",
+   "lengths": [
+    11,
+    6,
+    6
+   ],
+   "level": 30.0,
+   "default_tune": 1440.18,
+   "tune": 1562.9,
+   "default_held": 639.32,
+   "held": 644.71,
+   "starts_beat": 1,
+   "folds_beat": 2,
+   "folds": [
+    579.5,
+    478.41,
+    443.14,
+    182.89
+   ],
+   "pass": false
+  },
+  {
+   "check": "neighbour",
+   "lengths": [
+    13,
+    7,
+    7
+   ],
+   "level": 20.0,
+   "default_tune": 1440.18,
+   "tune": 1551.44,
+   "default_held": 639.32,
+   "held": 647.59,
+   "starts_beat": 6,
+   "folds_beat": 3,
+   "folds": [
+    582.46,
+    402.59,
+    447.37,
+    207.64
+   ],
+   "pass": true
+  },
+  {
+   "check": "neighbour",
+   "lengths": [
+    13,
+    7,
+    7
+   ],
+   "level": 22.5,
+   "default_tune": 1440.18,
+   "tune": 1551.44,
+   "default_held": 639.32,
+   "held": 643.36,
+   "starts_beat": 5,
+   "folds_beat": 3,
+   "folds": [
+    582.46,
+    402.59,
+    443.14,
+    207.64
+   ],
+   "pass": true
+  },
+  {
+   "check": "neighbour",
+   "lengths": [
+    13,
+    7,
+    7
+   ],
+   "level": 25.0,
+   "default_tune": 1440.18,
+   "tune": 1486.86,
+   "default_held": 639.32,
+   "held": 643.36,
+   "starts_beat": 5,
+   "folds_beat": 3,
+   "folds": [
+    579.5,
+    467.35,
+    443.14,
+    207.64
+   ],
+   "pass": true
+  },
+  {
+   "check": "neighbour",
+   "lengths": [
+    13,
+    7,
+    7
+   ],
+   "level": 27.5,
+   "default_tune": 1440.18,
+   "tune": 1507.75,
+   "default_held": 639.32,
+   "held": 643.36,
+   "starts_beat": 5,
+   "folds_beat": 3,
+   "folds": [
+    579.5,
+    467.35,
+    443.14,
+    207.64
+   ],
+   "pass": true
+  },
+  {
+   "check": "neighbour",
+   "lengths": [
+    13,
+    7,
+    7
+   ],
+   "level": 30.0,
+   "default_tune": 1440.18,
+   "tune": 1507.75,
+   "default_held": 639.32,
+   "held": 644.71,
+   "starts_beat": 1,
+   "folds_beat": 2,
+   "folds": [
+    579.5,
+    467.35,
+    443.14,
+    182.89
+   ],
+   "pass": false
+  },
+  {
+   "check": "neighbour",
+   "lengths": [
+    15,
+    8,
+    8
+   ],
+   "level": 20.0,
+   "default_tune": 1440.18,
+   "tune": 1534.91,
+   "default_held": 639.32,
+   "held": 637.51,
+   "starts_beat": 2,
+   "folds_beat": 2,
+   "folds": [
+    568.88,
+    402.59,
+    420.44,
+    207.64
+   ],
+   "pass": false
+  },
+  {
+   "check": "neighbour",
+   "lengths": [
+    15,
+    8,
+    8
+   ],
+   "level": 22.5,
+   "default_tune": 1440.18,
+   "tune": 1605.6,
+   "default_held": 639.32,
+   "held": 637.51,
+   "starts_beat": 2,
+   "folds_beat": 2,
+   "folds": [
+    568.88,
+    467.35,
+    420.44,
+    207.64
+   ],
+   "pass": false
+  },
+  {
+   "check": "neighbour",
+   "lengths": [
+    15,
+    8,
+    8
+   ],
+   "level": 25.0,
+   "default_tune": 1440.18,
+   "tune": 1617.22,
+   "default_held": 639.32,
+   "held": 643.36,
+   "starts_beat": 5,
+   "folds_beat": 3,
+   "folds": [
+    582.46,
+    467.35,
+    443.14,
+    207.64
+   ],
+   "pass": true
+  },
+  {
+   "check": "neighbour",
+   "lengths": [
+    15,
+    8,
+    8
+   ],
+   "level": 27.5,
+   "default_tune": 1440.18,
+   "tune": 1617.22,
+   "default_held": 639.32,
+   "held": 637.97,
+   "starts_beat": 4,
+   "folds_beat": 2,
+   "folds": [
+    582.46,
+    467.35,
+    420.9,
+    207.64
+   ],
+   "pass": false
+  },
+  {
+   "check": "neighbour",
+   "lengths": [
+    15,
+    8,
+    8
+   ],
+   "level": 30.0,
+   "default_tune": 1440.18,
+   "tune": 1439.33,
+   "default_held": 639.32,
+   "held": 637.97,
+   "starts_beat": 4,
+   "folds_beat": 2,
+   "folds": [
+    571.37,
+    467.35,
+    420.9,
+    207.64
+   ],
+   "pass": false
+  },
+  {
+   "check": "neighbour",
+   "lengths": [
+    18,
+    9,
+    9
+   ],
+   "level": 20.0,
+   "default_tune": 1440.18,
+   "tune": 1448.43,
+   "default_held": 639.32,
+   "held": 651.96,
+   "starts_beat": 3,
+   "folds_beat": 2,
+   "folds": [
+    568.89,
+    396.53,
+    398.2,
+    207.64
+   ],
+   "pass": false
+  },
+  {
+   "check": "neighbour",
+   "lengths": [
+    18,
+    9,
+    9
+   ],
+   "level": 22.5,
+   "default_tune": 1440.18,
+   "tune": 1606.92,
+   "default_held": 639.32,
+   "held": 651.96,
+   "starts_beat": 3,
+   "folds_beat": 2,
+   "folds": [
+    568.89,
+    467.35,
+    398.2,
+    207.64
+   ],
+   "pass": false
+  },
+  {
+   "check": "neighbour",
+   "lengths": [
+    18,
+    9,
+    9
+   ],
+   "level": 25.0,
+   "default_tune": 1440.18,
+   "tune": 1415.56,
+   "default_held": 639.32,
+   "held": 651.96,
+   "starts_beat": 3,
+   "folds_beat": 2,
+   "folds": [
+    557.79,
+    467.35,
+    398.2,
+    207.64
+   ],
+   "pass": false
+  },
+  {
+   "check": "neighbour",
+   "lengths": [
+    18,
+    9,
+    9
+   ],
+   "level": 27.5,
+   "default_tune": 1440.18,
+   "tune": 1439.33,
+   "default_held": 639.32,
+   "held": 637.97,
+   "starts_beat": 4,
+   "folds_beat": 2,
+   "folds": [
+    571.37,
+    467.35,
+    420.9,
+    207.64
+   ],
+   "pass": false
+  },
+  {
+   "check": "neighbour",
+   "lengths": [
+    18,
+    9,
+    9
+   ],
+   "level": 30.0,
+   "default_tune": 1440.18,
+   "tune": 1439.33,
+   "default_held": 639.32,
+   "held": 637.97,
+   "starts_beat": 4,
+   "folds_beat": 2,
+   "folds": [
+    571.37,
+    467.35,
+    420.9,
+    207.64
+   ],
+   "pass": false
+  },
+  {
+   "check": "cost $0.0",
+   "commission_rt": 0.0,
+   "default_tune": 1513.97,
+   "tune": 1546.3,
+   "default_held": 658.72,
+   "held": 651.54,
+   "starts_beat": 4,
+   "folds_beat": 2,
+   "folds": [
+    589.09,
+    479.67,
+    435.64,
+    207.81
+   ],
+   "pass": false
+  },
+  {
+   "check": "cost $14.0",
+   "commission_rt": 14.0,
+   "default_tune": 1365.47,
+   "tune": 1457.76,
+   "default_held": 608.79,
+   "held": 653.73,
+   "starts_beat": 4,
+   "folds_beat": 3,
+   "folds": [
+    569.91,
+    413.94,
+    432.57,
+    183.82
+   ],
+   "pass": false
+  },
+  {
+   "check": "cost $30.0",
+   "commission_rt": 30.0,
+   "default_tune": 1185.39,
+   "tune": 1236.24,
+   "default_held": 561.69,
+   "held": 556.56,
+   "starts_beat": 3,
+   "folds_beat": 3,
+   "folds": [
+    547.99,
+    386.42,
+    398.64,
+    168.83
+   ],
+   "pass": false
+  },
+  {
+   "check": "late 1 bars",
+   "lag": 1,
+   "default_tune": 1440.18,
+   "tune": 1525.6,
+   "default_held": 639.32,
+   "held": 662.66,
+   "starts_beat": 2,
+   "folds_beat": 2,
+   "folds": [
+    634.07,
+    402.59,
+    408.9,
+    207.64
+   ],
+   "pass": false
+  },
+  {
+   "check": "late 2 bars",
+   "lag": 2,
+   "default_tune": 1440.18,
+   "tune": 1537.28,
+   "default_held": 639.32,
+   "held": 580.57,
+   "starts_beat": 1,
+   "folds_beat": 2,
+   "folds": [
+    623.63,
+    365.45,
+    390.56,
+    189.43
+   ],
+   "pass": false
+  },
+  {
+   "check": "shifted flag",
+   "shift": 10029,
+   "default_tune": 1440.18,
+   "tune": 1612.19,
+   "default_held": 639.32,
+   "held": 693.52,
+   "starts_beat": 6,
+   "folds_beat": 1,
+   "folds": [
+    491.46,
+    478.24,
+    417.33,
+    212.17
+   ],
+   "pass": false
+  },
+  {
+   "check": "shifted flag",
+   "shift": 10684,
+   "default_tune": 1440.18,
+   "tune": 1468.02,
+   "default_held": 639.32,
+   "held": 444.59,
+   "starts_beat": 0,
+   "folds_beat": 0,
+   "folds": [
+    380.6,
+    471.08,
+    240.22,
+    147.28
+   ],
+   "pass": false
+  },
+  {
+   "check": "shifted flag",
+   "shift": 14813,
+   "default_tune": 1440.18,
+   "tune": 1369.4,
+   "default_held": 639.32,
+   "held": 742.05,
+   "starts_beat": 4,
+   "folds_beat": 2,
+   "folds": [
+    212.2,
+    610.63,
+    555.29,
+    154.76
+   ],
+   "pass": false
+  },
+  {
+   "check": "shifted flag",
+   "shift": 18127,
+   "default_tune": 1440.18,
+   "tune": 1150.0,
+   "default_held": 639.32,
+   "held": 373.65,
+   "starts_beat": 0,
+   "folds_beat": 0,
+   "folds": [
+    397.71,
+    283.76,
+    161.23,
+    163.85
+   ],
+   "pass": false
+  },
+  {
+   "check": "shifted flag",
+   "shift": 2591,
+   "default_tune": 1440.18,
+   "tune": 1197.73,
+   "default_held": 639.32,
+   "held": 545.67,
+   "starts_beat": 0,
+   "folds_beat": 0,
+   "folds": [
+    335.13,
+    393.61,
+    366.13,
+    175.53
+   ],
+   "pass": false
+  },
+  {
+   "check": "shifted flag",
+   "shift": 4446,
+   "default_tune": 1440.18,
+   "tune": 785.13,
+   "default_held": 639.32,
+   "held": 888.45,
+   "starts_beat": 6,
+   "folds_beat": 2,
+   "folds": [
+    443.36,
+    330.62,
+    686.99,
+    237.3
+   ],
+   "pass": false
+  },
+  {
+   "check": "shifted flag",
+   "shift": 15963,
+   "default_tune": 1440.18,
+   "tune": 1052.74,
+   "default_held": 639.32,
+   "held": 518.48,
+   "starts_beat": 0,
+   "folds_beat": 1,
+   "folds": [
+    428.23,
+    325.74,
+    272.71,
+    206.39
+   ],
+   "pass": false
+  },
+  {
+   "check": "shifted flag",
+   "shift": 18096,
+   "default_tune": 1440.18,
+   "tune": 1631.74,
+   "default_held": 639.32,
+   "held": 450.72,
+   "starts_beat": 0,
+   "folds_beat": 3,
+   "folds": [
+    543.45,
+    547.33,
+    210.91,
+    280.33
+   ],
+   "pass": false
+  },
+  {
+   "check": "shifted flag",
+   "shift": 6228,
+   "default_tune": 1440.18,
+   "tune": 1600.83,
+   "default_held": 639.32,
+   "held": 485.49,
+   "starts_beat": 0,
+   "folds_beat": 1,
+   "folds": [
+    480.51,
+    517.27,
+    305.26,
+    146.34
+   ],
+   "pass": false
+  },
+  {
+   "check": "shifted flag",
+   "shift": 7291,
+   "default_tune": 1440.18,
+   "tune": 1180.04,
+   "default_held": 639.32,
+   "held": 670.67,
+   "starts_beat": 5,
+   "folds_beat": 1,
+   "folds": [
+    348.38,
+    449.99,
+    411.91,
+    187.76
+   ],
+   "pass": false
+  },
+  {
+   "check": "shifted flag",
+   "shift": 16745,
+   "default_tune": 1440.18,
+   "tune": 803.81,
+   "default_held": 639.32,
+   "held": 521.48,
+   "starts_beat": 0,
+   "folds_beat": 1,
+   "folds": [
+    321.64,
+    211.95,
+    386.72,
+    204.65
+   ],
+   "pass": false
+  },
+  {
+   "check": "shifted flag",
+   "shift": 9183,
+   "default_tune": 1440.18,
+   "tune": 1039.3,
+   "default_held": 639.32,
+   "held": 554.52,
+   "starts_beat": 1,
+   "folds_beat": 1,
+   "folds": [
+    527.87,
+    379.25,
+    319.67,
+    248.78
+   ],
+   "pass": false
+  },
+  {
+   "check": "shifted flag",
+   "shift": 6635,
+   "default_tune": 1440.18,
+   "tune": 605.73,
+   "default_held": 639.32,
+   "held": 487.17,
+   "starts_beat": 0,
+   "folds_beat": 1,
+   "folds": [
+    289.99,
+    301.3,
+    446.28,
+    80.5
+   ],
+   "pass": false
+  },
+  {
+   "check": "shifted flag",
+   "shift": 16044,
+   "default_tune": 1440.18,
+   "tune": 1315.24,
+   "default_held": 639.32,
+   "held": 519.0,
+   "starts_beat": 0,
+   "folds_beat": 1,
+   "folds": [
+    474.44,
+    352.31,
+    300.46,
+    210.38
+   ],
+   "pass": false
+  },
+  {
+   "check": "shifted flag",
+   "shift": 6360,
+   "default_tune": 1440.18,
+   "tune": 826.94,
+   "default_held": 639.32,
+   "held": 799.27,
+   "starts_beat": 5,
+   "folds_beat": 2,
+   "folds": [
+    426.53,
+    301.32,
+    562.7,
+    187.95
+   ],
+   "pass": false
+  },
+  {
+   "check": "shifted flag",
+   "shift": 8943,
+   "default_tune": 1440.18,
+   "tune": 1078.41,
+   "default_held": 639.32,
+   "held": 368.89,
+   "starts_beat": 0,
+   "folds_beat": 0,
+   "folds": [
+    467.88,
+    309.48,
+    270.42,
+    83.36
+   ],
+   "pass": false
+  },
+  {
+   "check": "shifted flag",
+   "shift": 12924,
+   "default_tune": 1440.18,
+   "tune": 1725.87,
+   "default_held": 639.32,
+   "held": 759.53,
+   "starts_beat": 2,
+   "folds_beat": 2,
+   "folds": [
+    457.71,
+    524.1,
+    664.18,
+    28.25
+   ],
+   "pass": false
+  },
+  {
+   "check": "shifted flag",
+   "shift": 11325,
+   "default_tune": 1440.18,
+   "tune": 1078.76,
+   "default_held": 639.32,
+   "held": 805.67,
+   "starts_beat": 6,
+   "folds_beat": 2,
+   "folds": [
+    200.89,
+    386.44,
+    494.59,
+    344.23
+   ],
+   "pass": false
+  },
+  {
+   "check": "shifted flag",
+   "shift": 3454,
+   "default_tune": 1440.18,
+   "tune": 1379.25,
+   "default_held": 639.32,
+   "held": 631.31,
+   "starts_beat": 4,
+   "folds_beat": 1,
+   "folds": [
+    574.69,
+    345.27,
+    369.88,
+    173.34
+   ],
+   "pass": false
+  },
+  {
+   "check": "shifted flag",
+   "shift": 2467,
+   "default_tune": 1440.18,
+   "tune": 1240.01,
+   "default_held": 639.32,
+   "held": 622.31,
+   "starts_beat": 0,
+   "folds_beat": 2,
+   "folds": [
+    415.56,
+    490.3,
+    440.91,
+    129.13
+   ],
+   "pass": false
+  },
+  {
+   "check": "shifted flag",
+   "shift": 16687,
+   "default_tune": 1440.18,
+   "tune": 1369.8,
+   "default_held": 639.32,
+   "held": 448.43,
+   "starts_beat": 0,
+   "folds_beat": 0,
+   "folds": [
+    240.37,
+    419.15,
+    275.05,
+    154.39
+   ],
+   "pass": false
+  },
+  {
+   "check": "shifted flag",
+   "shift": 14785,
+   "default_tune": 1440.18,
+   "tune": 1383.59,
+   "default_held": 639.32,
+   "held": 729.04,
+   "starts_beat": 5,
+   "folds_beat": 2,
+   "folds": [
+    460.75,
+    452.35,
+    537.01,
+    195.98
+   ],
+   "pass": false
+  },
+  {
+   "check": "shifted flag",
+   "shift": 16217,
+   "default_tune": 1440.18,
+   "tune": 797.03,
+   "default_held": 639.32,
+   "held": 601.37,
+   "starts_beat": 0,
+   "folds_beat": 2,
+   "folds": [
+    442.11,
+    453.83,
+    446.07,
+    241.7
+   ],
+   "pass": false
+  },
+  {
+   "check": "shifted flag",
+   "shift": 11131,
+   "default_tune": 1440.18,
+   "tune": 825.97,
+   "default_held": 639.32,
+   "held": 517.18,
+   "starts_beat": 0,
+   "folds_beat": 1,
+   "folds": [
+    432.48,
+    441.6,
+    317.19,
+    210.44
+   ],
+   "pass": false
+  },
+  {
+   "check": "shifted flag",
+   "shift": 15872,
+   "default_tune": 1440.18,
+   "tune": 853.6,
+   "default_held": 639.32,
+   "held": 564.54,
+   "starts_beat": 2,
+   "folds_beat": 1,
+   "folds": [
+    161.74,
+    330.77,
+    289.14,
+    211.08
+   ],
+   "pass": false
+  },
+  {
+   "check": "shifted flag",
+   "shift": 7594,
+   "default_tune": 1440.18,
+   "tune": 1052.84,
+   "default_held": 639.32,
+   "held": 497.04,
+   "starts_beat": 0,
+   "folds_beat": 0,
+   "folds": [
+    431.44,
+    326.62,
+    339.62,
+    117.98
+   ],
+   "pass": false
+  },
+  {
+   "check": "shifted flag",
+   "shift": 9681,
+   "default_tune": 1440.18,
+   "tune": 538.11,
+   "default_held": 639.32,
+   "held": 520.08,
+   "starts_beat": 0,
+   "folds_beat": 0,
+   "folds": [
+    531.13,
+    373.15,
+    374.78,
+    137.21
+   ],
+   "pass": false
+  },
+  {
+   "check": "shifted flag",
+   "shift": 15378,
+   "default_tune": 1440.18,
+   "tune": 609.17,
+   "default_held": 639.32,
+   "held": 472.93,
+   "starts_beat": 0,
+   "folds_beat": 0,
+   "folds": [
+    444.77,
+    273.67,
+    303.11,
+    179.82
+   ],
+   "pass": false
+  },
+  {
+   "check": "shifted flag",
+   "shift": 4102,
+   "default_tune": 1440.18,
+   "tune": 842.07,
+   "default_held": 639.32,
+   "held": 523.67,
+   "starts_beat": 0,
+   "folds_beat": 0,
+   "folds": [
+    417.82,
+    313.45,
+    328.39,
+    180.68
+   ],
+   "pass": false
+  },
+  {
+   "check": "shifted flag",
+   "shift": 7144,
+   "default_tune": 1440.18,
+   "tune": 1373.83,
+   "default_held": 639.32,
+   "held": 606.94,
+   "starts_beat": 0,
+   "folds_beat": 0,
+   "folds": [
+    428.73,
+    375.53,
+    369.28,
+    179.48
+   ],
+   "pass": false
+  },
+  {
+   "check": "shifted flag",
+   "shift": 4111,
+   "default_tune": 1440.18,
+   "tune": 1343.63,
+   "default_held": 639.32,
+   "held": 522.2,
+   "starts_beat": 3,
+   "folds_beat": 2,
+   "folds": [
+    636.56,
+    400.83,
+    277.97,
+    271.19
+   ],
+   "pass": false
+  },
+  {
+   "check": "shifted flag",
+   "shift": 9694,
+   "default_tune": 1440.18,
+   "tune": 1063.97,
+   "default_held": 639.32,
+   "held": 581.06,
+   "starts_beat": 0,
+   "folds_beat": 0,
+   "folds": [
+    310.23,
+    460.91,
+    404.59,
+    159.4
+   ],
+   "pass": false
+  },
+  {
+   "check": "shifted flag",
+   "shift": 18576,
+   "default_tune": 1440.18,
+   "tune": 1086.89,
+   "default_held": 639.32,
+   "held": 552.2,
+   "starts_beat": 0,
+   "folds_beat": 1,
+   "folds": [
+    318.44,
+    341.95,
+    385.59,
+    225.72
+   ],
+   "pass": false
+  },
+  {
+   "check": "shifted flag",
+   "shift": 4274,
+   "default_tune": 1440.18,
+   "tune": 956.59,
+   "default_held": 639.32,
+   "held": 618.29,
+   "starts_beat": 0,
+   "folds_beat": 1,
+   "folds": [
+    521.53,
+    318.91,
+    456.42,
+    135.51
+   ],
+   "pass": false
+  },
+  {
+   "check": "shifted flag",
+   "shift": 8504,
+   "default_tune": 1440.18,
+   "tune": 1016.9,
+   "default_held": 639.32,
+   "held": 621.28,
+   "starts_beat": 4,
+   "folds_beat": 1,
+   "folds": [
+    216.73,
+    468.12,
+    330.89,
+    320.03
+   ],
+   "pass": false
+  },
+  {
+   "check": "shifted flag",
+   "shift": 8840,
+   "default_tune": 1440.18,
+   "tune": 950.39,
+   "default_held": 639.32,
+   "held": 515.81,
+   "starts_beat": 0,
+   "folds_beat": 1,
+   "folds": [
+    149.68,
+    362.6,
+    317.41,
+    242.63
+   ],
+   "pass": false
+  },
+  {
+   "check": "shifted flag",
+   "shift": 17336,
+   "default_tune": 1440.18,
+   "tune": 1007.78,
+   "default_held": 639.32,
+   "held": 509.41,
+   "starts_beat": 2,
+   "folds_beat": 0,
+   "folds": [
+    289.44,
+    385.78,
+    328.53,
+    173.44
+   ],
+   "pass": false
+  },
+  {
+   "check": "shifted flag",
+   "shift": 5452,
+   "default_tune": 1440.18,
+   "tune": 553.8,
+   "default_held": 639.32,
+   "held": 488.08,
+   "starts_beat": 0,
+   "folds_beat": 0,
+   "folds": [
+    318.39,
+    223.29,
+    302.39,
+    138.43
+   ],
+   "pass": false
+  },
+  {
+   "check": "shifted flag",
+   "shift": 10522,
+   "default_tune": 1440.18,
+   "tune": 1755.19,
+   "default_held": 639.32,
+   "held": 593.73,
+   "starts_beat": 4,
+   "folds_beat": 1,
+   "folds": [
+    378.16,
+    474.42,
+    332.27,
+    356.08
+   ],
+   "pass": false
+  },
+  {
+   "check": "shifted flag",
+   "shift": 6450,
+   "default_tune": 1440.18,
+   "tune": 1484.37,
+   "default_held": 639.32,
+   "held": 489.95,
+   "starts_beat": 0,
+   "folds_beat": 0,
+   "folds": [
+    376.02,
+    266.74,
+    313.26,
+    147.02
+   ],
+   "pass": false
+  }
+ ]
+}
