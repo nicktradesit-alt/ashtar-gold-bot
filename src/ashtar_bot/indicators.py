@@ -251,6 +251,33 @@ def hypertrend(
     return HyperTrend(average, upper, lower, direction, hide)
 
 
+def laguerre_rsi(close: FloatArray, gamma: float) -> FloatArray:
+    """Ehlers Laguerre RSI after each bar closes, from 0 to 1.
+
+    The filter is seeded with the first close; the value is 0.5 until the price first moves. The value
+    at index i uses bars up to and including i only.
+    """
+
+    out = np.full(int(close.shape[0]), 0.5, dtype=np.float64)
+    if out.shape[0] == 0:
+        return out
+    l0 = l1 = l2 = l3 = float(close[0])
+    for i, price in enumerate(close.tolist()):
+        p0, p1, p2 = l0, l1, l2
+        l0 = (1 - gamma) * price + gamma * l0
+        l1 = -gamma * l0 + p0 + gamma * l1
+        l2 = -gamma * l1 + p1 + gamma * l2
+        l3 = -gamma * l2 + p2 + gamma * l3
+        diffs = (l0 - l1, l1 - l2, l2 - l3)
+        up = sum(d for d in diffs if d > 0)
+        total = sum(abs(d) for d in diffs)
+        if total > 1e-9:
+            out[i] = up / total
+        elif i:
+            out[i] = out[i - 1]
+    return out
+
+
 def apply_signal_filters(
     buy: BoolArray,
     sell: BoolArray,
