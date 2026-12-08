@@ -251,6 +251,29 @@ def hypertrend(
     return HyperTrend(average, upper, lower, direction, hide)
 
 
+def variance_ratio(close: FloatArray, n: int, q: int) -> FloatArray:
+    """Variance of q-bar log returns over q times the variance of 1-bar log returns.
+
+    Uses the last n one-bar returns ending at each bar (overlapping q-bar sums, mean removed, no
+    small-sample correction). Above 1 means moves tended to persist, below 1 that they tended to
+    reverse. NaN until n returns exist. The value at index i uses closes up to index i only.
+    """
+
+    if not 1 < q < n:
+        raise ValueError("variance_ratio needs 1 < q < n")
+    out = np.full(close.shape[0], np.nan)
+    if close.shape[0] <= n:
+        return out
+    returns = np.diff(np.log(close))
+    windows = np.lib.stride_tricks.sliding_window_view(returns, n)
+    windows = windows - windows.mean(axis=1, keepdims=True)
+    cumulative = np.concatenate([np.zeros((windows.shape[0], 1)), np.cumsum(windows, axis=1)], axis=1)
+    sums = cumulative[:, q:] - cumulative[:, :-q]
+    one_bar = (windows * windows).mean(axis=1)
+    out[n:] = np.divide((sums * sums).mean(axis=1), q * one_bar, out=np.ones_like(one_bar), where=one_bar > 0)
+    return out
+
+
 def apply_signal_filters(
     buy: BoolArray,
     sell: BoolArray,
