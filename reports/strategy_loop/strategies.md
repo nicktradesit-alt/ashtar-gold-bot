@@ -12,7 +12,11 @@ if it beats the default bot on tune, held-out, >=5/7 starts and >=3/4 folds.
 
 | # | Name | Core idea | Status |
 |---|------|-----------|--------|
-| S1 | Keltner squeeze release (1h) | Volatility compression then expansion | Pine coded (pine/S1_keltner_squeeze.pine). First TradingView run had 0 trades: 98 releases and 19 signals were found but sizing floored to 0 oz on a $2k account. Fixed to fractional oz (2 dp). Re-run pending |
+| S1 | Keltner squeeze release (1h) | Volatility compression then expansion | Pine coded (pine/S1_keltner_squeeze.pine). First TradingView run had 0 trades: 98 releases and 19 signals were found but sizing floored to 0 oz on a $2k account. Fixed to fractional oz (2 dp). Repo engine R19: under 2 trades/month in all 27 settings, not viable |
+| S2 | Multi-touch level bounce (15m) | Clustered swing levels, sweep + reclaim/MSS | Backtested R19: FAILED (tune +$489, held-out -$575) |
+| S3 | Asian range London breakout | Session range breakout | Backtested R19: FAILED (held-out +$176 to +$527, below default) |
+| S4 | RSI(2) pullback in 1h trend | Short-term mean reversion with trend | Backtested R19: FAILED (held-out -$506) |
+| S5 | Intraday momentum (NY morning) | Time-series momentum | Backtested R19: FAILED (held-out -$122) |
 
 ## S1 - Keltner squeeze release (1h)
 
