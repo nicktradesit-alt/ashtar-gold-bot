@@ -25,10 +25,9 @@ jobs:
       - run: python scripts/check_mt5_api.py
 
   compile-ea-mq5:
-    # Best effort: install MT5 on the runner and compile the bridge EA with MetaEditor, so syntax
-    # errors show up here instead of on a customer's machine. Optional while it is being proven.
+    # Install MT5 on the runner and compile the bridge EA with MetaEditor, so syntax errors show up
+    # here instead of on a customer's machine. (No public MT4 compiler exists for CI.)
     runs-on: windows-latest
-    continue-on-error: true
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4

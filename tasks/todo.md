@@ -855,8 +855,8 @@ Claimed: Claude (claude/metatrader)
 - [x] MT4 (and MT5 on Mac) via the AshtarBridge EA and shared files; commands run at most once and expire.
 - [x] Gold symbol auto-detection for broker suffixes; settings `platform`, `mt5_*`, `mt_files_dir`; default MT5.
 - [x] App: Broker tab with MT5 / MT4 / TradeLocker, "Install bridge"; whole UI redone in black and white.
-- [x] Tests with a fake MT5 package and a fake EA; Windows CI checks the real package's names; best-effort
-      CI job compiles the .mq5 with MetaEditor.
+- [x] Tests with a fake MT5 package and a fake EA; Windows CI checks the real package names and
+      compiles AshtarBridge.mq5 with MetaEditor (0 errors, 0 warnings on Dec 12 2026).
 - [ ] Compile and run AshtarBridge.mq4 in a real MT4 (no MT4 compiler in CI).
 - [ ] First demo run on MT5 (Windows), MT5 (Mac, bridge) and MT4; compare the journal with MetaTrader history.
 - [ ] Tradovate: not built (owner: its API costs the customer money).
