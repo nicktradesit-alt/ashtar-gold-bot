@@ -1,0 +1,54 @@
+name: fetch-gold-history-resumable
+# Same as fetch-gold-history, but finished days are kept in the Actions cache even when a job runs out of
+# time, so re-running the workflow continues where it stopped. Real feed only.
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  year:
+    runs-on: ubuntu-latest
+    timeout-minutes: 175
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {tag: "2021", start: "2021-11-09", end: "2022-11-08"}
+          - {tag: "2022", start: "2022-11-09", end: "2023-11-08"}
+          - {tag: "2023", start: "2023-11-09", end: "2024-11-08"}
+          - {tag: "2024", start: "2024-11-09", end: "2025-11-08"}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install numpy
+      - uses: actions/cache/restore@v4
+        with:
+          path: data/dukascopy/m1_${{ matrix.tag }}_days
+          key: m1-${{ matrix.tag }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: m1-${{ matrix.tag }}-
+      - name: Download (resumes from cached days)
+        timeout-minutes: 150
+        continue-on-error: true
+        env: {DUKA_START: "${{ matrix.start }}", DUKA_END: "${{ matrix.end }}", DUKA_TAG: "${{ matrix.tag }}",
+              DUKA_WORKERS: "4", DUKA_ATTEMPTS: "6"}
+        run: for i in 1 2 3; do python scripts/download_dukascopy_m5_prior_year.py | tail -4; done
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: data/dukascopy/m1_${{ matrix.tag }}_days
+          key: m1-${{ matrix.tag }}-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Build the yearly file from what is cached
+        if: always()
+        env: {DUKA_START: "${{ matrix.start }}", DUKA_END: "${{ matrix.end }}", DUKA_TAG: "${{ matrix.tag }}",
+              DUKA_WORKERS: "1", DUKA_ATTEMPTS: "1"}
+        run: |
+          ls data/dukascopy/m1_${{ matrix.tag }}_days | wc -l
+          timeout 600 python scripts/download_dukascopy_m5_prior_year.py | tail -2 || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: m5-${{ matrix.tag }}
+          path: |
+            data/dukascopy/xauusd_m5_${{ matrix.tag }}_bidask.npz
+            data/dukascopy/xauusd_m5_${{ matrix.tag }}_bidask.meta.json
