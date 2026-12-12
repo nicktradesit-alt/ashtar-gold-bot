@@ -102,8 +102,10 @@ def test_release_schedule_is_utc_dst_aware_and_complete() -> None:
     assert stamp("2026-01-13T13:30:00") in high  # CPI 08:30 EST
     assert stamp("2026-06-17T18:00:00") in high  # FOMC statement 14:00 EDT
     assert stamp("2025-12-10T19:00:00") in high  # FOMC statement 14:00 EST
-    assert stamp("2026-11-12T13:30:00") not in every  # after the backtest window
-    assert load_release_times(("FOMC",)).__len__() == 8
+    assert stamp("2027-01-13T13:30:00") in high  # CPI Dec 2026, BLS 2027 schedule
+    assert stamp("2027-06-09T18:00:00") in high  # FOMC 14:00 EDT, Fed 2027 calendar
+    assert stamp("2028-01-01T00:00:00") > every[-1]  # file ends in 2027
+    assert load_release_times(("FOMC",)).__len__() == 17
     with pytest.raises(ValueError):
         load_release_times(("GDP",))
     assert set(HIGH_IMPACT) < set(ALL_KINDS)
