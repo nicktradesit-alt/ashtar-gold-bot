@@ -24,23 +24,28 @@ if _spec is None or _spec.loader is None:
 _base = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_base)
 
-START = datetime(2024, 11, 9, tzinfo=UTC)
-END = datetime(2025, 11, 8, tzinfo=UTC)
+import os
+
+START = datetime.fromisoformat(os.environ.get("DUKA_START", "2024-11-09")).replace(tzinfo=UTC)
+END = datetime.fromisoformat(os.environ.get("DUKA_END", "2025-11-08")).replace(tzinfo=UTC)
+TAG = os.environ.get("DUKA_TAG", "2024")
+WORKERS = int(os.environ.get("DUKA_WORKERS", "8"))
+ATTEMPTS = int(os.environ.get("DUKA_ATTEMPTS", "3"))
 OUT = Path("data/dukascopy")
-CACHE = OUT / "m1_2024_days"
+CACHE = OUT / f"m1_{TAG}_days"
 
 
 def _retry(day: datetime, side: str) -> tuple[str | None, list[tuple[int, float, float, float, float]]]:
-    delay = 0.4
+    delay = 0.4 if ATTEMPTS <= 3 else 3.0
     last = "not tried"
     rows: list[tuple[int, float, float, float, float]] = []
-    for _attempt in range(3):
+    for _attempt in range(ATTEMPTS):
         _day, _side, error, rows = _base._fetch(day, side)
         if error is None:
             return None, rows
         last = error
         time.sleep(delay)
-        delay *= 2
+        delay = min(delay * 2, 60.0)
     return last, rows
 
 
@@ -82,7 +87,7 @@ def main() -> None:
     print(f"cached {len(cached)} fetching {len(jobs)}", flush=True)
     errors: list[str] = []
     if jobs:
-        with ThreadPoolExecutor(max_workers=8) as pool:
+        with ThreadPoolExecutor(max_workers=WORKERS) as pool:
             futures = {pool.submit(_retry, day, side): (day, side) for day, side in jobs}
             done = 0
             for future in as_completed(futures):
@@ -156,12 +161,12 @@ def main() -> None:
         "synthetic_fill": False,
     }
     np.savez_compressed(
-        OUT / "xauusd_m5_2024_bidask.npz",
+        OUT / f"xauusd_m5_{TAG}_bidask.npz",
         time=np.array(m5_time, dtype=np.int64),
         bid=np.array(bid_ohlc, dtype=np.float64),
         ask=np.array(ask_ohlc, dtype=np.float64),
     )
-    (OUT / "xauusd_m5_2024_bidask.meta.json").write_text(json.dumps(meta))
+    (OUT / f"xauusd_m5_{TAG}_bidask.meta.json").write_text(json.dumps(meta))
     print(json.dumps({"m5_bars": len(m5_time), "errors": len(errors), "unexpected_gaps": len(unexpected)}), flush=True)
 
 

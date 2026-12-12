@@ -1,0 +1,49 @@
+name: fetch-gold-history
+# Owner-approved (Dec 12 2026): download 4 more years of Dukascopy XAUUSD bid/ask (Nov 2021 - Nov 2025)
+# with the repo's own downloader, and push them to a data branch for review. Real feed only.
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  year:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {tag: "2021", start: "2021-11-09", end: "2022-11-08"}
+          - {tag: "2022", start: "2022-11-09", end: "2023-11-08"}
+          - {tag: "2023", start: "2023-11-09", end: "2024-11-08"}
+          - {tag: "2024", start: "2024-11-09", end: "2025-11-08"}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install numpy
+      - name: Download (three passes so failed days are retried)
+        env: {DUKA_START: "${{ matrix.start }}", DUKA_END: "${{ matrix.end }}", DUKA_TAG: "${{ matrix.tag }}",
+              DUKA_WORKERS: "6", DUKA_ATTEMPTS: "6"}
+        run: for i in 1 2 3; do python scripts/download_dukascopy_m5_prior_year.py | tail -6; done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: m5-${{ matrix.tag }}
+          path: |
+            data/dukascopy/xauusd_m5_${{ matrix.tag }}_bidask.npz
+            data/dukascopy/xauusd_m5_${{ matrix.tag }}_bidask.meta.json
+  commit:
+    needs: year
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {path: dl}
+      - run: |
+          mkdir -p data/dukascopy && cp dl/*/* data/dukascopy/ && ls -la data/dukascopy
+          git config user.name "ashtar-data" && git config user.email "actions@users.noreply.github.com"
+          git checkout -b data/gold-history-${GITHUB_RUN_ID}
+          git add -f data/dukascopy/xauusd_m5_20*_bidask.*
+          git commit -m "Data: Dukascopy XAUUSD M5 bid/ask Nov 2021 - Nov 2025 (fetch-gold-history run ${GITHUB_RUN_ID})"
+          git push origin HEAD
