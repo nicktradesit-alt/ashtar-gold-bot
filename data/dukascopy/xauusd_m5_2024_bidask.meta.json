@@ -1,0 +1,1 @@
+{"source": "https://datafeed.dukascopy.com/datafeed/XAUUSD", "instrument": "XAUUSD", "start": "2024-11-09T00:00:00+00:00", "end": "2025-11-08T00:00:00+00:00", "m5_bars": 105120, "incomplete_m5_buckets_dropped": 0, "download_errors": [], "unexpected_gaps": [], "unexpected_gap_count": 0, "prices_are_real_feed": true, "synthetic_fill": false}
