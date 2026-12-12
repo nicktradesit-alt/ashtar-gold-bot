@@ -17,7 +17,7 @@ from ashtar_bot.live_trader import Journal, LiveState, Trader
 from ashtar_bot.risk import InstrumentSpec
 from ashtar_bot.tl_client import Credentials
 from ashtar_bot.tl_reader import MarketInstrument
-from ashtar_bot.tl_trade import TradeClient
+from ashtar_bot.tl_trade import TradeClient, TradeLockerBroker
 
 NOW = datetime(2026, 12, 7, 15, 3, tzinfo=UTC)
 POS_COLS = ["id", "tradableInstrumentId", "routeId", "side", "qty", "avgPrice", "stopLossId", "takeProfitId"]
@@ -81,9 +81,10 @@ def make_trader(tmp_path: Path, broker: FakeBroker, settings: cfg.TradingSetting
     client.login()
     client.select_account("2")
     gold = MarketInstrument("13660", "XAUUSD", "1", "2", None, "CFD")
+    tl = TradeLockerBroker(client, "1937926", gold, spec(),
+                           {"positionsConfig": tuple(POS_COLS), "accountDetailsConfig": tuple(STATE_COLS)})
     return Trader(
-        client=client, account_id="1937926", instrument=gold, spec=spec(),
-        columns={"positionsConfig": tuple(POS_COLS), "accountDetailsConfig": tuple(STATE_COLS)},
+        broker=tl,
         settings=settings or cfg.TradingSettings(), state=LiveState(), journal=Journal(tmp_path),
         clock=lambda: NOW, sleep=lambda _s: None, state_path=tmp_path / "state.json", kill_path=tmp_path / "KILL",
     )
@@ -93,7 +94,7 @@ def make_trader(tmp_path: Path, broker: FakeBroker, settings: cfg.TradingSetting
 def signal(monkeypatch: pytest.MonkeyPatch) -> Signal:
     sig = Signal("buy", 4000.0, 20.0, 20.0, False, NOW.replace(minute=0))
     monkeypatch.setattr(live_trader, "decide_15m", lambda *a, **k: sig)
-    monkeypatch.setattr(live_trader, "fetch_quote", lambda *a, **k: type("Q", (), {
+    monkeypatch.setattr(TradeLockerBroker, "quote", lambda *a, **k: type("Q", (), {
         "bid": 3999.7, "ask": 4000.0, "age": lambda self, now: timedelta(0)})())
     monkeypatch.setattr(Trader, "_bars_15m", lambda self, now: (np.zeros(1), np.zeros((1, 4))))
     return sig
@@ -214,7 +215,7 @@ def test_kill_switch_closes_and_halts(tmp_path: Path, signal: Signal) -> None:
 def test_counter_trend_and_soft_throttle_cut_size(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     sig = Signal("sell", 4000.0, 20.0, 20.0, True, NOW)
     monkeypatch.setattr(live_trader, "decide_15m", lambda *a, **k: sig)
-    monkeypatch.setattr(live_trader, "fetch_quote", lambda *a, **k: type("Q", (), {
+    monkeypatch.setattr(TradeLockerBroker, "quote", lambda *a, **k: type("Q", (), {
         "bid": 4000.0, "ask": 4000.3, "age": lambda self, now: timedelta(0)})())
     monkeypatch.setattr(Trader, "_bars_15m", lambda self, now: (np.zeros(1), np.zeros((1, 4))))
     broker = FakeBroker()
@@ -234,7 +235,7 @@ def test_connect_builds_a_trader_from_broker_data_and_checks_mode(monkeypatch: p
     monkeypatch.setenv("TL_EMAIL", "e")
     monkeypatch.setenv("TL_PASSWORD", "p")
     monkeypatch.setenv("TL_SERVER", "s")
-    trader = connect(cfg.TradingSettings(), Broker(healthy_routes()))
+    trader = connect(cfg.TradingSettings(platform="tradelocker"), Broker(healthy_routes()))
     assert trader.account_id == "77" and trader.spec.route_id == "452" and trader.spec.lot_size == 100
     with pytest.raises(ValueError, match="mode is live"):
-        connect(cfg.TradingSettings(mode="live"), Broker(healthy_routes()))
+        connect(cfg.TradingSettings(platform="tradelocker", mode="live"), Broker(healthy_routes()))

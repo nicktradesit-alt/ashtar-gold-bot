@@ -20,6 +20,7 @@ from pathlib import Path
 
 from ashtar_bot import licensing, secrets_store
 from ashtar_bot import settings as cfg
+from ashtar_bot.broker_api import BrokerError
 from ashtar_bot.live_trader import KILL_PATH, RUNTIME, LiveState, Trader
 from ashtar_bot.tl_client import AuthLost, Credentials, ReadClient, UpstreamError
 from ashtar_bot.tl_reader import DataRefused
@@ -76,7 +77,8 @@ class AppService:
             "status": self.trader.last_status if self.trader else "",
             "error": self.error,
             "equity": self.trader.last_equity if self.trader else None,
-            "symbol": self.trader.instrument.name if self.trader else "",
+            "symbol": self.trader.broker.symbol if self.trader else "",
+            "platform": settings.platform,
             "signed_in": self.creds is not None,
             "keychain": secrets_store.available(),
             "settings": asdict(settings),
@@ -104,7 +106,9 @@ class AppService:
         return rows[-limit:][::-1]
 
     # ---------------------------------------------------------------- actions
-    def sign_in(self, email: str, password: str, server: str, remember: bool) -> dict:
+    def sign_in(self, email: str, password: str, server: str, remember: bool, platform: str = "tradelocker") -> dict:
+        if platform in ("mt5", "mt4"):
+            return self._sign_in_metatrader(platform, email.strip(), password, server.strip(), remember)
         creds = Credentials(email.strip(), password, server.strip())
         client = ReadClient("https://demo.tradelocker.com", creds)
         try:
@@ -124,6 +128,41 @@ class AppService:
         accounts = [{k: r.get(k) for k in ("id", "accNum", "currency", "status", "name")}
                     for r in rows if isinstance(r, dict)]
         return {"ok": True, "accounts": accounts, "remembered": remembered}
+
+    def _sign_in_metatrader(self, platform: str, login: str, password: str, server: str, remember: bool) -> dict:
+        """MT5: optional account number/password/server (else the open terminal's login). MT4: the EA."""
+
+        try:
+            changes = {"platform": platform}
+            if platform == "mt5":
+                changes |= {"mt5_login": login, "mt5_server": server}
+            settings = cfg.update(cfg.load(), changes)
+        except cfg.SettingsError as exc:
+            return {"ok": False, "error": str(exc)}
+        creds = Credentials(login, password, server) if platform == "mt5" and login and password else None
+        try:
+            trader = connect(settings, credentials=creds)
+        except (AuthLost, UpstreamError, DataRefused, ValueError, BrokerError) as exc:
+            return {"ok": False, "error": f"Could not connect: {exc}"}
+        cfg.save(settings)
+        self.creds = creds
+        remembered = secrets_store.save(creds) if (remember and creds is not None) else False
+        b = trader.broker
+        accounts = [{"id": b.account_id, "accNum": "", "currency": b.spec.account_currency, "status": "ACTIVE",
+                     "name": f"{platform.upper()} {b.symbol}"}]
+        return {"ok": True, "accounts": accounts, "remembered": remembered, "platform": platform}
+
+    def install_ea(self) -> dict:
+        from ashtar_bot.mt_bridge import install_ea
+
+        try:
+            copied = install_ea()
+        except OSError as exc:
+            return {"ok": False, "error": f"Could not copy the bridge: {exc}"}
+        if not copied:
+            return {"ok": False, "error": "No MetaTrader installation found on this computer. Install MetaTrader "
+                                          "first, or copy the AshtarBridge file by hand (see the guide)."}
+        return {"ok": True, "count": len(copied)}
 
     def sign_out(self) -> dict:
         self.stop()
@@ -147,17 +186,17 @@ class AppService:
                 return {"ok": False, "error": "Read and accept the risk disclosure first."}
             if not self.license().allows_trading:
                 return {"ok": False, "error": "Enter a valid license key first."}
-            if self.creds is None:
-                return {"ok": False, "error": "Sign in to your broker first."}
             try:
                 settings = cfg.load()
             except cfg.SettingsError as exc:
                 return {"ok": False, "error": str(exc)}
+            if self.creds is None and settings.platform == "tradelocker":
+                return {"ok": False, "error": "Sign in to your broker first."}
             if settings.mode == "live" and phrase != LIVE_PHRASE:
                 return {"ok": False, "error": f'Live mode: type exactly "{LIVE_PHRASE}" to start.'}
             try:
                 self.trader = connect(settings, credentials=self.creds)
-            except (AuthLost, UpstreamError, DataRefused, ValueError) as exc:
+            except (AuthLost, UpstreamError, DataRefused, ValueError, BrokerError) as exc:
                 return {"ok": False, "error": f"Could not start: {exc}"}
             self.error = ""
             self.stop_event.clear()
@@ -256,8 +295,10 @@ def make_handler(service: AppService, token: str) -> type[BaseHTTPRequestHandler
                 return self._json({"ok": False, "error": "bad request"}, 400)
             routes = {
                 "/api/sign-in": lambda: service.sign_in(str(body.get("email", "")), str(body.get("password", "")),
-                                                        str(body.get("server", "")), bool(body.get("remember"))),
+                                                        str(body.get("server", "")), bool(body.get("remember")),
+                                                        str(body.get("platform", "tradelocker"))),
                 "/api/sign-out": service.sign_out,
+                "/api/install-ea": service.install_ea,
                 "/api/settings": lambda: service.save_settings(dict(body.get("changes", {}))),
                 "/api/start": lambda: service.start(str(body.get("phrase", ""))),
                 "/api/stop": service.stop,

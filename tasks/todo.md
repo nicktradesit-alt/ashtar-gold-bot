@@ -845,3 +845,18 @@ Claimed: Grok (grok/more-trades-r1)
 **Dependencies:** none
 **Files likely touched:** `src/ashtar_bot/historical_backtest.py`, `tests/test_min_lot_tolerance.py`, `reports/more_trades_r1/*`, `reports/profit_rate_log.md`, `reports/refinement_log.md`, `tasks/todo.md`
 **Estimated scope:** M
+
+## Task T3: MetaTrader 5 / MetaTrader 4 trading and the black-and-white app (owner, Dec 12 2026)
+Claimed: Claude (claude/metatrader)
+
+- [x] `broker_api.Broker` interface; `Trader` drives any platform; TradeLocker moved behind `TradeLockerBroker`.
+- [x] MT5 via the official MetaTrader5 package (Windows): spec from `symbol_info`, server time -> UTC, `order_check`
+      then one `order_send`, magic number, filling mode from the symbol.
+- [x] MT4 (and MT5 on Mac) via the AshtarBridge EA and shared files; commands run at most once and expire.
+- [x] Gold symbol auto-detection for broker suffixes; settings `platform`, `mt5_*`, `mt_files_dir`; default MT5.
+- [x] App: Broker tab with MT5 / MT4 / TradeLocker, "Install bridge"; whole UI redone in black and white.
+- [x] Tests with a fake MT5 package and a fake EA; Windows CI checks the real package names and
+      compiles AshtarBridge.mq5 with MetaEditor (0 errors, 0 warnings on Dec 12 2026).
+- [ ] Compile and run AshtarBridge.mq4 in a real MT4 (no MT4 compiler in CI).
+- [ ] First demo run on MT5 (Windows), MT5 (Mac, bridge) and MT4; compare the journal with MetaTrader history.
+- [ ] Tradovate: not built (owner: its API costs the customer money).

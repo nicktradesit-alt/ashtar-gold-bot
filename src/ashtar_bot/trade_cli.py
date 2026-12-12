@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import logging
+import os
 import sys
 from dataclasses import asdict
 from datetime import UTC, datetime
@@ -12,10 +13,11 @@ from decimal import Decimal
 from typing import TextIO
 
 from ashtar_bot import settings as cfg
+from ashtar_bot.broker_api import BrokerError
 from ashtar_bot.live_trader import KILL_PATH, STATE_PATH, LiveState, Trader
 from ashtar_bot.tl_client import AuthLost, Credentials, Transport, UpstreamError
 from ashtar_bot.tl_reader import DataRefused, find_instrument, parse_config, parse_market_spec, parse_quote
-from ashtar_bot.tl_trade import TradeClient
+from ashtar_bot.tl_trade import TradeClient, TradeLockerBroker
 
 LIVE_PHRASE = "I ACCEPT REAL MONEY RISK"
 
@@ -45,7 +47,7 @@ def run(args: argparse.Namespace, out: TextIO, transport: Transport | None = Non
     if args.command == "resume":
         state = LiveState.load()
         if state.pending:
-            out.write("An order was sent but never confirmed. Check your positions in TradeLocker first.\n"
+            out.write("An order was sent but never confirmed. Check your positions at the broker first.\n"
                       "Resuming clears the pending order record.\n")
         state.halted, state.pending, state.day_blocked = "", {}, ""
         state.save()
@@ -94,10 +96,11 @@ def _trade(args: argparse.Namespace, out: TextIO, transport: Transport | None) -
         out.write(w + "\n")
     try:
         trader = connect(settings, transport)
-    except (AuthLost, UpstreamError, DataRefused, ValueError) as exc:
+    except (AuthLost, UpstreamError, DataRefused, ValueError, BrokerError) as exc:
         out.write(f"Could not start trading: {exc}\n")
         return 2
-    out.write(f"Trading {trader.instrument.name} on account {trader.account_id} ({settings.mode}). "
+    out.write(f"Trading {trader.broker.symbol} on {trader.broker.platform} account {trader.account_id} "
+              f"({settings.mode}). "
               "Ctrl+C stops the program; open trades keep their stop and target at the broker.\n")
     try:
         trader.run(interval=args.interval)
@@ -111,7 +114,45 @@ def _trade(args: argparse.Namespace, out: TextIO, transport: Transport | None) -
 
 
 def connect(settings: cfg.TradingSettings, transport: Transport | None = None,
-            credentials: Credentials | None = None) -> Trader:
+            credentials: Credentials | None = None, mt5_module: object = None) -> Trader:
+    """Build the trader for the platform in settings (TradeLocker, MetaTrader 5 or MetaTrader 4)."""
+
+    live = settings.mode == "live"
+    state = LiveState.load()
+    if settings.platform == "mt4":
+        from ashtar_bot.mt_bridge import connect_bridge
+
+        broker = connect_bridge(platform="mt4", live=live, symbol=settings.symbol, files_dir=settings.mt_files_dir)
+        return Trader(broker=broker, settings=settings, state=state)
+    if settings.platform == "mt5":
+        return Trader(broker=_connect_mt5(settings, credentials, mt5_module), settings=settings, state=state)
+    return _connect_tradelocker(settings, transport, credentials)
+
+
+def _connect_mt5(settings: cfg.TradingSettings, credentials: Credentials | None, mt5_module: object):  # type: ignore[no-untyped-def]
+    from ashtar_bot import mt5_broker
+    from ashtar_bot.mt_bridge import connect_bridge
+
+    live = settings.mode == "live"
+    use_python = settings.mt5_connection == "python" or (
+        settings.mt5_connection == "auto" and (mt5_module is not None or sys.platform == "win32"))
+    if use_python:
+        try:
+            module = mt5_module or mt5_broker.load_module()
+        except BrokerError:
+            if settings.mt5_connection == "python":
+                raise
+            module = None
+        if module is not None:
+            password = credentials.password if credentials else os.environ.get("MT5_PASSWORD", "")
+            return mt5_broker.connect_mt5(live=live, symbol=settings.symbol, login=settings.mt5_login,
+                                          password=password, server=settings.mt5_server,
+                                          terminal_path=settings.mt5_terminal_path, mt5=module)
+    return connect_bridge(platform="mt5", live=live, symbol=settings.symbol, files_dir=settings.mt_files_dir)
+
+
+def _connect_tradelocker(settings: cfg.TradingSettings, transport: Transport | None,
+                         credentials: Credentials | None) -> Trader:
     live = settings.mode == "live"
     creds = credentials or Credentials.from_env()
     client = TradeClient("https://demo.tradelocker.com", creds, transport=transport, live=live)
@@ -141,5 +182,5 @@ def connect(settings: cfg.TradingSettings, transport: Transport | None = None,
     details = client.get(f"/trade/instruments/{gold.tradable_instrument_id}", {"routeId": gold.info_route_id})
     spec = parse_market_spec(details, gold, price=Decimal(str(quote.ask)), account_currency=currency,
                              source="tradelocker_instrument_details")
-    return Trader(client=client, account_id=account_id, instrument=gold, spec=spec, columns=config.columns,
-                  settings=settings, state=LiveState.load())
+    broker = TradeLockerBroker(client, account_id, gold, spec, config.columns)
+    return Trader(broker=broker, settings=settings, state=LiveState.load())

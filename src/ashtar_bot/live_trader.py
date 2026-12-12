@@ -1,6 +1,7 @@
 """The live trading loop: signals, sizing, orders, confirmation, risk halts, restart recovery.
 
-One position at a time on the chosen gold symbol, like the backtest. Every order carries its
+One position at a time on the chosen gold symbol, like the backtest, on any platform in
+`broker_api` (TradeLocker, MetaTrader 5, MetaTrader 4). Every order carries its
 stop and target at the broker, so the broker closes trades even if this program stops.
 
 Safety behaviour:
@@ -29,13 +30,12 @@ from pathlib import Path
 
 import numpy as np
 
+from ashtar_bot.broker_api import Broker, BrokerError, Position
 from ashtar_bot.live_signal import Signal, decide_15m
 from ashtar_bot.risk import InstrumentSpec, size_by_risk
 from ashtar_bot.settings import TradingSettings
 from ashtar_bot.tl_client import UpstreamError
-from ashtar_bot.tl_feed import fetch_closed_bars, fetch_quote
-from ashtar_bot.tl_reader import DataRefused, MarketInstrument, Quote
-from ashtar_bot.tl_trade import Position, TradeClient
+from ashtar_bot.tl_reader import DataRefused, Quote
 
 log = logging.getLogger(__name__)
 RUNTIME = Path("data/runtime")
@@ -93,11 +93,7 @@ def round_to_tick(price: float, tick: Decimal, *, up: bool) -> Decimal:
 
 @dataclass
 class Trader:
-    client: TradeClient
-    account_id: str
-    instrument: MarketInstrument
-    spec: InstrumentSpec
-    columns: dict[str, tuple[str, ...]]
+    broker: Broker
     settings: TradingSettings
     state: LiveState = field(default_factory=LiveState)
     journal: Journal = field(default_factory=Journal)
@@ -110,20 +106,24 @@ class Trader:
     last_status: str = ""
 
     # ---------------------------------------------------------------- helpers
+    @property
+    def account_id(self) -> str:
+        return self.broker.account_id
+
+    @property
+    def spec(self) -> InstrumentSpec:
+        return self.broker.spec
+
     def _positions(self) -> list[Position]:
-        mine = [
-            p for p in self.client.positions(self.account_id, list(self.columns["positionsConfig"]))
-            if p.instrument_id == str(self.instrument.tradable_instrument_id)
-        ]
-        return mine
+        return self.broker.positions()
 
     def _equity(self) -> Decimal:
-        return self.client.equity(self.account_id, list(self.columns["accountDetailsConfig"]))
+        return self.broker.equity()
 
     def _close_ours(self, why: str, positions: list[Position]) -> None:
         for p in positions:
             if p.id in self.state.open_positions:
-                outcome = self.client.close_position(p.id)
+                outcome = self.broker.close_position(p.id)
                 self.journal.write("close_requested", position=p.id, reason=why, outcome=outcome)
 
     def _halt(self, why: str, positions: list[Position], close: bool = True) -> None:
@@ -188,14 +188,12 @@ class Trader:
     def _bars_15m(self, now: datetime) -> tuple[np.ndarray, np.ndarray]:
         bar_open = int(now.timestamp()) // 900 * 900
         if self._bars is None or self._bars[2] != bar_open:
-            closed = fetch_closed_bars(self.client, self.instrument, "15m", now, lookback=timedelta(days=HISTORY_DAYS))
-            t = np.array([int(str(b["t"])) // 1000 for b in closed.bars], dtype=np.int64)
-            px = np.array([[float(str(b[k])) for k in ("o", "h", "l", "c")] for b in closed.bars])
+            t, px = self.broker.closed_bars_15m(now, HISTORY_DAYS)
             self._bars = (t, px, bar_open)
         return self._bars[0], self._bars[1]
 
     def _maybe_enter(self, now: datetime, equity: Decimal) -> str:
-        quote: Quote = fetch_quote(self.client, self.instrument, now)
+        quote: Quote = self.broker.quote(now)
         if quote.age(self.clock()) > MAX_QUOTE_AGE:
             return "stale_quote"
         t, px = self._bars_15m(now)
@@ -235,11 +233,7 @@ class Trader:
                 "counter_trend": sig.counter_trend, "bar": sig.bar_time.isoformat()}
         self.state.pending = plan
         self.state.save(self.state_path)  # saved before sending, so a crash can't forget it
-        result = self.client.place_market(
-            self.account_id, instrument_id=str(self.instrument.tradable_instrument_id),
-            route_id=str(self.instrument.trade_route_id), side=sig.side, lots=lots,
-            stop_loss=stop, take_profit=target,
-        )
+        result = self.broker.place_market(sig.side, lots, stop, target)
         self.journal.write("order_sent", outcome=result.outcome, order_id=result.order_id, detail=result.detail, **plan)
         if result.outcome == "rejected":
             self.state.pending = {}
@@ -281,13 +275,13 @@ class Trader:
     def run(self, interval: float = 2.0, should_stop: Callable[[], bool] = lambda: False) -> None:
         for w in self.settings.warnings():
             self.journal.write("settings_warning", text=w)
-        self.journal.write("started", mode=self.settings.mode, account=self.account_id,
-                           symbol=self.instrument.name, state=asdict(self.state))
+        self.journal.write("started", mode=self.settings.mode, platform=self.broker.platform,
+                           account=self.account_id, symbol=self.broker.symbol, state=asdict(self.state))
         last = ""
         while not should_stop():
             try:
                 status = self.step()
-            except (UpstreamError, DataRefused) as exc:
+            except (UpstreamError, DataRefused, BrokerError) as exc:
                 status = f"broker_error:{exc}"
             self.last_status = status
             if status != last:

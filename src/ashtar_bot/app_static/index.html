@@ -5,286 +5,293 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ASHTAR</title>
 <style>
-:root{--bg:#0B0B0C;--panel:#111412;--line:#1E2622;--line2:#24302A;--text:#EEF3F0;--muted:#9BA39E;--soft:#C9D1CC;--green:#34D399;--green2:#6EE7B7;--gbg:#0F1A14;--red:#E5735A;--redtxt:#FFB4A3;--redbg:#2A120D;--amber:#F2C14E}
+:root{--bg:#000;--panel:#0c0c0c;--panel2:#141414;--line:#1f1f1f;--line2:#2b2b2b;--text:#f5f5f7;--muted:#8a8a8e;--soft:#c7c7cc;--up:#30d158;--down:#ff453a;--amber:#ffd60a}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Inter,"Segoe UI",system-ui,-apple-system,sans-serif}
-a{color:var(--green)}
-h1,h2,h3{font-family:"Space Grotesk",Inter,system-ui,sans-serif;font-weight:600;margin:0}
-h1{font-size:28px}h2{font-size:18px;margin-bottom:12px}
-header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:14px 24px;border-bottom:1px solid var(--line)}
-.brand{display:flex;align-items:center;gap:10px;color:var(--green);font:700 20px "Space Grotesk",Inter,sans-serif;letter-spacing:.18em}
-.pill{display:inline-flex;align-items:center;gap:8px;padding:7px 13px;border:1px solid var(--line2);border-radius:999px;font-size:13px;color:var(--soft)}
-.dot{width:8px;height:8px;border-radius:50%;background:#6B675E}
-.dot.on{background:var(--green)}.dot.warn{background:var(--amber)}.dot.bad{background:var(--red)}
-.layout{display:flex;min-height:calc(100vh - 66px)}
-nav{width:220px;flex:none;padding:20px 12px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:4px}
-nav button{all:unset;cursor:pointer;padding:11px 14px;border-radius:10px;color:var(--soft);font-size:14px}
-nav button[aria-current="page"]{background:var(--gbg);color:var(--green);font-weight:600}
-nav button:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--green2);outline-offset:2px}
-main{flex:1;min-width:0;padding:26px;display:flex;flex-direction:column;gap:20px}
-.grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px}
-.card{padding:18px;background:var(--panel);border:1px solid var(--line);border-radius:14px}
-.label{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
-.big{margin-top:8px;font:600 26px "Space Grotesk",Inter,sans-serif}
-.sub{font-size:12px;color:var(--muted);margin-top:4px}
-.bar{height:6px;margin-top:10px;background:var(--line);border-radius:3px}.bar>div{height:6px;background:var(--green);border-radius:3px}
-.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.btn{min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line2);background:var(--panel);color:var(--text);font:600 14px Inter,sans-serif;cursor:pointer}
-.btn.primary{background:var(--green);border-color:var(--green);color:#0B0B0C}
-.btn.danger{background:var(--redbg);border-color:var(--red);color:var(--redtxt)}
-.btn:disabled{opacity:.45;cursor:not-allowed}
-label{display:block;font-size:14px;color:var(--soft);margin:10px 0 6px}
-input,select{width:100%;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line2);background:var(--bg);color:var(--text);font:15px Inter,sans-serif}
-input[type=checkbox]{width:18px;min-height:18px;accent-color:var(--green)}
-table{width:100%;border-collapse:collapse;font-size:14px}
-th{color:var(--muted);text-align:left;font-weight:500;padding:9px 8px;border-bottom:1px solid var(--line)}
-td{padding:9px 8px;border-bottom:1px solid #19201C;vertical-align:top}
-.warn{padding:12px 14px;border-radius:10px;background:#2A220D;border:1px solid #6B5520;color:#F7DE9A;font-size:14px;margin-top:8px}
-.ok{padding:12px 14px;border-radius:10px;background:#0F1F18;color:#8BE3B5;font-size:14px;margin-top:8px}
-.err{padding:12px 14px;border-radius:10px;background:var(--redbg);border:1px solid var(--red);color:var(--redtxt);font-size:14px;margin-top:8px}
-.muted{color:var(--muted);font-size:13px}
-.settings{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
-.tested{font-size:12px;color:var(--muted)}
-.changed input{border-color:var(--amber)}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center;padding:20px;z-index:10}
-.modal .card{max-width:720px;max-height:90vh;overflow:auto}
-.hidden{display:none!important}
-.affiliate{font-size:12px;color:var(--muted)}
-@media (max-width:760px){nav{display:none}.layout{display:block}}
+html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--text)}
+h1{font:600 22px/1.2 -apple-system,BlinkMacSystemFont,"SF Pro Display","Inter",sans-serif;margin:0 0 4px;letter-spacing:-.01em}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<header>
-  <div class="brand"><svg width="26" height="26" viewBox="0 0 28 28" aria-hidden="true"><path d="M14 2 26 26H2Z" fill="none" stroke="#34D399" stroke-width="2"/><path d="M8 19h12" stroke="#34D399" stroke-width="2"/></svg>ASHTAR</div>
-  <div class="row">
-    <span class="pill" id="connPill"><span class="dot" id="connDot"></span><span id="connText">Not signed in</span></span>
-    <span class="pill" id="runPill"><span class="dot" id="runDot"></span><span id="runText">Bot stopped</span></span>
-    <button class="btn danger" id="killBtn" title="Close the bot's positions and stop it">Kill switch · close trades</button>
-  </div>
-</header>
-<div class="layout">
-  <nav aria-label="Main">
-    <button data-tab="dash" aria-current="page">Dashboard</button>
-    <button data-tab="connect">Broker connection</button>
-    <button data-tab="risk">Risk &amp; profit settings</button>
-    <button data-tab="license">License</button>
-    <button data-tab="log">Trade log</button>
+<style>
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 22px;background:rgba(0,0,0,.85);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.mark{font:700 15px/1 -apple-system,"SF Pro Display",Inter,sans-serif;letter-spacing:.32em}
+.status{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--soft)}
+.dot{width:7px;height:7px;border-radius:50%;background:#48484a}.dot.on{background:var(--up)}.dot.bad{background:var(--down)}
+.tabs{display:flex;gap:2px;padding:3px;background:var(--panel2);border-radius:10px}
+.tabs button{all:unset;cursor:pointer;padding:6px 14px;border-radius:8px;font-size:13px;color:var(--muted)}
+.tabs button[aria-current="page"]{background:#2c2c2e;color:var(--text)}
+.tabs button:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.btn{min-height:40px;padding:0 16px;border-radius:10px;border:1px solid var(--line2);background:transparent;color:var(--text);font:600 14px -apple-system,Inter,sans-serif;cursor:pointer}
+.btn.primary{background:var(--text);border-color:var(--text);color:#000}
+.btn.ghost{border-color:transparent;color:var(--muted)}
+.btn.kill{border-color:#3a1d1b;color:#ff8a80;min-height:32px;font-size:12px;padding:0 12px}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+main{max-width:760px;margin:0 auto;padding:34px 22px 60px;display:flex;flex-direction:column;gap:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px}
+.muted{color:var(--muted);font-size:13px}
+.hidden{display:none!important}
+.msg{margin-top:10px;font-size:14px;padding:10px 12px;border-radius:10px;background:var(--panel2);color:var(--soft)}
+.msg.err{color:#ff9f97;background:#1c0d0c}.msg.warn{color:#ffe17a;background:#1c1806}
+label{display:block;font-size:13px;color:var(--muted);margin:14px 0 6px}
+input,select{width:100%;min-height:42px;padding:0 12px;border-radius:10px;border:1px solid var(--line2);background:#000;color:var(--text);font:15px -apple-system,Inter,sans-serif}
+input[type=checkbox]{width:16px;min-height:16px;accent-color:#fff}
+.check{display:flex;gap:8px;align-items:center;color:var(--soft)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+section{display:flex;flex-direction:column;gap:18px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 14px}
+</style>
+<header class="top">
+  <div class="mark">ASHTAR</div>
+  <nav class="tabs" aria-label="Main">
+    <button data-tab="home" aria-current="page">Home</button>
+    <button data-tab="broker">Broker</button>
+    <button data-tab="settings">Settings</button>
+    <button data-tab="log">Log</button>
   </nav>
-  <main>
-    <div id="globalMsg"></div>
+  <div class="row"><span class="status"><span class="dot" id="runDot"></span><span id="runText">Stopped</span></span>
+    <button class="btn kill" id="killBtn" title="Close the bot's trades and stop it">Kill</button></div>
+</header>
 
-    <section data-panel="dash">
-      <div class="row" style="justify-content:space-between"><h1>Dashboard</h1><span class="muted" id="modeLine"></span></div>
-      <div class="grid4" style="margin-top:16px">
-        <div class="card"><div class="label">Equity</div><div class="big" id="eq">—</div><div class="sub" id="eqSub"></div></div>
-        <div class="card"><div class="label">Today</div><div class="big" id="today">—</div><div class="sub" id="todaySub"></div></div>
-        <div class="card"><div class="label">Drop from peak</div><div class="big" id="dd">—</div><div class="bar"><div id="ddBar" style="width:0"></div></div><div class="sub" id="ddSub"></div></div>
-        <div class="card"><div class="label">Risk per trade</div><div class="big" id="risk">—</div><div class="sub" id="riskSub"></div></div>
+<main>
+  <div id="globalMsg"></div>
+
+  <!-- HOME -->
+  <style>
+  .hero{text-align:center;padding:36px 20px 28px}
+  .hero .eq{font:600 52px/1.05 -apple-system,"SF Pro Display",Inter,sans-serif;letter-spacing:-.02em}
+  .hero .sub{margin-top:8px;color:var(--muted);font-size:14px}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line)}
+  .stats div{padding:16px 10px;text-align:center}.stats div+div{border-left:1px solid var(--line)}
+  .stats b{display:block;font:600 19px -apple-system,"SF Pro Display",Inter,sans-serif}
+  .stats span{font-size:12px;color:var(--muted)}
+  .go{display:flex;justify-content:center;gap:10px;padding:0 0 26px}
+  .go .btn{min-width:170px;min-height:46px;font-size:15px}
+  .pos{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:14px}
+  </style>
+  <section data-panel="home">
+    <div class="card" style="padding:0">
+      <div class="hero"><div class="eq" id="eq">—</div><div class="sub" id="heroSub">Connect a broker to begin</div></div>
+      <div class="go">
+        <button class="btn primary" id="startBtn">Start</button>
+        <button class="btn" id="stopBtn">Stop</button>
+        <button class="btn ghost hidden" id="resumeBtn">Clear halt</button>
       </div>
-      <div class="card" style="margin-top:16px">
-        <h2>Bot</h2>
-        <div class="row">
-          <button class="btn primary" id="startBtn">Start trading</button>
-          <button class="btn" id="stopBtn">Stop bot</button>
-          <button class="btn" id="resumeBtn">Clear halt</button>
+      <div id="livePhraseBox" class="hidden" style="padding:0 20px 20px">
+        <label for="phrase" style="margin-top:0">Live account: type <b id="phraseText"></b> to start</label><input id="phrase" autocomplete="off">
+      </div>
+      <div id="botMsg" style="padding:0 20px"></div>
+      <div class="stats">
+        <div><b id="today">—</b><span>Today</span></div>
+        <div><b id="dd">—</b><span id="ddSub">From peak</span></div>
+        <div><b id="risk">—</b><span>Risk per trade</span></div>
+      </div>
+    </div>
+    <div class="card"><div class="pos"><span class="muted">Open trade</span><span id="positions">None</span></div></div>
+  </section>
+
+  <!-- BROKER -->
+  <section data-panel="broker" class="hidden">
+    <div><h1>Broker</h1><div class="muted">Gold (XAUUSD) on any MetaTrader 5, MetaTrader 4 or TradeLocker broker.</div></div>
+    <div class="card">
+      <nav class="tabs" aria-label="Platform" id="platformTabs" style="display:inline-flex">
+        <button data-platform="mt5">MetaTrader 5</button><button data-platform="mt4">MetaTrader 4</button><button data-platform="tradelocker">TradeLocker</button>
+      </nav>
+      <form id="signinForm">
+        <div id="f_mt5">
+          <div class="two">
+            <div><label for="mtLogin">Account number</label><input id="mtLogin" inputmode="numeric" autocomplete="username"></div>
+            <div><label for="mtServer">Server</label><input id="mtServer" placeholder="e.g. Broker-Live"></div>
+          </div>
+          <label for="mtPassword">Password</label><input id="mtPassword" type="password" autocomplete="current-password">
+          <div class="muted" style="margin-top:8px">Leave blank to use the account already open in MetaTrader 5. On a Mac, install the bridge below and attach it to the gold chart.</div>
         </div>
-        <div id="livePhraseBox" class="hidden" style="margin-top:12px">
-          <label for="phrase">Live mode uses real money. Type <b id="phraseText"></b> to start.</label>
-          <input id="phrase" autocomplete="off">
+        <div id="f_mt4" class="hidden">
+          <ol class="muted" style="margin:16px 0 0;padding-left:18px;line-height:1.9">
+            <li>Install the bridge (button below), then restart MetaTrader.</li>
+            <li>Open the gold chart and drag <b style="color:var(--text)">AshtarBridge</b> onto it.</li>
+            <li>Turn on AutoTrading and tick “Allow live trading”.</li>
+          </ol>
         </div>
-        <div id="botMsg"></div>
-        <p class="muted" style="margin:12px 0 0">Every trade is sent with its stop loss and take profit attached, so the broker closes it even if this app or your computer stops. Keep the app open for new trades.</p>
-      </div>
-      <div class="card">
-        <h2>Open position</h2>
-        <div id="positions" class="muted">None</div>
-      </div>
-    </section>
-
-    <section data-panel="connect" class="hidden">
-      <h1>Connect your TradeLocker broker</h1>
-      <p class="muted">ASHTAR trades gold (XAUUSD) on any broker that runs TradeLocker. Your login is kept in your computer's keychain if you choose "remember me", and is only sent to TradeLocker to sign in.</p>
-      <div class="row" style="align-items:stretch;gap:20px">
-        <div class="card" style="flex:1 1 340px">
-          <h2>Recommended broker</h2>
-          <p style="margin:0 0 12px">GatesFX is the broker ASHTAR was built and tested on. Any TradeLocker broker works.</p>
-          <a class="btn primary" style="display:inline-flex;align-items:center;text-decoration:none" href="https://secure.gatesfx.com/links/go/4264" target="_blank" rel="noopener">Open a GatesFX account</a>
-          <div class="affiliate" style="margin-top:8px">Affiliate link: the developer may earn a commission. Using GatesFX is optional.</div>
+        <div id="f_tradelocker" class="hidden">
+          <label for="email">Email</label><input id="email" type="email" autocomplete="email">
+          <label for="password">Password</label><input id="password" type="password" autocomplete="current-password">
+          <label for="server">Server</label><input id="server">
         </div>
-        <div class="card" style="flex:1 1 380px">
-          <h2>Sign in</h2>
-          <form id="signinForm">
-            <label for="email">TradeLocker email</label><input id="email" type="email" autocomplete="email" required>
-            <label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required>
-            <label for="server">Server name (shown on your broker's TradeLocker login page)</label><input id="server" required>
-            <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="remember"> Remember me on this computer (OS keychain)</label>
-            <div class="row" style="margin-top:12px"><button class="btn primary" type="submit">Sign in</button><button class="btn" type="button" id="signoutBtn">Sign out</button></div>
-          </form>
-          <div id="signinMsg"></div>
+        <label class="check" id="rememberRow"><input type="checkbox" id="remember"> Remember password in this computer's keychain</label>
+        <div class="row" style="margin-top:16px">
+          <button class="btn primary" type="submit" id="connectBtn">Connect</button>
+          <button class="btn" type="button" id="installEa">Install bridge for MetaTrader</button>
+          <button class="btn ghost" type="button" id="signoutBtn">Disconnect</button>
         </div>
+      </form>
+      <div id="signinMsg"></div>
+    </div>
+    <div class="card">
+      <div class="two">
+        <div id="accountWrap" class="hidden"><label for="account" style="margin-top:0">Account</label><select id="account"></select></div>
+        <div><label for="mode" style="margin-top:0">Account type</label><select id="mode"><option value="demo">Demo</option><option value="live">Live (real money)</option></select></div>
+        <div><label for="symbol" style="margin-top:0">Gold symbol</label><input id="symbol" placeholder="Automatic"></div>
       </div>
-      <div class="card">
-        <h2>Account to trade</h2>
-        <div class="row" style="align-items:flex-end">
-          <div style="flex:1 1 260px"><label for="account">Account</label><select id="account"><option value="">Sign in to list accounts</option></select></div>
-          <div style="flex:1 1 200px"><label for="mode">Type</label><select id="mode"><option value="demo">Demo (practice money)</option><option value="live">Live (real money)</option></select></div>
-          <div style="flex:1 1 160px"><label for="symbol">Symbol (optional)</label><input id="symbol" placeholder="auto: XAUUSD"></div>
-          <button class="btn primary" id="saveAccount">Save</button>
-        </div>
-        <p class="muted" style="margin:10px 0 0">The type must match the account: the bot refuses to start if a live setting points at a demo account or the other way round.</p>
-        <div id="accountMsg"></div>
-      </div>
-    </section>
+      <div class="row" style="margin-top:16px"><button class="btn primary" id="saveAccount">Save</button></div>
+      <div id="accountMsg"></div>
+    </div>
+    <div class="muted">No broker yet? <a href="https://secure.gatesfx.com/links/go/4264" target="_blank" rel="noopener">GatesFX</a> (affiliate link: the developer may earn a commission; any broker works).</div>
+  </section>
 
-    <section data-panel="risk" class="hidden">
-      <h1>Risk &amp; profit settings</h1>
-      <p class="muted">The defaults are the values the bot was backtested with. You can change them, but results with other values have not been tested and can be much worse. Values outside the safe range are refused.</p>
-      <div class="settings" id="settingsGrid"></div>
-      <div class="card">
-        <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="news_skip"> Skip new trades for 15 minutes after major US data releases (tested: on)</label>
-        <label for="blocked">No new trades in these UTC hours (tested: 0,2,8,20)</label><input id="blocked">
-      </div>
-      <div class="row"><button class="btn primary" id="saveSettings">Save settings</button><button class="btn" id="resetSettings">Back to tested values</button></div>
-      <div id="settingsMsg"></div>
-      <div id="warnings"></div>
-    </section>
+  <!-- SETTINGS -->
+  <style>.set{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:4px 16px}.set .t{font-size:12px;color:var(--muted);margin-top:4px}.changed input{border-color:var(--amber)}</style>
+  <section data-panel="settings" class="hidden">
+    <div><h1>Settings</h1><div class="muted">Defaults are the tested values. Other values are untested and can do much worse.</div></div>
+    <div class="card">
+      <div class="set" id="settingsGrid"></div>
+      <label class="check" style="margin-top:18px"><input type="checkbox" id="news_skip"> Pause around major US news (tested: on)</label>
+      <label for="blocked">No new trades in these UTC hours (tested: 0,2,8,20)</label><input id="blocked">
+      <div class="row" style="margin-top:16px"><button class="btn primary" id="saveSettings">Save</button><button class="btn ghost" id="resetSettings">Tested values</button></div>
+      <div id="settingsMsg"></div><div id="warnings"></div>
+    </div>
+    <div class="card">
+      <div id="licenseState" class="muted"></div>
+      <label for="licenseKey">License key</label><input id="licenseKey" placeholder="ASHTAR-…">
+      <div class="row" style="margin-top:12px"><button class="btn" id="saveLicense">Activate</button></div>
+      <div id="licenseMsg"></div>
+    </div>
+  </section>
 
-    <section data-panel="license" class="hidden">
-      <h1>License</h1>
-      <div class="card">
-        <div id="licenseState" class="muted"></div>
-        <label for="licenseKey">License key</label><input id="licenseKey" placeholder="ASHTAR-...">
-        <div class="row" style="margin-top:12px"><button class="btn primary" id="saveLicense">Activate</button></div>
-        <div id="licenseMsg"></div>
-      </div>
-    </section>
+  <!-- LOG -->
+  <style>table{width:100%;border-collapse:collapse;font-size:13px}th{color:var(--muted);text-align:left;font-weight:500;padding:8px 6px;border-bottom:1px solid var(--line)}td{padding:8px 6px;border-bottom:1px solid #151515;vertical-align:top}</style>
+  <section data-panel="log" class="hidden">
+    <h1>Log</h1>
+    <div class="card" style="overflow-x:auto"><table><thead><tr><th>UTC</th><th>Event</th><th>Details</th></tr></thead><tbody id="logBody"></tbody></table></div>
+  </section>
 
-    <section data-panel="log" class="hidden">
-      <h1>Trade log</h1>
-      <div class="card" style="overflow-x:auto"><table><thead><tr><th>Time (UTC)</th><th>Event</th><th>Details</th></tr></thead><tbody id="logBody"></tbody></table></div>
-    </section>
+  <p class="muted" style="text-align:center;margin-top:12px">Leveraged trading can lose all the money in your account. Backtests are hypothetical. <a href="/disclosure" target="_blank" rel="noopener">Risk disclosure</a></p>
+</main>
 
-    <p class="muted" style="margin-top:auto">Trading leveraged CFDs carries a high risk of losing money. Backtest results are hypothetical and are not a promise of future results. <a href="/disclosure" target="_blank" rel="noopener">Risk disclosure</a></p>
-  </main>
-</div>
-
+<style>.modal{position:fixed;inset:0;background:rgba(0,0,0,.8);display:flex;align-items:center;justify-content:center;padding:20px;z-index:10}.modal .card{max-width:680px;max-height:90vh;overflow:auto}</style>
 <div class="modal hidden" id="disclosureModal" role="dialog" aria-modal="true" aria-labelledby="discTitle">
   <div class="card">
-    <h2 id="discTitle">Before you start: risk disclosure</h2>
-    <iframe src="/disclosure" title="Risk disclosure" style="width:100%;height:50vh;border:1px solid var(--line);border-radius:10px;background:#0B0B0C"></iframe>
-    <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="discCheck"> I have read and understand the risk disclosure. I can lose money, including all the money in my trading account.</label>
-    <div class="row" style="margin-top:12px"><button class="btn primary" id="discAccept" disabled>I accept</button></div>
+    <h1 id="discTitle">Risk disclosure</h1>
+    <iframe src="/disclosure" title="Risk disclosure" style="width:100%;height:50vh;border:1px solid var(--line);border-radius:10px;background:#000;margin-top:10px"></iframe>
+    <label class="check"><input type="checkbox" id="discCheck"> I understand I can lose money, including everything in my trading account.</label>
+    <div class="row" style="margin-top:12px"><button class="btn primary" id="discAccept" disabled>Accept</button></div>
   </div>
 </div>
 
 <script>
 const TOKEN = "__TOKEN__";
-let S = null;
+let S = null, platform = null, built = false;
 const $ = (id) => document.getElementById(id);
 const money = (v) => v == null ? "—" : (v < 0 ? "−$" : "$") + Math.abs(v).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]));
 async function api(path, body) {
   const opts = {method: body === undefined ? "GET" : "POST", headers: {"X-Ashtar-Token": TOKEN, "Content-Type": "application/json"}};
   if (body !== undefined) opts.body = JSON.stringify(body);
-  const r = await fetch(path, opts);
-  return r.json();
+  return (await fetch(path, opts)).json();
 }
-function msg(el, text, kind) { $(el).innerHTML = text ? `<div class="${kind || "ok"}">${esc(text)}</div>` : ""; }
+function msg(el, text, kind) { $(el).innerHTML = text ? `<div class="msg ${kind || ""}">${esc(text)}</div>` : ""; }
 
-document.querySelectorAll("nav button").forEach((b) => b.addEventListener("click", () => {
-  document.querySelectorAll("nav button").forEach((x) => x.removeAttribute("aria-current"));
+document.querySelectorAll(".top .tabs button").forEach((b) => b.addEventListener("click", () => {
+  document.querySelectorAll(".top .tabs button").forEach((x) => x.removeAttribute("aria-current"));
   b.setAttribute("aria-current", "page");
   document.querySelectorAll("[data-panel]").forEach((p) => p.classList.toggle("hidden", p.dataset.panel !== b.dataset.tab));
 }));
+function setPlatform(p) {
+  platform = p;
+  document.querySelectorAll("#platformTabs button").forEach((b) => {
+    if (b.dataset.platform === p) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
+  });
+  for (const k of ["mt5", "mt4", "tradelocker"]) $("f_" + k).classList.toggle("hidden", k !== p);
+  $("rememberRow").classList.toggle("hidden", p === "mt4");
+  $("installEa").classList.toggle("hidden", p === "tradelocker");
+  $("accountWrap").classList.toggle("hidden", p !== "tradelocker");
+}
+document.querySelectorAll("#platformTabs button").forEach((b) => b.addEventListener("click", (e) => { e.preventDefault(); setPlatform(b.dataset.platform); }));
 
 const LABELS = {
-  risk_per_trade_pct: "Risk per trade (% of equity)", max_drawdown_pct: "Max drop from peak before stopping (%)",
-  daily_loss_limit_pct: "Daily loss limit (%)", soft_drawdown_pct: "Half risk when this far below peak (%)",
-  counter_trend_risk_scale: "Size on counter-trend trades (0 = skip, 1 = full)", profit_target_scale: "Profit target size (× tested)",
-  stop_atr_multiple: "Stop loss distance (× ATR)", max_lots_per_trade: "Max lots per trade (0 = no cap)"
+  risk_per_trade_pct: "Risk per trade %", max_drawdown_pct: "Stop after drop from peak %",
+  daily_loss_limit_pct: "Daily loss limit %", soft_drawdown_pct: "Half risk below peak %",
+  counter_trend_risk_scale: "Counter-trend size (0–1)", profit_target_scale: "Profit target ×",
+  stop_atr_multiple: "Stop loss × ATR", max_lots_per_trade: "Max lots (0 = none)"
 };
-let built = false;
 function buildSettings() {
   const g = $("settingsGrid"); g.innerHTML = "";
   for (const [k, label] of Object.entries(LABELS)) {
     const [lo, hi] = S.bounds[k];
-    const tested = k === "max_drawdown_pct" ? "tested at 27, default 25" : `tested: ${S.tested[k]}`;
-    g.insertAdjacentHTML("beforeend", `<div class="card" id="w_${k}"><label for="s_${k}" style="margin-top:0">${label}</label><input id="s_${k}" type="number" step="any" min="${lo}" max="${hi}"><div class="tested">${tested} · allowed ${lo}–${hi}</div></div>`);
+    const tested = k === "max_drawdown_pct" ? "tested 27 · default 25" : `tested ${S.tested[k]}`;
+    g.insertAdjacentHTML("beforeend", `<div id="w_${k}"><label for="s_${k}">${label}</label><input id="s_${k}" type="number" step="any" min="${lo}" max="${hi}"><div class="t">${tested} · ${lo}–${hi}</div></div>`);
   }
-  built = true;
-}
-function fillSettings() {
   for (const k of Object.keys(LABELS)) {
     $("s_" + k).value = S.settings[k];
-    const def = k === "max_drawdown_pct" ? 25 : S.tested[k];
-    $("w_" + k).classList.toggle("changed", Number(S.settings[k]) !== Number(def));
+    $("w_" + k).classList.toggle("changed", Number(S.settings[k]) !== Number(k === "max_drawdown_pct" ? 25 : S.tested[k]));
   }
   $("news_skip").checked = S.settings.news_skip;
   $("blocked").value = S.settings.blocked_entry_hours_utc.join(",");
-  $("warnings").innerHTML = S.warnings.map((w) => `<div class="warn">${esc(w)}</div>`).join("");
+  $("warnings").innerHTML = S.warnings.map((w) => `<div class="msg warn">${esc(w)}</div>`).join("");
+  $("mode").value = S.settings.mode; $("symbol").value = S.settings.symbol;
+  $("mtLogin").value = S.settings.mt5_login || ""; $("mtServer").value = S.settings.mt5_server || "";
+  built = true;
 }
 
 function render() {
-  if (!built) { buildSettings(); fillSettings(); }
-  $("connDot").className = "dot " + (S.signed_in ? "on" : "");
-  $("connText").textContent = S.signed_in ? `Signed in${S.symbol ? " · " + S.symbol : ""}` : "Not signed in";
-  const halted = S.state.halted;
+  if (!built) buildSettings();
+  if (!platform) setPlatform(S.settings.platform || "mt5");
+  const st = S.state, halted = st.halted, eq = S.equity;
   $("runDot").className = "dot " + (halted ? "bad" : S.running ? "on" : "");
-  $("runText").textContent = halted ? "Halted: " + halted : S.running ? "Bot running · " + (S.status || "starting") : "Bot stopped";
-  $("modeLine").textContent = `${S.settings.mode === "live" ? "LIVE · real money" : "Demo"} · account ${S.settings.account_id || "not chosen"}`;
-  const eq = S.equity, st = S.state;
+  $("runText").textContent = halted ? "Halted" : S.running ? "Running" : "Stopped";
   $("eq").textContent = money(eq);
-  $("eqSub").textContent = st.peak_equity ? "Peak " + money(st.peak_equity) : "";
-  if (eq != null && st.day_anchor) {
-    const d = eq - st.day_anchor; $("today").textContent = (d >= 0 ? "+" : "") + money(d);
-    $("today").style.color = d >= 0 ? "#5FD39A" : "#FF9A85";
-    $("todaySub").textContent = `Daily limit ${S.settings.daily_loss_limit_pct}% = ${money(st.day_anchor * S.settings.daily_loss_limit_pct / 100)}`;
-  }
-  if (eq != null && st.peak_equity) {
-    const dd = Math.max(0, (1 - eq / st.peak_equity) * 100);
-    $("dd").textContent = dd.toFixed(1) + "%";
-    $("ddBar").style.width = Math.min(100, dd / S.settings.max_drawdown_pct * 100) + "%";
-  }
-  $("ddSub").textContent = `Stops at ${S.settings.max_drawdown_pct}%`;
+  const plat = {mt5: "MetaTrader 5", mt4: "MetaTrader 4", tradelocker: "TradeLocker"}[S.settings.platform] || "";
+  $("heroSub").textContent = S.running ? `${S.symbol || "Gold"} · ${plat} · ${S.settings.mode === "live" ? "Live" : "Demo"} · ${S.status || "starting"}`
+    : halted ? `Halted: ${halted}` : `${plat} · ${S.settings.mode === "live" ? "Live" : "Demo"}`;
+  if (eq != null && st.day_anchor) { const d = eq - st.day_anchor; $("today").textContent = (d >= 0 ? "+" : "") + money(d); $("today").style.color = d >= 0 ? "var(--up)" : "var(--down)"; }
+  if (eq != null && st.peak_equity) $("dd").textContent = Math.max(0, (1 - eq / st.peak_equity) * 100).toFixed(1) + "%";
+  $("ddSub").textContent = `From peak · stops at ${S.settings.max_drawdown_pct}%`;
   $("risk").textContent = S.settings.risk_per_trade_pct + "%";
-  $("riskSub").textContent = `Stop ${S.settings.stop_atr_multiple}× ATR · target ×${S.settings.profit_target_scale}`;
-  const pos = Object.entries(st.open_positions || {});
-  $("positions").innerHTML = pos.length ? `<table><tr><th>Side</th><th>Lots</th><th>Fill</th><th>Stop</th><th>Target</th></tr>${pos.map(([id, p]) => `<tr><td>${esc(p.side).toUpperCase()}</td><td>${esc(p.qty)}</td><td>${esc(p.fill)}</td><td>${esc(p.stop)}</td><td>${esc(p.target)}</td></tr>`).join("")}</table><div class="ok">Stop and target confirmed at the broker</div>` : "None";
+  const pos = Object.values(st.open_positions || {});
+  $("positions").textContent = pos.length ? pos.map((p) => `${String(p.side).toUpperCase()} ${p.qty} @ ${p.fill} · SL ${p.stop} · TP ${p.target}`).join("  ") : "None";
   $("startBtn").disabled = S.running; $("stopBtn").disabled = !S.running;
   $("resumeBtn").classList.toggle("hidden", !halted && !S.kill_switch);
   $("livePhraseBox").classList.toggle("hidden", S.settings.mode !== "live" || S.running);
   $("phraseText").textContent = S.live_phrase;
-  $("mode").value = S.settings.mode; $("symbol").value = S.settings.symbol;
   const lic = S.license;
-  $("licenseState").innerHTML = lic.state === "valid" ? `<div class="ok">Licensed to ${esc(lic.email)} · ${esc(lic.plan)}</div>` : lic.state === "developer_build" ? `<div class="warn">Developer build: no license needed.</div>` : `<div class="warn">${esc(lic.detail || "Enter your license key")}</div>`;
-  $("logBody").innerHTML = S.events.map((e) => { const {time, event, ...rest} = e; return `<tr><td>${esc((time || "").slice(0, 19).replace("T", " "))}</td><td>${esc(event)}</td><td class="muted">${esc(JSON.stringify(rest)).slice(0, 300)}</td></tr>`; }).join("");
+  $("licenseState").textContent = lic.state === "valid" ? `Licensed to ${lic.email} · ${lic.plan}` : lic.state === "developer_build" ? "Developer build: no license needed." : (lic.detail || "Enter your license key");
+  $("logBody").innerHTML = S.events.map((e) => { const {time, event, ...rest} = e; return `<tr><td>${esc((time || "").slice(5, 19).replace("T", " "))}</td><td>${esc(event)}</td><td class="muted">${esc(JSON.stringify(rest)).slice(0, 240)}</td></tr>`; }).join("");
   const problems = [];
   if (S.error) problems.push(S.error);
   if (S.settings_error) problems.push("Settings: " + S.settings_error);
-  if (S.kill_switch) problems.push("Kill switch is on. Use \"Clear halt\" to allow trading again.");
-  $("globalMsg").innerHTML = problems.map((p) => `<div class="err">${esc(p)}</div>`).join("");
+  if (S.kill_switch) problems.push("Kill switch is on. Clear halt to allow trading again.");
+  $("globalMsg").innerHTML = problems.map((p) => `<div class="msg err">${esc(p)}</div>`).join("");
   $("disclosureModal").classList.toggle("hidden", S.disclosure_accepted);
 }
-async function refresh() { try { S = await api("/api/status"); render(); } catch (e) { msg("globalMsg", "Lost contact with the ASHTAR app. Is its window still open?", "err"); } }
+async function refresh() { try { S = await api("/api/status"); render(); } catch (e) { msg("globalMsg", "Lost contact with the ASHTAR app. Is it still running?", "err"); } }
 
 $("discCheck").addEventListener("change", () => { $("discAccept").disabled = !$("discCheck").checked; });
 $("discAccept").addEventListener("click", async () => { await api("/api/accept-disclosure", {}); refresh(); });
 $("signinForm").addEventListener("submit", async (ev) => {
-  ev.preventDefault(); msg("signinMsg", "Signing in…", "ok");
-  const r = await api("/api/sign-in", {email: $("email").value, password: $("password").value, server: $("server").value, remember: $("remember").checked});
-  $("password").value = "";
+  ev.preventDefault(); msg("signinMsg", "Connecting…");
+  const body = platform === "tradelocker"
+    ? {platform, email: $("email").value, password: $("password").value, server: $("server").value, remember: $("remember").checked}
+    : {platform, email: $("mtLogin").value, password: $("mtPassword").value, server: $("mtServer").value, remember: $("remember").checked};
+  const r = await api("/api/sign-in", body);
+  $("password").value = ""; $("mtPassword").value = "";
   if (!r.ok) return msg("signinMsg", r.error, "err");
-  msg("signinMsg", r.remembered ? "Signed in. Login saved in your keychain." : "Signed in for this session.", "ok");
-  $("account").innerHTML = r.accounts.map((a) => `<option value="${esc(a.id)}">${esc(a.id)} · ${esc(a.currency || "")} ${esc(a.name || "")}</option>`).join("");
+  const a = r.accounts[0] || {};
+  msg("signinMsg", platform === "tradelocker" ? "Connected." : `Connected · account ${a.id} · ${a.name}`);
+  $("account").innerHTML = r.accounts.map((x) => `<option value="${esc(x.id)}">${esc(x.id)} · ${esc(x.currency || "")} ${esc(x.name || "")}</option>`).join("");
   if (S && S.settings.account_id) $("account").value = S.settings.account_id;
-  refresh();
+  built = false; refresh();
 });
-$("signoutBtn").addEventListener("click", async () => { await api("/api/sign-out", {}); msg("signinMsg", "Signed out and login removed from the keychain.", "ok"); refresh(); });
+$("installEa").addEventListener("click", async () => {
+  const r = await api("/api/install-ea", {});
+  msg("signinMsg", r.ok ? `Bridge copied into ${r.count} MetaTrader folder(s). Restart MetaTrader, then attach AshtarBridge to the gold chart.` : r.error, r.ok ? "" : "err");
+});
+$("signoutBtn").addEventListener("click", async () => { await api("/api/sign-out", {}); msg("signinMsg", "Disconnected. Saved password removed."); refresh(); });
 $("saveAccount").addEventListener("click", async () => {
-  const changes = {mode: $("mode").value, symbol: $("symbol").value.trim()};
-  if ($("account").value) changes.account_id = $("account").value;
+  const changes = {platform, mode: $("mode").value, symbol: $("symbol").value.trim()};
+  if (platform === "tradelocker" && $("account").value) changes.account_id = $("account").value;
   const r = await api("/api/settings", {changes});
-  msg("accountMsg", r.ok ? "Saved." : r.error, r.ok ? "ok" : "err"); built = false; refresh();
+  msg("accountMsg", r.ok ? "Saved." : r.error, r.ok ? "" : "err"); built = false; refresh();
 });
 $("saveSettings").addEventListener("click", async () => {
   const changes = {};
@@ -292,30 +299,29 @@ $("saveSettings").addEventListener("click", async () => {
   changes.news_skip = $("news_skip").checked ? "on" : "off";
   changes.blocked_entry_hours_utc = $("blocked").value;
   const r = await api("/api/settings", {changes});
-  msg("settingsMsg", r.ok ? "Saved. Changes apply the next time the bot starts." : r.error, r.ok ? "ok" : "err");
-  built = false; refresh();
+  msg("settingsMsg", r.ok ? "Saved. Applies next time the bot starts." : r.error, r.ok ? "" : "err"); built = false; refresh();
 });
 $("resetSettings").addEventListener("click", async () => {
   const changes = {};
   for (const k of Object.keys(LABELS)) changes[k] = k === "max_drawdown_pct" ? 25 : S.tested[k];
   changes.news_skip = "on"; changes.blocked_entry_hours_utc = "0,2,8,20";
   const r = await api("/api/settings", {changes});
-  msg("settingsMsg", r.ok ? "Back to the tested values." : r.error, r.ok ? "ok" : "err"); built = false; refresh();
+  msg("settingsMsg", r.ok ? "Back to the tested values." : r.error, r.ok ? "" : "err"); built = false; refresh();
 });
 $("startBtn").addEventListener("click", async () => {
-  msg("botMsg", "Connecting to your broker and checking the account…", "ok");
+  msg("botMsg", "Connecting and checking the account…");
   const r = await api("/api/start", {phrase: $("phrase").value});
-  msg("botMsg", r.ok ? "Bot started." : r.error, r.ok ? "ok" : "err"); $("phrase").value = ""; refresh();
+  msg("botMsg", r.ok ? "" : r.error, r.ok ? "" : "err"); $("phrase").value = ""; refresh();
 });
-$("stopBtn").addEventListener("click", async () => { await api("/api/stop", {}); msg("botMsg", "Bot stopped. Open trades keep their stop and target at the broker.", "ok"); refresh(); });
+$("stopBtn").addEventListener("click", async () => { await api("/api/stop", {}); msg("botMsg", "Stopped. Open trades keep their stop and target at the broker."); refresh(); });
 $("killBtn").addEventListener("click", async () => {
-  if (!S.running) { await api("/api/kill", {}); msg("botMsg", "Kill switch on. Start the bot (or close trades in TradeLocker) to flatten; nothing new will open.", "warn"); return refresh(); }
-  const r = await api("/api/kill", {}); msg("botMsg", r.note, "warn"); refresh();
+  const r = await api("/api/kill", {});
+  msg("botMsg", S.running ? r.note : "Kill switch on. Nothing new will open; close any open trade at the broker or start the bot to flatten.", "warn"); refresh();
 });
-$("resumeBtn").addEventListener("click", async () => { await api("/api/resume", {}); msg("botMsg", "Halt cleared.", "ok"); refresh(); });
+$("resumeBtn").addEventListener("click", async () => { await api("/api/resume", {}); msg("botMsg", "Halt cleared."); refresh(); });
 $("saveLicense").addEventListener("click", async () => {
   const r = await api("/api/license", {key: $("licenseKey").value});
-  msg("licenseMsg", r.ok ? "Activated for " + r.email : r.error, r.ok ? "ok" : "err"); refresh();
+  msg("licenseMsg", r.ok ? "Activated for " + r.email : r.error, r.ok ? "" : "err"); refresh();
 });
 refresh(); setInterval(refresh, 3000);
 </script>
