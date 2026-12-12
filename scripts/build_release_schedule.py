@@ -9,7 +9,8 @@ Sources (fetched 2026-11-29; the raw extracts are in data/releases/raw/):
       https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm
   Initial jobless claims               : FRED release calendar for the DOL weekly claims report (07:30 CT = 08:30 ET)
       https://fred.stlouisfed.org/releases/calendar?rid=180&y=2025 and y=2026
-Only dates inside Nov 9 2025 - Nov 8 2026 are written. 2025 dates reflect the post-shutdown BLS/Census
+Only dates inside Nov 9 2025 - Dec 31 2027 are written (2027 BLS/Census/Fed added 2026-12-12; FRED had no
+2027 claims dates yet, so claims after Dec 17 2026 use the weekly fallback in releases.py). 2025 dates reflect the post-shutdown BLS/Census
 revisions on those pages.
 """
 from __future__ import annotations
@@ -24,11 +25,14 @@ ROOT = Path(__file__).resolve().parents[1]
 RAW = ROOT / "data" / "releases" / "raw"
 OUT = ROOT / "data" / "releases" / "us_releases_2025_2026.csv"
 ET = ZoneInfo("America/New_York")
-START, END = date(2025, 11, 9), date(2026, 11, 8)
+START, END = date(2025, 11, 9), date(2027, 12, 31)
 
 FOMC_DECISION_DAYS = [  # second day of each meeting, Fed calendar page
     date(2025, 12, 10), date(2026, 1, 28), date(2026, 3, 18), date(2026, 4, 29),
-    date(2026, 6, 17), date(2026, 7, 29), date(2026, 9, 16), date(2026, 10, 28),
+    date(2026, 6, 17), date(2026, 7, 29), date(2026, 9, 16), date(2026, 10, 28), date(2026, 12, 9),
+    # 2027 (Fed calendar, fetched 2026-12-12; tentative until confirmed at the prior meeting)
+    date(2027, 1, 27), date(2027, 3, 17), date(2027, 4, 28), date(2027, 6, 9),
+    date(2027, 7, 28), date(2027, 9, 15), date(2027, 10, 27), date(2027, 11, 17),
 ]
 # FRED calendar for the DOL weekly claims report. 2025 is listed date by date (the October-November 2025
 # shutdown gap is why Nov 13 is absent); 2026 is every Thursday from Jan 8, with Wed Nov 25 for Thanksgiving week.
@@ -70,7 +74,7 @@ def _bls(path: Path) -> list[tuple[str, date, time]]:
 
 def build() -> list[dict[str, str]]:
     events: list[tuple[str, date, time]] = []
-    events += _bls(RAW / "bls_2025_schedule.txt") + _bls(RAW / "bls_2026_schedule.txt")
+    events += _bls(RAW / "bls_2025_schedule.txt") + _bls(RAW / "bls_2026_schedule.txt") + _bls(RAW / "bls_2027_schedule.txt")
     for line in (RAW / "census_retail_sales_dates.txt").read_text().splitlines()[1:]:
         day_text, clock_text = [p.strip() for p in line.split("|")]
         events.append((
