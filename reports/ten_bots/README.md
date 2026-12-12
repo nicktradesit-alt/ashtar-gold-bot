@@ -5,9 +5,9 @@ Owner asked (Dec 12 2026): build 10 bots one by one, learn from what goes wrong 
 
 ## Data and rules
 
-- Dukascopy XAUUSD 5m bid/ask, rolled up to 15m. Years Nov-to-Nov: 2021-22, 2023-24, 2024-25 (new, downloaded
-  Dec 12 2026 with `scripts/download_dukascopy_m5_prior_year.py`, 0 failed days, 0 unexpected gaps) and 2025-26
-  (the original file). 2022-23 is the final exam year (see below).
+- Dukascopy XAUUSD 5m bid/ask, rolled up to 15m. Years Nov-to-Nov: 2021-22, 2022-23, 2023-24, 2024-25 (new,
+  downloaded Dec 12 2026 with `scripts/download_dukascopy_m5_prior_year.py`, 0 failed days, 0 unexpected gaps) and
+  2025-26 (the original file). 2022-23 was the final exam: nothing was looked at or changed on it.
 - News pauses use official calendars for every year (`data/releases/us_releases_2021_2025.csv`, new).
 - Each year starts from $2,000; $7 per lot round trip; one position per bot; the 27% trailing halt applies.
 - Design year = 2024-25 (the default bot never saw it). Changes were chosen there only, and from bot 6 on a change
@@ -44,6 +44,22 @@ Plain reading:
 - The one change that helped in 3 of 4 years is not trading the default bot in calm markets (average daily range
   under 2%). Bot 10 sits out calm years almost entirely and never came near its drawdown halt (worst 14.4%).
 - Nothing here is a proven money-maker. Bot 10 is the most defensible version, not a guaranteed one.
+
+## Final exam and all five years (every bot as fixed above; 2022-23 never looked at before)
+
+| | 2021-22 | 2022-23 (exam) | 2023-24 | 2024-25 | 2025-26 | total | years up | halts | worst DD |
+|---|---|---|---|---|---|---|---|---|---|
+| default (as shipped) | −$499 H | −$442 H | −$541 H | −$471 H | +$2,311 | +$357 | 1/5 | 4 | 27.4% |
+| bot 5 (zones) | −$507 H | −$481 H | −$302 H | +$2,540 | +$293 | +$1,543 | 2/5 | 3 | 29.4% |
+| bot 9 | −$57 | −$469 H | −$319 H | +$1,746 | +$1,572 | +$2,472 | 2/5 | 2 | 28.5% |
+| bot 10 | +$141 | +$12 | −$186 | −$114 | +$2,022 | +$1,875 | 3/5 | 0 | 14.4% |
+
+H = hit the 27% drawdown halt. (Each year is run with the earlier years loaded, so indicator warm-up can move a
+year's number slightly from the table above.)
+
+Bot 10 is the most robust: it never hit the halt and its worst drawdown was 14.4%, because it hardly trades when gold
+is calm (2-9 trades in 2021-24). Most of its profit is one year (2025-26). It is safer than the default, not proven
+profitable: in the exam year it made $12 on 2 trades.
 
 Files: `bots.py` (zone engine), `harness.py` (data, default runner, one-account combiner, volatility gate),
 `bot9.py`, `bot10.py`, `diag.py`, `run_bot.py`, `results/*.json`.
