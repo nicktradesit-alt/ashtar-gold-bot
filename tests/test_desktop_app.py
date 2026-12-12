@@ -82,7 +82,8 @@ def test_status_settings_and_start_gates(server) -> None:
     assert r["ok"] and any("risk_per_trade_pct" in w for w in r["warnings"])
     assert "disclosure" in _call(url, "/api/start", {})[1]["error"]
     _call(url, "/api/accept-disclosure", {})
-    assert "Sign in" in _call(url, "/api/start", {})[1]["error"]
+    err = _call(url, "/api/start", {})[1]["error"]
+    assert "Sign in" in err or "AshtarBridge" in err or "MetaTrader" in err  # not connected to any platform yet
     _call(url, "/api/kill", {})
     assert _call(url, "/api/status")[1]["kill_switch"] is True
     _call(url, "/api/resume", {})

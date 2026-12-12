@@ -27,6 +27,8 @@ BOUNDS: dict[str, tuple[float, float, float, str]] = {
 # Tested at a 27% halt; the default is the owner's stricter 25%.
 TESTED_NOTES = {"max_drawdown_pct": "backtests used 27%; 25% is stricter"}
 MODES = ("demo", "live")
+PLATFORMS = ("mt5", "mt4", "tradelocker")
+MT5_CONNECTIONS = ("auto", "python", "bridge")
 
 
 class SettingsError(ValueError):
@@ -36,6 +38,12 @@ class SettingsError(ValueError):
 @dataclass
 class TradingSettings:
     mode: str = "demo"
+    platform: str = "mt5"  # mt5 | mt4 | tradelocker (any broker on that platform) (any broker on that platform)
+    mt5_connection: str = "auto"  # auto: official MetaTrader5 package on Windows, else the AshtarBridge EA
+    mt5_login: str = ""  # MT5 account number (the password is kept in the OS keychain, never here)
+    mt5_server: str = ""  # e.g. "BrokerName-Live"; empty = use whatever the open terminal is logged into
+    mt5_terminal_path: str = ""  # optional path to terminal64.exe when several MT5 terminals are installed
+    mt_files_dir: str = ""  # optional MetaTrader Common\Files folder for the AshtarBridge EA
     account_id: str = ""
     symbol: str = ""
     risk_per_trade_pct: float = 3.5
@@ -52,6 +60,12 @@ class TradingSettings:
     def validate(self) -> None:
         if self.mode not in MODES:
             raise SettingsError(f"mode must be one of {MODES}")
+        if self.platform not in PLATFORMS:
+            raise SettingsError(f"platform must be one of {PLATFORMS}")
+        if self.mt5_connection not in MT5_CONNECTIONS:
+            raise SettingsError(f"mt5_connection must be one of {MT5_CONNECTIONS}")
+        if self.mt5_login and not self.mt5_login.isdigit():
+            raise SettingsError("mt5_login is the MT5 account number (digits only)")
         for name, (_, low, high, meaning) in BOUNDS.items():
             value = getattr(self, name)
             if not isinstance(value, (int, float)) or isinstance(value, bool) or not low <= float(value) <= high:

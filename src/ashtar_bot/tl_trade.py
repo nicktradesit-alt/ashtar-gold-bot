@@ -13,36 +13,20 @@ from __future__ import annotations
 import json
 import logging
 from collections.abc import Mapping
-from dataclasses import dataclass
+from datetime import datetime, timedelta
 from decimal import Decimal
 
+import numpy as np
+
+from ashtar_bot import tl_feed
 from ashtar_bot.broker import normalize_rows, parse_close_response, parse_place_response
+from ashtar_bot.broker_api import OrderResult, Position
+from ashtar_bot.risk import InstrumentSpec
 from ashtar_bot.tl_client import AuthLost, ReadClient, RequestRejected, TransportError, UpstreamError, _parse_json
+from ashtar_bot.tl_reader import MarketInstrument, Quote
 
 log = logging.getLogger(__name__)
 STRATEGY_TAG = "ashtar"
-
-
-@dataclass(frozen=True)
-class OrderResult:
-    outcome: str  # accepted | rejected | unknown
-    order_id: str | None
-    detail: str = ""
-
-
-@dataclass(frozen=True)
-class Position:
-    id: str
-    instrument_id: str
-    side: str
-    qty: Decimal
-    avg_price: Decimal
-    stop_loss_id: str | None
-    take_profit_id: str | None
-
-    @property
-    def protected(self) -> bool:
-        return bool(self.stop_loss_id) and bool(self.take_profit_id)
 
 
 class TradeClient(ReadClient):
@@ -179,6 +163,44 @@ class TradeClient(ReadClient):
         except (UnicodeDecodeError, json.JSONDecodeError):
             parsed = None
         return status, parsed
+
+
+class TradeLockerBroker:
+    """The TradeLocker platform as a `broker_api.Broker` for one account and one instrument."""
+
+    platform = "tradelocker"
+
+    def __init__(self, client: TradeClient, account_id: str, instrument: MarketInstrument, spec: InstrumentSpec,
+                 columns: dict[str, tuple[str, ...]]) -> None:
+        self.client, self.account_id, self.instrument, self.spec = client, account_id, instrument, spec
+        self.columns = columns
+        self.symbol = instrument.name
+
+    def positions(self) -> list[Position]:
+        rows = self.client.positions(self.account_id, list(self.columns["positionsConfig"]))
+        return [p for p in rows if p.instrument_id == str(self.instrument.tradable_instrument_id)]
+
+    def equity(self) -> Decimal:
+        return self.client.equity(self.account_id, list(self.columns["accountDetailsConfig"]))
+
+    def quote(self, now: datetime) -> Quote:
+        return tl_feed.fetch_quote(self.client, self.instrument, now)
+
+    def closed_bars_15m(self, now: datetime, days: int) -> tuple[np.ndarray, np.ndarray]:
+        closed = tl_feed.fetch_closed_bars(self.client, self.instrument, "15m", now, lookback=timedelta(days=days))
+        t = np.array([int(str(b["t"])) // 1000 for b in closed.bars], dtype=np.int64)
+        px = np.array([[float(str(b[k])) for k in ("o", "h", "l", "c")] for b in closed.bars])
+        return t, px
+
+    def place_market(self, side: str, lots: Decimal, stop_loss: Decimal, take_profit: Decimal) -> OrderResult:
+        return self.client.place_market(
+            self.account_id, instrument_id=str(self.instrument.tradable_instrument_id),
+            route_id=str(self.instrument.trade_route_id), side=side, lots=lots,
+            stop_loss=stop_loss, take_profit=take_profit,
+        )
+
+    def close_position(self, position_id: str) -> str:
+        return self.client.close_position(position_id)
 
 
 def _digits(value: object) -> str:

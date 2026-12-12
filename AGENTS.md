@@ -4,9 +4,12 @@ Shared rules for every coding agent working on this repository (Claude, Grok, or
 
 ## What this project is
 
-ASHTAR trades GOLD (XAUUSD CFD) and the Nasdaq 100 index CFD (NAS100/US100/USTEC, name varies by broker) on any broker that runs the TradeLocker platform (GatesFX is the recommended one), using the NWE snapshot-band strategy in `src/ashtar_bot/`. The target product is a paid desktop app for Windows and macOS with a black-and-green interface. The strategy was developed on gold; on Nasdaq it runs in shadow mode only until a Nasdaq backtest (Task P11) passes. Direction and scope are in `docs/ideas/ashtar-app.md`; the build plan is in `tasks/plan.md`.
+ASHTAR trades GOLD (XAUUSD CFD) and the Nasdaq 100 index CFD (NAS100/US100/USTEC, name varies by broker) on any broker that runs the TradeLocker platform (GatesFX is the recommended one), using the NWE snapshot-band strategy in `src/ashtar_bot/`. The target product is a paid desktop app for Windows and macOS with a minimal black-and-white interface (owner, Dec 12 2026). The strategy was developed on gold; on Nasdaq it runs in shadow mode only until a Nasdaq backtest (Task P11) passes. Direction and scope are in `docs/ideas/ashtar-app.md`; the build plan is in `tasks/plan.md`.
 
-The project does not trade futures and does not integrate Tradovate, NinjaTrader or any non-TradeLocker API.
+Owner decision (Dec 12 2026): ASHTAR also trades on MetaTrader 5 and MetaTrader 4 (any broker, offshore
+included), through `mt5_broker.py` (official MetaTrader5 package, Windows) and `mt_bridge.py` with the
+AshtarBridge EA (`resources/mql/`). MetaTrader is the main platform; TradeLocker stays supported. The project
+does not trade futures and does not integrate Tradovate (its API costs the customer money) or NinjaTrader.
 
 ## How agents share the work
 
@@ -33,8 +36,11 @@ Report checks honestly. If you couldn't run something (no network, no Node), say
 
 ## Safety rules (do not relax without a dedicated, reviewed task)
 
-- Owner decision (Dec 5 2026): the bot may trade demo or live accounts. Real orders go only through `tl_trade.TradeClient`, built by `ashtar trade` (Task T1). Live mode requires `mode: live` in the settings file and the typed `--accept-live-risk` phrase. The old preview latch `BROKER_TRANSMISSION_ENABLED` stays false.
+- Owner decision (Dec 5 2026): the bot may trade demo or live accounts. Real orders go only through a
+  `broker_api.Broker` (`tl_trade.TradeLockerBroker`, `mt5_broker.MT5Broker`, `mt_bridge.BridgeBroker`), driven by
+  `live_trader.Trader` (Task T1, T3). Live mode requires `mode: live` in the settings file and the typed `--accept-live-risk` phrase. The old preview latch `BROKER_TRANSMISSION_ENABLED` stays false.
 - Only the two documented TradeLocker roots: `demo.tradelocker.com/backend-api` and `live.tradelocker.com/backend-api`. No user-typed hosts.
+  MetaTrader is reached only through the local terminal (package or the EA's shared files), never a network host.
 - Every order carries an absolute stop loss and take profit. Never retry an order POST; reconcile from positions instead. Keep the max-drawdown halt, daily loss limit, kill switch and size check.
 - An order id is not a fill, a modify acknowledgement is not protection, and a close acknowledgement is not flat. Confirm everything from a position/order snapshot.
 - Unknown broker responses fail closed and are never retried into a second order.
@@ -42,7 +48,7 @@ Report checks honestly. If you couldn't run something (no network, no Node), say
 - Never invent broker data: contract size, lot step, minimum lot, tick value, margin and `qty` units come from the broker's instrument metadata or are refused.
 - No performance or profit claims in the app, README, marketing copy or commit messages. Backtest numbers are labelled as backtests with their assumptions.
 - Don't add the developer's location or country to the app, docs or metadata.
-- Any TradeLocker broker must work. GatesFX is the recommended broker and may be shown with the affiliate link `https://secure.gatesfx.com/links/go/4264`. Wherever that link appears, label it as an affiliate link. Never make GatesFX required, and never code GatesFX-specific behaviour into the engine.
+- Any TradeLocker, MT5 or MT4 broker must work; symbols are found by name pattern, never hard-coded per broker. GatesFX is the recommended broker and may be shown with the affiliate link `https://secure.gatesfx.com/links/go/4264`. Wherever that link appears, label it as an affiliate link. Never make GatesFX required, and never code GatesFX-specific behaviour into the engine.
 
 ## Code conventions
 

@@ -54,6 +54,7 @@ def main(
     check.add_argument("--market", default="gold", choices=["gold", "nasdaq"])
     check.add_argument("--symbol", "--gold-name", dest="symbol_name", default=None, help="exact symbol name")
     check.add_argument("--record", default=None, help="folder to save redacted broker responses for offline tests")
+    sub.add_parser("install-ea", help="copy the AshtarBridge EA into MetaTrader 4/5 (for MT4, and MT5 on a Mac)")
     shadow = sub.add_parser("shadow", help="log what the rule would do on live quotes")
     shadow.add_argument("--url", default="https://demo.tradelocker.com")
     shadow.add_argument("--account-id", default=None)
@@ -87,6 +88,16 @@ def main(
             return 0
         if args.command in ("settings", "trade", "kill", "resume", "status"):
             return run_trade_command(args, out, transport)
+        if args.command == "install-ea":
+            from ashtar_bot.mt_bridge import install_ea
+
+            copied = install_ea()
+            for path in copied:
+                out.write(f"copied {path}\n")
+            out.write("Restart MetaTrader, then attach AshtarBridge to the gold chart.\n" if copied else
+                      "No MetaTrader installation found. Copy the files from ashtar_bot/resources/mql by hand "
+                      "(see docs/METATRADER.md).\n")
+            return 0
         if args.command == "accounts":
             return _accounts(args.url, out, transport)
         if args.command == "shadow":

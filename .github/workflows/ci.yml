@@ -13,3 +13,43 @@ jobs:
           python-version: "3.12"
       - run: python -m pip install ".[dev]"
       - run: python -m pytest -q
+
+  metatrader5-api:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install MetaTrader5 numpy
+      - run: python scripts/check_mt5_api.py
+
+  compile-ea-mq5:
+    # Best effort: install MT5 on the runner and compile the bridge EA with MetaEditor, so syntax
+    # errors show up here instead of on a customer's machine. Optional while it is being proven.
+    runs-on: windows-latest
+    continue-on-error: true
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install MetaTrader 5 (for MetaEditor and the standard library)
+        shell: pwsh
+        run: |
+          Invoke-WebRequest https://download.mql5.com/cdn/web/metaquotes.software.corp/mt5/mt5setup.exe -OutFile mt5setup.exe
+          $p = Start-Process .\mt5setup.exe -ArgumentList "/auto" -PassThru
+          $dir = "C:\Program Files\MetaTrader 5"
+          for ($i = 0; $i -lt 120 -and -not (Test-Path "$dir\MetaEditor64.exe"); $i++) { Start-Sleep 5 }
+          Start-Sleep 20
+          Get-Process terminal64, mt5setup -ErrorAction SilentlyContinue | Stop-Process -Force
+          $t = Start-Process "$dir\terminal64.exe" -ArgumentList "/portable" -PassThru
+          for ($i = 0; $i -lt 60 -and -not (Test-Path "$dir\MQL5\Include\Trade\Trade.mqh"); $i++) { Start-Sleep 5 }
+          Stop-Process -Id $t.Id -Force -ErrorAction SilentlyContinue
+          Get-ChildItem "$dir\MQL5\Include\Trade" | Select-Object -First 5
+      - name: Compile AshtarBridge.mq5
+        shell: pwsh
+        run: |
+          $dir = "C:\Program Files\MetaTrader 5"
+          Copy-Item src/ashtar_bot/resources/mql/AshtarBridge.mq5 "$dir\MQL5\Experts\"
+          Start-Process "$dir\MetaEditor64.exe" -ArgumentList '/portable','/compile:"MQL5\Experts\AshtarBridge.mq5"','/log:"compile.log"' -WorkingDirectory $dir -Wait
+          Get-Content "$dir\compile.log" -Encoding Unicode
+          if (-not (Test-Path "$dir\MQL5\Experts\AshtarBridge.ex5")) { exit 1 }
