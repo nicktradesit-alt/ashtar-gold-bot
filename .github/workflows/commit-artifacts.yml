@@ -1,0 +1,29 @@
+name: commit-gold-artifacts
+# Copy the yearly gold files that a fetch run uploaded as artifacts into a data/ branch, so they can be reviewed
+# and used without the artifact storage host.
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "run id of a fetch-gold-history(-resumable) run"
+        required: true
+permissions:
+  contents: write
+  actions: read
+jobs:
+  commit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: dl
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
+      - run: |
+          mkdir -p data/dukascopy && cp dl/*/* data/dukascopy/ && ls -la data/dukascopy
+          git config user.name "ashtar-data" && git config user.email "actions@users.noreply.github.com"
+          git checkout -b data/gold-history-${{ inputs.run_id }}-copy
+          git add -f data/dukascopy/xauusd_m5_20*_bidask.*
+          git commit -m "Data: gold files from fetch run ${{ inputs.run_id }}"
+          git push origin HEAD
