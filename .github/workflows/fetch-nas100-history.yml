@@ -1,0 +1,66 @@
+name: fetch-nas100-history
+# Owner request (Dec 13 2026): 4 more years of Dukascopy Nasdaq 100 CFD (USATECHIDXUSD) bid/ask, Nov 2021 - Nov 2025.
+# Finished days are kept in the Actions cache (re-run to resume) and every year that completes is committed to a
+# data/ branch. Real feed only; missing minutes are not filled.
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  year:
+    runs-on: ubuntu-latest
+    timeout-minutes: 175
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {tag: "2021", start: "2021-11-09", end: "2022-11-08"}
+          - {tag: "2022", start: "2022-11-09", end: "2023-11-08"}
+          - {tag: "2023", start: "2023-11-09", end: "2024-11-08"}
+          - {tag: "2024", start: "2024-11-09", end: "2025-11-08"}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install numpy
+      - uses: actions/cache/restore@v4
+        with:
+          path: data/dukascopy/nas100_${{ matrix.tag }}_days
+          key: nas-${{ matrix.tag }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: nas-${{ matrix.tag }}-
+      - name: Download (three passes; cached days are not fetched again)
+        timeout-minutes: 150
+        continue-on-error: true
+        run: |
+          for i in 1 2 3; do
+            python scripts/download_dukascopy_symbol.py --symbol USATECHIDXUSD --name nas100_${{ matrix.tag }} \
+              --start ${{ matrix.start }} --end ${{ matrix.end }} --workers 6 --attempts 6 --cache | tail -3
+          done
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: data/dukascopy/nas100_${{ matrix.tag }}_days
+          key: nas-${{ matrix.tag }}-${{ github.run_id }}-${{ github.run_attempt }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nas100-${{ matrix.tag }}
+          if-no-files-found: ignore
+          path: |
+            data/dukascopy/nas100_${{ matrix.tag }}_m5_bidask.npz
+            data/dukascopy/nas100_${{ matrix.tag }}_m5_bidask.meta.json
+  commit:
+    needs: year
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {path: dl}
+      - run: |
+          mkdir -p data/dukascopy && cp dl/*/* data/dukascopy/ && ls -la data/dukascopy
+          git config user.name "ashtar-data" && git config user.email "actions@users.noreply.github.com"
+          git checkout -b data/nas100-history-${GITHUB_RUN_ID}
+          git add -f data/dukascopy/nas100_20*_m5_bidask.*
+          git commit -m "Data: Dukascopy Nasdaq 100 CFD M5 bid/ask Nov 2021 - Nov 2025 (run ${GITHUB_RUN_ID})"
+          git push origin HEAD

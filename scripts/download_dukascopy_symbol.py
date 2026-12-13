@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import time
 import lzma
 import struct
 import sys
@@ -36,13 +37,30 @@ UA = {"User-Agent": "ashtar-research/0.1"}
 Raw = list[tuple[int, int, int, int, int]]
 
 
-def fetch(symbol: str, day: datetime, side: str) -> tuple[datetime, str, str | None, Raw]:
+def fetch(symbol: str, day: datetime, side: str, attempts: int = 1,
+          cache: Path | None = None) -> tuple[datetime, str, str | None, Raw]:
+    """One day of one side. Retries with growing waits; a finished day is cached (even an empty one)."""
+    path = cache / f"{day.date()}_{side}.npy" if cache else None
+    if path is not None and path.exists():
+        arr = np.load(path)
+        return day, side, None, [tuple(int(v) for v in r) for r in arr]  # type: ignore[misc]
     url = f"{FEED}/{symbol}/{day.year}/{day.month - 1:02d}/{day.day:02d}/{side}_candles_min_1.bi5"
-    try:
-        with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=40) as response:
-            raw = response.read()
-    except Exception as exc:  # noqa: BLE001 - record the failure, never invent bars
-        return day, side, str(exc), []
+    raw = b""
+    last = ""
+    wait = 3.0
+    for attempt in range(attempts):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=40) as response:
+                raw = response.read()
+            last = ""
+            break
+        except Exception as exc:  # noqa: BLE001 - record the failure, never invent bars
+            last = str(exc)
+            if attempt + 1 < attempts:
+                time.sleep(wait)
+                wait = min(wait * 2, 60.0)
+    if last:
+        return day, side, last, []
     if not raw:
         return day, side, None, []
     try:
@@ -53,6 +71,8 @@ def fetch(symbol: str, day: datetime, side: str) -> tuple[datetime, str, str | N
     for offset in range(0, len(blob) - len(blob) % RECORD.size, RECORD.size):
         seconds, open_, close, low, high, _volume = RECORD.unpack_from(blob, offset)
         rows.append((int(seconds), open_, high, low, close))
+    if path is not None:
+        np.save(path, np.array(rows, dtype=np.int64).reshape(-1, 5))
     return day, side, None, rows
 
 
@@ -85,14 +105,20 @@ def main() -> None:
     parser.add_argument("--start", default="2025-11-09")
     parser.add_argument("--end", default="2026-11-08")
     parser.add_argument("--expect", nargs=2, type=float, default=(5000.0, 40000.0), metavar=("LOW", "HIGH"))
+    parser.add_argument("--workers", type=int, default=12)
+    parser.add_argument("--attempts", type=int, default=1)
+    parser.add_argument("--cache", action="store_true", help="keep finished days in data/dukascopy/<name>_days")
     args = parser.parse_args()
+    cache = OUT / f"{args.name}_days" if args.cache else None
+    if cache is not None:
+        cache.mkdir(parents=True, exist_ok=True)
     start = datetime.fromisoformat(args.start).replace(tzinfo=UTC)
     end = datetime.fromisoformat(args.end).replace(tzinfo=UTC)
     days = [start + timedelta(days=i) for i in range((end - start).days + 1)]
     raw: dict[str, dict[int, tuple[int, int, int, int]]] = {"BID": {}, "ASK": {}}
     errors: list[str] = []
-    with ThreadPoolExecutor(max_workers=12) as pool:
-        futures = [pool.submit(fetch, args.symbol, day, side) for day in days for side in ("BID", "ASK")]
+    with ThreadPoolExecutor(max_workers=args.workers) as pool:
+        futures = [pool.submit(fetch, args.symbol, day, side, args.attempts, cache) for day in days for side in ("BID", "ASK")]
         for done, future in enumerate(as_completed(futures), 1):
             day, side, error, rows = future.result()
             if error:
