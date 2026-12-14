@@ -1,0 +1,18 @@
+{
+  "source": "https://datafeed.dukascopy.com/datafeed/USATECHIDXUSD",
+  "instrument": "USATECHIDXUSD",
+  "name": "nas100_2024",
+  "sides": [
+    "BID",
+    "ASK"
+  ],
+  "aggregated_timeframe": "5 minutes",
+  "price_scale": 1000.0,
+  "start": "2024-11-09T00:00:00+00:00",
+  "end": "2025-11-08T00:00:00+00:00",
+  "m5_bars": 105120,
+  "incomplete_m5_buckets_dropped": 0,
+  "download_errors": [],
+  "prices_are_real_feed": true,
+  "synthetic_fill": false
+}

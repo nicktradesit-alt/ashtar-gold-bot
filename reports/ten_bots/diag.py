@@ -9,7 +9,9 @@ import numpy as np
 
 
 def r_of(o) -> float:
-    return (o.exit_price - o.entry) * o.side / o.stop_dist - 7.0 / (o.stop_dist * 100)
+    import harness as h
+
+    return (o.exit_price - o.entry) * o.side / o.stop_dist - h.MKT.comm_rt / (o.stop_dist * h.MKT.units)
 
 
 def breakdown(D, outs, start: datetime, end: datetime) -> dict:
