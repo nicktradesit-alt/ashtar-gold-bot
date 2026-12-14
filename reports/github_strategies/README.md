@@ -79,6 +79,22 @@ Running it together with simple_bollinger 4h in one account raised the 2023–24
 drawdowns to as much as 26%, which is close to the halt line, and made the weak years no better. We are not
 using that pair.
 
+## Final exam: 2022–23 Nasdaq (held back, never used to choose)
+
+| Strategy | Net | Trades | PF | Win rate | Max DD | Halted |
+|---|---|---|---|---|---|---|
+| **supertrend_ft 1h** | **+1,192** | 57 | 1.50 | 42% | 19.1% | no |
+| supertrend_ft 4h | +774 | 13 | 3.22 | 46% | 9.0% | no |
+| simple_bollinger 4h | +263 | 31 | 1.48 | 45% | 8.0% | no |
+| dual_thrust 1h | −287 | 22 | 0.75 | 14% | 28.2% | yes |
+| ASHTAR default | −277 | 104 | 0.88 | 28% | 27.0% | yes |
+| Bot 10 | +71 | 89 | 1.04 | 34% | 22.0% | no |
+
+**Supertrend 1h passed the exam.** Over all five Nasdaq years it made +234, +1,192, +1,243, +268 and +137
+(+3,074 in total from five separate $2,000 starts), with no halts and a worst drawdown of 21.9%.
+
+dual_thrust 1h, second-best in the earlier years, halted in the exam. All results: `exam_2022.json`.
+
 ## Gold results
 
 On gold, `ports_gold.json` shows the open-source strategies losing in 2021–22, a year in which most of them
@@ -94,4 +110,4 @@ costs more than 3% of $2,000 even at the minimum 0.01 lot, so no trade can be si
   swaps and spread before going live; overnight swap is not modelled.
 * Supertrend is long-only. The 2021–22 year includes the 2022 bear market, and the strategy still made money
   there, but less.
-* The 2022–23 Nasdaq year is the held-back final exam; see `exam_2022.json` when present.
+* The 2022–23 final-exam year was a strong rising year for the Nasdaq, which helps a long-only strategy.

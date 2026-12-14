@@ -1,0 +1,162 @@
+{
+ "turtle_s1@1h": {
+  "net": -87.51,
+  "trades": 85.0,
+  "pf": 0.97,
+  "win_rate": 0.365,
+  "max_dd_pct": 27.1,
+  "losing_months": 1.0,
+  "months": 4.0,
+  "halted": true
+ },
+ "donchian_long@1h": {
+  "net": 1468.22,
+  "trades": 68.0,
+  "pf": 1.53,
+  "win_rate": 0.426,
+  "max_dd_pct": 17.0,
+  "losing_months": 4.0,
+  "months": 13.0,
+  "halted": false
+ },
+ "macd_ema@1h": {
+  "net": 1085.58,
+  "trades": 101.0,
+  "pf": 1.34,
+  "win_rate": 0.307,
+  "max_dd_pct": 20.5,
+  "losing_months": 5.0,
+  "months": 13.0,
+  "halted": false
+ },
+ "simple_bollinger@1h": {
+  "net": 566.9,
+  "trades": 120.0,
+  "pf": 1.2,
+  "win_rate": 0.367,
+  "max_dd_pct": 16.6,
+  "losing_months": 5.0,
+  "months": 13.0,
+  "halted": false
+ },
+ "dual_thrust@1h": {
+  "net": -286.87,
+  "trades": 22.0,
+  "pf": 0.75,
+  "win_rate": 0.136,
+  "max_dd_pct": 28.2,
+  "losing_months": 2.0,
+  "months": 5.0,
+  "halted": true
+ },
+ "supertrend_ft@1h": {
+  "net": 1191.72,
+  "trades": 57.0,
+  "pf": 1.5,
+  "win_rate": 0.421,
+  "max_dd_pct": 19.1,
+  "losing_months": 4.0,
+  "months": 13.0,
+  "halted": false
+ },
+ "hlhb@1h": {
+  "net": -272.71,
+  "trades": 35.0,
+  "pf": 0.79,
+  "win_rate": 0.257,
+  "max_dd_pct": 25.9,
+  "losing_months": 7.0,
+  "months": 13.0,
+  "halted": false
+ },
+ "turtle_s1@4h": {
+  "net": -526.13,
+  "trades": 34.0,
+  "pf": 0.41,
+  "win_rate": 0.324,
+  "max_dd_pct": 28.3,
+  "losing_months": 6.0,
+  "months": 6.0,
+  "halted": true
+ },
+ "donchian_long@4h": {
+  "net": 153.5,
+  "trades": 22.0,
+  "pf": 1.3,
+  "win_rate": 0.409,
+  "max_dd_pct": 12.1,
+  "losing_months": 6.0,
+  "months": 12.0,
+  "halted": false
+ },
+ "macd_ema@4h": {
+  "net": 855.24,
+  "trades": 22.0,
+  "pf": 2.73,
+  "win_rate": 0.409,
+  "max_dd_pct": 8.3,
+  "losing_months": 5.0,
+  "months": 13.0,
+  "halted": false
+ },
+ "simple_bollinger@4h": {
+  "net": 262.73,
+  "trades": 31.0,
+  "pf": 1.48,
+  "win_rate": 0.452,
+  "max_dd_pct": 8.0,
+  "losing_months": 4.0,
+  "months": 13.0,
+  "halted": false
+ },
+ "dual_thrust@4h": {
+  "net": 216.87,
+  "trades": 8.0,
+  "pf": 1.61,
+  "win_rate": 0.25,
+  "max_dd_pct": 8.7,
+  "losing_months": 5.0,
+  "months": 7.0,
+  "halted": false
+ },
+ "supertrend_ft@4h": {
+  "net": 773.86,
+  "trades": 13.0,
+  "pf": 3.22,
+  "win_rate": 0.462,
+  "max_dd_pct": 9.0,
+  "losing_months": 4.0,
+  "months": 10.0,
+  "halted": false
+ },
+ "hlhb@4h": {
+  "net": -171.19,
+  "trades": 15.0,
+  "pf": 0.7,
+  "win_rate": 0.267,
+  "max_dd_pct": 13.8,
+  "losing_months": 5.0,
+  "months": 9.0,
+  "halted": false
+ },
+ "ashtar_default": {
+  "net": -277.07,
+  "trades": 104.0,
+  "pf": 0.88,
+  "win_rate": 0.279,
+  "max_dd_pct": 27.0,
+  "losing_months": 4.0,
+  "months": 4.0,
+  "halted": true
+ },
+ "bot10": {
+  "net": 70.92,
+  "trades": 89.0,
+  "pf": 1.04,
+  "win_rate": 0.337,
+  "max_dd_pct": 22.0,
+  "losing_months": 1.0,
+  "months": 5.0,
+  "halted": false
+ }
+}
