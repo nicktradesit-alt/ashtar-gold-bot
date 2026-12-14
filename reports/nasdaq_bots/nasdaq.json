@@ -1,0 +1,1521 @@
+{
+ "assumptions": "The best gold bots on the Nasdaq 100 CFD, then a small set of Nasdaq tweaks (Task R21). Research only.\n\nData: Dukascopy USATECHIDXUSD 5m bid/ask, Nov 2021 - Nov 2026, rolled up to 15m. Contract (RESEARCH ASSUMPTION,\ntypical offshore NAS100/US100 CFD): $1 per index point per lot, 0.01 lot steps, 1:20 leverage, no commission, the\nreal Dukascopy bid/ask spread. Each year starts from $2,000; the 27% trailing halt applies.\nTweaks are chosen on the choose years (Nov 2021-22, Nov 2023-24) only and judged on the check years (Nov 2024-26);\nNov 2022-23 is held back as a final exam.\n",
+ "base": {
+  "2021-2022": {
+   "default": {
+    "net": -391.94,
+    "trades": 24,
+    "pf": 0.38,
+    "win_rate": 0.167,
+    "max_dd_pct": 27.1,
+    "losing_months": 2,
+    "months": 2,
+    "halted": true
+   },
+   "bot5": {
+    "net": -297.61,
+    "trades": 22,
+    "pf": 0.75,
+    "win_rate": 0.273,
+    "max_dd_pct": 27.7,
+    "losing_months": "3",
+    "months": 5,
+    "halted": true
+   },
+   "bot9": {
+    "net": -424.78,
+    "trades": 66,
+    "pf": 0.74,
+    "win_rate": 0.303,
+    "max_dd_pct": 27.7,
+    "losing_months": "3",
+    "months": 4,
+    "halted": true
+   },
+   "bot10": {
+    "net": -414.67,
+    "trades": 57,
+    "pf": 0.67,
+    "win_rate": 0.298,
+    "max_dd_pct": 27.0,
+    "losing_months": "2",
+    "months": 3,
+    "halted": true
+   }
+  },
+  "2023-2024": {
+   "default": {
+    "net": -103.72,
+    "trades": 14,
+    "pf": 0.75,
+    "win_rate": 0.071,
+    "max_dd_pct": 27.5,
+    "losing_months": 1,
+    "months": 2,
+    "halted": true
+   },
+   "bot5": {
+    "net": -414.75,
+    "trades": 18,
+    "pf": 0.53,
+    "win_rate": 0.222,
+    "max_dd_pct": 28.9,
+    "losing_months": "4",
+    "months": 5,
+    "halted": true
+   },
+   "bot9": {
+    "net": -406.96,
+    "trades": 19,
+    "pf": 0.49,
+    "win_rate": 0.211,
+    "max_dd_pct": 27.5,
+    "losing_months": "4",
+    "months": 5,
+    "halted": true
+   },
+   "bot10": {
+    "net": 430.96,
+    "trades": 16,
+    "pf": 2.04,
+    "win_rate": 0.438,
+    "max_dd_pct": 11.5,
+    "losing_months": "0",
+    "months": 1,
+    "halted": false
+   }
+  },
+  "2024-2025": {
+   "default": {
+    "net": 170.33,
+    "trades": 62,
+    "pf": 1.09,
+    "win_rate": 0.258,
+    "max_dd_pct": 27.1,
+    "losing_months": 1,
+    "months": 3,
+    "halted": true
+   },
+   "bot5": {
+    "net": -253.28,
+    "trades": 30,
+    "pf": 0.83,
+    "win_rate": 0.3,
+    "max_dd_pct": 31.3,
+    "losing_months": "3",
+    "months": 6,
+    "halted": true
+   },
+   "bot9": {
+    "net": -235.39,
+    "trades": 65,
+    "pf": 0.89,
+    "win_rate": 0.338,
+    "max_dd_pct": 29.5,
+    "losing_months": "3",
+    "months": 6,
+    "halted": true
+   },
+   "bot10": {
+    "net": -256.95,
+    "trades": 42,
+    "pf": 0.77,
+    "win_rate": 0.333,
+    "max_dd_pct": 27.3,
+    "losing_months": "2",
+    "months": 2,
+    "halted": true
+   }
+  },
+  "2025-2026": {
+   "default": {
+    "net": -528.11,
+    "trades": 45,
+    "pf": 0.43,
+    "win_rate": 0.156,
+    "max_dd_pct": 27.1,
+    "losing_months": 3,
+    "months": 3,
+    "halted": true
+   },
+   "bot5": {
+    "net": -547.96,
+    "trades": 12,
+    "pf": 0.17,
+    "win_rate": 0.083,
+    "max_dd_pct": 27.4,
+    "losing_months": "4",
+    "months": 4,
+    "halted": true
+   },
+   "bot9": {
+    "net": -561.14,
+    "trades": 17,
+    "pf": 0.18,
+    "win_rate": 0.118,
+    "max_dd_pct": 28.1,
+    "losing_months": "4",
+    "months": 4,
+    "halted": true
+   },
+   "bot10": {
+    "net": -224.77,
+    "trades": 70,
+    "pf": 0.85,
+    "win_rate": 0.3,
+    "max_dd_pct": 25.0,
+    "losing_months": "5",
+    "months": 8,
+    "halted": false
+   }
+  }
+ },
+ "default_tweaks": {
+  "all|both|volNone|target x1.0": {
+   "2021-2022": {
+    "net": -391.94,
+    "trades": 24,
+    "pf": 0.38,
+    "win_rate": 0.167,
+    "max_dd_pct": 27.1,
+    "losing_months": 2,
+    "months": 2,
+    "halted": true
+   },
+   "2023-2024": {
+    "net": -103.72,
+    "trades": 14,
+    "pf": 0.75,
+    "win_rate": 0.071,
+    "max_dd_pct": 27.5,
+    "losing_months": 1,
+    "months": 2,
+    "halted": true
+   },
+   "2024-2025": {
+    "net": 170.33,
+    "trades": 62,
+    "pf": 1.09,
+    "win_rate": 0.258,
+    "max_dd_pct": 27.1,
+    "losing_months": 1,
+    "months": 3,
+    "halted": true
+   },
+   "2025-2026": {
+    "net": -528.11,
+    "trades": 45,
+    "pf": 0.43,
+    "win_rate": 0.156,
+    "max_dd_pct": 27.1,
+    "losing_months": 3,
+    "months": 3,
+    "halted": true
+   }
+  },
+  "all|both|volNone|target x0.5": {
+   "2021-2022": {
+    "net": -396.62,
+    "trades": 48,
+    "pf": 0.71,
+    "win_rate": 0.312,
+    "max_dd_pct": 28.0,
+    "losing_months": 1,
+    "months": 2,
+    "halted": true
+   },
+   "2023-2024": {
+    "net": 155.66,
+    "trades": 109,
+    "pf": 1.04,
+    "win_rate": 0.339,
+    "max_dd_pct": 27.1,
+    "losing_months": 2,
+    "months": 4,
+    "halted": true
+   },
+   "2024-2025": {
+    "net": -286.79,
+    "trades": 97,
+    "pf": 0.88,
+    "win_rate": 0.351,
+    "max_dd_pct": 27.2,
+    "losing_months": 3,
+    "months": 3,
+    "halted": true
+   },
+   "2025-2026": {
+    "net": -537.25,
+    "trades": 89,
+    "pf": 0.67,
+    "win_rate": 0.303,
+    "max_dd_pct": 27.5,
+    "losing_months": 2,
+    "months": 3,
+    "halted": true
+   }
+  },
+  "all|both|volNone|target x0.25": {
+   "2021-2022": {
+    "net": -456.62,
+    "trades": 54,
+    "pf": 0.65,
+    "win_rate": 0.426,
+    "max_dd_pct": 27.4,
+    "losing_months": 1,
+    "months": 2,
+    "halted": true
+   },
+   "2023-2024": {
+    "net": -326.4,
+    "trades": 113,
+    "pf": 0.84,
+    "win_rate": 0.442,
+    "max_dd_pct": 27.5,
+    "losing_months": 3,
+    "months": 4,
+    "halted": true
+   },
+   "2024-2025": {
+    "net": -391.86,
+    "trades": 115,
+    "pf": 0.83,
+    "win_rate": 0.496,
+    "max_dd_pct": 28.5,
+    "losing_months": 3,
+    "months": 4,
+    "halted": true
+   },
+   "2025-2026": {
+    "net": -549.3,
+    "trades": 124,
+    "pf": 0.7,
+    "win_rate": 0.452,
+    "max_dd_pct": 28.1,
+    "losing_months": 3,
+    "months": 4,
+    "halted": true
+   }
+  },
+  "all|both|vol1.5|target x1.0": {
+   "2021-2022": {
+    "net": -555.46,
+    "trades": 16,
+    "pf": 0.0,
+    "win_rate": 0.0,
+    "max_dd_pct": 27.8,
+    "losing_months": 1,
+    "months": 1,
+    "halted": true
+   },
+   "2023-2024": {
+    "net": 72.97,
+    "trades": 37,
+    "pf": 1.06,
+    "win_rate": 0.216,
+    "max_dd_pct": 27.4,
+    "losing_months": 3,
+    "months": 4,
+    "halted": true
+   },
+   "2024-2025": {
+    "net": -470.27,
+    "trades": 34,
+    "pf": 0.55,
+    "win_rate": 0.235,
+    "max_dd_pct": 27.1,
+    "losing_months": 3,
+    "months": 3,
+    "halted": true
+   },
+   "2025-2026": {
+    "net": -528.0,
+    "trades": 48,
+    "pf": 0.47,
+    "win_rate": 0.188,
+    "max_dd_pct": 27.1,
+    "losing_months": 2,
+    "months": 3,
+    "halted": true
+   }
+  },
+  "all|both|vol1.5|target x0.5": {
+   "2021-2022": {
+    "net": -352.8,
+    "trades": 31,
+    "pf": 0.6,
+    "win_rate": 0.29,
+    "max_dd_pct": 27.5,
+    "losing_months": 1,
+    "months": 1,
+    "halted": true
+   },
+   "2023-2024": {
+    "net": 4.0,
+    "trades": 42,
+    "pf": 1.0,
+    "win_rate": 0.286,
+    "max_dd_pct": 27.1,
+    "losing_months": 4,
+    "months": 5,
+    "halted": true
+   },
+   "2024-2025": {
+    "net": -516.39,
+    "trades": 35,
+    "pf": 0.47,
+    "win_rate": 0.343,
+    "max_dd_pct": 27.0,
+    "losing_months": 3,
+    "months": 3,
+    "halted": true
+   },
+   "2025-2026": {
+    "net": -527.48,
+    "trades": 48,
+    "pf": 0.43,
+    "win_rate": 0.292,
+    "max_dd_pct": 27.0,
+    "losing_months": 2,
+    "months": 3,
+    "halted": true
+   }
+  },
+  "all|both|vol1.5|target x0.25": {
+   "2021-2022": {
+    "net": -451.53,
+    "trades": 33,
+    "pf": 0.44,
+    "win_rate": 0.364,
+    "max_dd_pct": 28.2,
+    "losing_months": 1,
+    "months": 1,
+    "halted": true
+   },
+   "2023-2024": {
+    "net": -17.88,
+    "trades": 107,
+    "pf": 0.99,
+    "win_rate": 0.57,
+    "max_dd_pct": 20.4,
+    "losing_months": 4,
+    "months": 7,
+    "halted": false
+   },
+   "2024-2025": {
+    "net": -469.22,
+    "trades": 205,
+    "pf": 0.8,
+    "win_rate": 0.6,
+    "max_dd_pct": 25.6,
+    "losing_months": 7,
+    "months": 10,
+    "halted": false
+   },
+   "2025-2026": {
+    "net": 279.4,
+    "trades": 247,
+    "pf": 1.08,
+    "win_rate": 0.619,
+    "max_dd_pct": 25.0,
+    "losing_months": 5,
+    "months": 11,
+    "halted": false
+   }
+  },
+  "all|long|volNone|target x1.0": {
+   "2021-2022": {
+    "net": -523.37,
+    "trades": 21,
+    "pf": 0.11,
+    "win_rate": 0.095,
+    "max_dd_pct": 27.2,
+    "losing_months": 2,
+    "months": 2,
+    "halted": true
+   },
+   "2023-2024": {
+    "net": 59.01,
+    "trades": 64,
+    "pf": 1.02,
+    "win_rate": 0.203,
+    "max_dd_pct": 27.6,
+    "losing_months": 2,
+    "months": 5,
+    "halted": true
+   },
+   "2024-2025": {
+    "net": -42.63,
+    "trades": 43,
+    "pf": 0.97,
+    "win_rate": 0.256,
+    "max_dd_pct": 30.3,
+    "losing_months": 3,
+    "months": 4,
+    "halted": true
+   },
+   "2025-2026": {
+    "net": -556.86,
+    "trades": 34,
+    "pf": 0.34,
+    "win_rate": 0.118,
+    "max_dd_pct": 27.9,
+    "losing_months": 3,
+    "months": 3,
+    "halted": true
+   }
+  },
+  "all|long|volNone|target x0.5": {
+   "2021-2022": {
+    "net": -522.0,
+    "trades": 24,
+    "pf": 0.27,
+    "win_rate": 0.167,
+    "max_dd_pct": 27.1,
+    "losing_months": 2,
+    "months": 2,
+    "halted": true
+   },
+   "2023-2024": {
+    "net": 276.25,
+    "trades": 80,
+    "pf": 1.09,
+    "win_rate": 0.312,
+    "max_dd_pct": 27.1,
+    "losing_months": 2,
+    "months": 5,
+    "halted": true
+   },
+   "2024-2025": {
+    "net": -452.35,
+    "trades": 55,
+    "pf": 0.67,
+    "win_rate": 0.309,
+    "max_dd_pct": 27.5,
+    "losing_months": 3,
+    "months": 3,
+    "halted": true
+   },
+   "2025-2026": {
+    "net": -537.11,
+    "trades": 61,
+    "pf": 0.6,
+    "win_rate": 0.295,
+    "max_dd_pct": 28.0,
+    "losing_months": 4,
+    "months": 4,
+    "halted": true
+   }
+  },
+  "all|long|volNone|target x0.25": {
+   "2021-2022": {
+    "net": -528.94,
+    "trades": 28,
+    "pf": 0.2,
+    "win_rate": 0.25,
+    "max_dd_pct": 27.5,
+    "losing_months": 2,
+    "months": 2,
+    "halted": true
+   },
+   "2023-2024": {
+    "net": -317.33,
+    "trades": 89,
+    "pf": 0.84,
+    "win_rate": 0.427,
+    "max_dd_pct": 27.2,
+    "losing_months": 5,
+    "months": 5,
+    "halted": true
+   },
+   "2024-2025": {
+    "net": -102.98,
+    "trades": 317,
+    "pf": 0.98,
+    "win_rate": 0.511,
+    "max_dd_pct": 25.9,
+    "losing_months": 6,
+    "months": 12,
+    "halted": false
+   },
+   "2025-2026": {
+    "net": -490.75,
+    "trades": 76,
+    "pf": 0.67,
+    "win_rate": 0.408,
+    "max_dd_pct": 27.4,
+    "losing_months": 3,
+    "months": 4,
+    "halted": true
+   }
+  },
+  "all|long|vol1.5|target x1.0": {
+   "2021-2022": {
+    "net": -363.57,
+    "trades": 12,
+    "pf": 0.0,
+    "win_rate": 0.0,
+    "max_dd_pct": 27.3,
+    "losing_months": 1,
+    "months": 1,
+    "halted": true
+   },
+   "2023-2024": {
+    "net": -90.79,
+    "trades": 24,
+    "pf": 0.82,
+    "win_rate": 0.125,
+    "max_dd_pct": 27.0,
+    "losing_months": 2,
+    "months": 5,
+    "halted": true
+   },
+   "2024-2025": {
+    "net": -561.42,
+    "trades": 22,
+    "pf": 0.3,
+    "win_rate": 0.182,
+    "max_dd_pct": 28.1,
+    "losing_months": 3,
+    "months": 3,
+    "halted": true
+   },
+   "2025-2026": {
+    "net": 219.02,
+    "trades": 84,
+    "pf": 1.12,
+    "win_rate": 0.238,
+    "max_dd_pct": 23.9,
+    "losing_months": 6,
+    "months": 11,
+    "halted": false
+   }
+  },
+  "all|long|vol1.5|target x0.5": {
+   "2021-2022": {
+    "net": -363.57,
+    "trades": 12,
+    "pf": 0.0,
+    "win_rate": 0.0,
+    "max_dd_pct": 27.3,
+    "losing_months": 1,
+    "months": 1,
+    "halted": true
+   },
+   "2023-2024": {
+    "net": 189.84,
+    "trades": 46,
+    "pf": 1.18,
+    "win_rate": 0.37,
+    "max_dd_pct": 21.7,
+    "losing_months": 3,
+    "months": 7,
+    "halted": false
+   },
+   "2024-2025": {
+    "net": -541.28,
+    "trades": 20,
+    "pf": 0.25,
+    "win_rate": 0.25,
+    "max_dd_pct": 27.1,
+    "losing_months": 3,
+    "months": 3,
+    "halted": true
+   },
+   "2025-2026": {
+    "net": -112.45,
+    "trades": 99,
+    "pf": 0.94,
+    "win_rate": 0.384,
+    "max_dd_pct": 24.0,
+    "losing_months": 5,
+    "months": 11,
+    "halted": false
+   }
+  },
+  "all|long|vol1.5|target x0.25": {
+   "2021-2022": {
+    "net": -418.71,
+    "trades": 166,
+    "pf": 0.78,
+    "win_rate": 0.554,
+    "max_dd_pct": 27.4,
+    "losing_months": 7,
+    "months": 8,
+    "halted": true
+   },
+   "2023-2024": {
+    "net": 46.03,
+    "trades": 51,
+    "pf": 1.04,
+    "win_rate": 0.49,
+    "max_dd_pct": 18.8,
+    "losing_months": 4,
+    "months": 7,
+    "halted": false
+   },
+   "2024-2025": {
+    "net": -245.94,
+    "trades": 93,
+    "pf": 0.85,
+    "win_rate": 0.581,
+    "max_dd_pct": 19.1,
+    "losing_months": 5,
+    "months": 9,
+    "halted": false
+   },
+   "2025-2026": {
+    "net": 86.72,
+    "trades": 110,
+    "pf": 1.06,
+    "win_rate": 0.545,
+    "max_dd_pct": 22.8,
+    "losing_months": 4,
+    "months": 11,
+    "halted": false
+   }
+  },
+  "rth|both|volNone|target x1.0": {
+   "2021-2022": {
+    "net": -425.6,
+    "trades": 19,
+    "pf": 0.21,
+    "win_rate": 0.105,
+    "max_dd_pct": 27.2,
+    "losing_months": 2,
+    "months": 2,
+    "halted": true
+   },
+   "2023-2024": {
+    "net": -103.72,
+    "trades": 14,
+    "pf": 0.75,
+    "win_rate": 0.071,
+    "max_dd_pct": 27.5,
+    "losing_months": 1,
+    "months": 2,
+    "halted": true
+   },
+   "2024-2025": {
+    "net": -139.2,
+    "trades": 44,
+    "pf": 0.9,
+    "win_rate": 0.205,
+    "max_dd_pct": 27.3,
+    "losing_months": 2,
+    "months": 3,
+    "halted": true
+   },
+   "2025-2026": {
+    "net": -541.03,
+    "trades": 47,
+    "pf": 0.49,
+    "win_rate": 0.17,
+    "max_dd_pct": 27.1,
+    "losing_months": 3,
+    "months": 3,
+    "halted": true
+   }
+  },
+  "rth|both|volNone|target x0.5": {
+   "2021-2022": {
+    "net": -448.23,
+    "trades": 37,
+    "pf": 0.6,
+    "win_rate": 0.243,
+    "max_dd_pct": 27.1,
+    "losing_months": 1,
+    "months": 2,
+    "halted": true
+   },
+   "2023-2024": {
+    "net": 33.99,
+    "trades": 100,
+    "pf": 1.01,
+    "win_rate": 0.32,
+    "max_dd_pct": 27.2,
+    "losing_months": 2,
+    "months": 5,
+    "halted": true
+   },
+   "2024-2025": {
+    "net": -535.51,
+    "trades": 39,
+    "pf": 0.46,
+    "win_rate": 0.231,
+    "max_dd_pct": 27.2,
+    "losing_months": 2,
+    "months": 2,
+    "halted": true
+   },
+   "2025-2026": {
+    "net": -536.7,
+    "trades": 70,
+    "pf": 0.68,
+    "win_rate": 0.329,
+    "max_dd_pct": 27.3,
+    "losing_months": 2,
+    "months": 3,
+    "halted": true
+   }
+  },
+  "rth|both|volNone|target x0.25": {
+   "2021-2022": {
+    "net": -400.55,
+    "trades": 464,
+    "pf": 0.92,
+    "win_rate": 0.606,
+    "max_dd_pct": 27.4,
+    "losing_months": 6,
+    "months": 13,
+    "halted": true
+   },
+   "2023-2024": {
+    "net": -254.83,
+    "trades": 82,
+    "pf": 0.83,
+    "win_rate": 0.427,
+    "max_dd_pct": 27.3,
+    "losing_months": 3,
+    "months": 4,
+    "halted": true
+   },
+   "2024-2025": {
+    "net": -545.97,
+    "trades": 89,
+    "pf": 0.65,
+    "win_rate": 0.472,
+    "max_dd_pct": 29.4,
+    "losing_months": 4,
+    "months": 4,
+    "halted": true
+   },
+   "2025-2026": {
+    "net": -71.93,
+    "trades": 91,
+    "pf": 0.96,
+    "win_rate": 0.505,
+    "max_dd_pct": 27.5,
+    "losing_months": 3,
+    "months": 4,
+    "halted": true
+   }
+  },
+  "rth|both|vol1.5|target x1.0": {
+   "2021-2022": {
+    "net": -543.55,
+    "trades": 15,
+    "pf": 0.0,
+    "win_rate": 0.0,
+    "max_dd_pct": 28.0,
+    "losing_months": 1,
+    "months": 1,
+    "halted": true
+   },
+   "2023-2024": {
+    "net": 1242.03,
+    "trades": 64,
+    "pf": 1.73,
+    "win_rate": 0.328,
+    "max_dd_pct": 26.6,
+    "losing_months": 2,
+    "months": 6,
+    "halted": false
+   },
+   "2024-2025": {
+    "net": -474.21,
+    "trades": 27,
+    "pf": 0.48,
+    "win_rate": 0.185,
+    "max_dd_pct": 27.3,
+    "losing_months": 3,
+    "months": 3,
+    "halted": true
+   },
+   "2025-2026": {
+    "net": -541.2,
+    "trades": 42,
+    "pf": 0.42,
+    "win_rate": 0.167,
+    "max_dd_pct": 27.1,
+    "losing_months": 2,
+    "months": 3,
+    "halted": true
+   }
+  },
+  "rth|both|vol1.5|target x0.5": {
+   "2021-2022": {
+    "net": -479.34,
+    "trades": 26,
+    "pf": 0.41,
+    "win_rate": 0.192,
+    "max_dd_pct": 27.3,
+    "losing_months": 1,
+    "months": 1,
+    "halted": true
+   },
+   "2023-2024": {
+    "net": 1026.55,
+    "trades": 74,
+    "pf": 1.59,
+    "win_rate": 0.473,
+    "max_dd_pct": 22.6,
+    "losing_months": 2,
+    "months": 6,
+    "halted": false
+   },
+   "2024-2025": {
+    "net": -529.53,
+    "trades": 31,
+    "pf": 0.43,
+    "win_rate": 0.29,
+    "max_dd_pct": 27.8,
+    "losing_months": 3,
+    "months": 3,
+    "halted": true
+   },
+   "2025-2026": {
+    "net": -533.22,
+    "trades": 48,
+    "pf": 0.5,
+    "win_rate": 0.271,
+    "max_dd_pct": 27.1,
+    "losing_months": 3,
+    "months": 4,
+    "halted": true
+   }
+  },
+  "rth|both|vol1.5|target x0.25": {
+   "2021-2022": {
+    "net": -483.2,
+    "trades": 32,
+    "pf": 0.39,
+    "win_rate": 0.312,
+    "max_dd_pct": 27.3,
+    "losing_months": 2,
+    "months": 2,
+    "halted": true
+   },
+   "2023-2024": {
+    "net": 588.32,
+    "trades": 80,
+    "pf": 1.31,
+    "win_rate": 0.613,
+    "max_dd_pct": 13.5,
+    "losing_months": 2,
+    "months": 6,
+    "halted": false
+   },
+   "2024-2025": {
+    "net": -549.07,
+    "trades": 77,
+    "pf": 0.55,
+    "win_rate": 0.519,
+    "max_dd_pct": 27.5,
+    "losing_months": 5,
+    "months": 5,
+    "halted": true
+   },
+   "2025-2026": {
+    "net": 632.49,
+    "trades": 163,
+    "pf": 1.25,
+    "win_rate": 0.644,
+    "max_dd_pct": 19.1,
+    "losing_months": 3,
+    "months": 11,
+    "halted": false
+   }
+  },
+  "rth|long|volNone|target x1.0": {
+   "2021-2022": {
+    "net": -419.62,
+    "trades": 14,
+    "pf": 0.0,
+    "win_rate": 0.0,
+    "max_dd_pct": 27.3,
+    "losing_months": 2,
+    "months": 2,
+    "halted": true
+   },
+   "2023-2024": {
+    "net": -94.79,
+    "trades": 52,
+    "pf": 0.95,
+    "win_rate": 0.192,
+    "max_dd_pct": 27.9,
+    "losing_months": 2,
+    "months": 5,
+    "halted": true
+   },
+   "2024-2025": {
+    "net": -460.04,
+    "trades": 41,
+    "pf": 0.66,
+    "win_rate": 0.195,
+    "max_dd_pct": 31.3,
+    "losing_months": 3,
+    "months": 4,
+    "halted": true
+   },
+   "2025-2026": {
+    "net": -558.22,
+    "trades": 32,
+    "pf": 0.34,
+    "win_rate": 0.125,
+    "max_dd_pct": 28.0,
+    "losing_months": 4,
+    "months": 4,
+    "halted": true
+   }
+  },
+  "rth|long|volNone|target x0.5": {
+   "2021-2022": {
+    "net": -403.38,
+    "trades": 27,
+    "pf": 0.46,
+    "win_rate": 0.148,
+    "max_dd_pct": 27.2,
+    "losing_months": 3,
+    "months": 3,
+    "halted": true
+   },
+   "2023-2024": {
+    "net": -18.2,
+    "trades": 61,
+    "pf": 0.99,
+    "win_rate": 0.279,
+    "max_dd_pct": 27.5,
+    "losing_months": 2,
+    "months": 5,
+    "halted": true
+   },
+   "2024-2025": {
+    "net": -535.95,
+    "trades": 40,
+    "pf": 0.41,
+    "win_rate": 0.25,
+    "max_dd_pct": 27.2,
+    "losing_months": 3,
+    "months": 3,
+    "halted": true
+   },
+   "2025-2026": {
+    "net": -340.82,
+    "trades": 46,
+    "pf": 0.73,
+    "win_rate": 0.304,
+    "max_dd_pct": 27.1,
+    "losing_months": 3,
+    "months": 4,
+    "halted": true
+   }
+  },
+  "rth|long|volNone|target x0.25": {
+   "2021-2022": {
+    "net": -363.2,
+    "trades": 210,
+    "pf": 0.85,
+    "win_rate": 0.548,
+    "max_dd_pct": 27.2,
+    "losing_months": 9,
+    "months": 12,
+    "halted": true
+   },
+   "2023-2024": {
+    "net": -256.4,
+    "trades": 55,
+    "pf": 0.8,
+    "win_rate": 0.382,
+    "max_dd_pct": 27.4,
+    "losing_months": 3,
+    "months": 4,
+    "halted": true
+   },
+   "2024-2025": {
+    "net": -518.41,
+    "trades": 58,
+    "pf": 0.66,
+    "win_rate": 0.431,
+    "max_dd_pct": 27.2,
+    "losing_months": 4,
+    "months": 4,
+    "halted": true
+   },
+   "2025-2026": {
+    "net": -401.99,
+    "trades": 67,
+    "pf": 0.7,
+    "win_rate": 0.433,
+    "max_dd_pct": 27.1,
+    "losing_months": 3,
+    "months": 4,
+    "halted": true
+   }
+  },
+  "rth|long|vol1.5|target x1.0": {
+   "2021-2022": {
+    "net": -363.57,
+    "trades": 12,
+    "pf": 0.0,
+    "win_rate": 0.0,
+    "max_dd_pct": 27.3,
+    "losing_months": 1,
+    "months": 1,
+    "halted": true
+   },
+   "2023-2024": {
+    "net": 872.46,
+    "trades": 32,
+    "pf": 2.16,
+    "win_rate": 0.312,
+    "max_dd_pct": 24.6,
+    "losing_months": 2,
+    "months": 6,
+    "halted": false
+   },
+   "2024-2025": {
+    "net": -541.11,
+    "trades": 17,
+    "pf": 0.22,
+    "win_rate": 0.118,
+    "max_dd_pct": 27.1,
+    "losing_months": 3,
+    "months": 3,
+    "halted": true
+   },
+   "2025-2026": {
+    "net": -203.61,
+    "trades": 64,
+    "pf": 0.85,
+    "win_rate": 0.234,
+    "max_dd_pct": 21.9,
+    "losing_months": 5,
+    "months": 10,
+    "halted": false
+   }
+  },
+  "rth|long|vol1.5|target x0.5": {
+   "2021-2022": {
+    "net": -363.57,
+    "trades": 12,
+    "pf": 0.0,
+    "win_rate": 0.0,
+    "max_dd_pct": 27.3,
+    "losing_months": 1,
+    "months": 1,
+    "halted": true
+   },
+   "2023-2024": {
+    "net": 410.66,
+    "trades": 33,
+    "pf": 1.56,
+    "win_rate": 0.424,
+    "max_dd_pct": 20.7,
+    "losing_months": 2,
+    "months": 6,
+    "halted": false
+   },
+   "2024-2025": {
+    "net": -542.19,
+    "trades": 16,
+    "pf": 0.2,
+    "win_rate": 0.188,
+    "max_dd_pct": 27.1,
+    "losing_months": 3,
+    "months": 3,
+    "halted": true
+   },
+   "2025-2026": {
+    "net": 143.47,
+    "trades": 68,
+    "pf": 1.09,
+    "win_rate": 0.412,
+    "max_dd_pct": 15.3,
+    "losing_months": 4,
+    "months": 10,
+    "halted": false
+   }
+  },
+  "rth|long|vol1.5|target x0.25": {
+   "2021-2022": {
+    "net": -264.73,
+    "trades": 190,
+    "pf": 0.89,
+    "win_rate": 0.558,
+    "max_dd_pct": 27.0,
+    "losing_months": 8,
+    "months": 11,
+    "halted": true
+   },
+   "2023-2024": {
+    "net": 82.27,
+    "trades": 37,
+    "pf": 1.09,
+    "win_rate": 0.541,
+    "max_dd_pct": 15.8,
+    "losing_months": 3,
+    "months": 6,
+    "halted": false
+   },
+   "2024-2025": {
+    "net": -395.06,
+    "trades": 75,
+    "pf": 0.68,
+    "win_rate": 0.547,
+    "max_dd_pct": 25.5,
+    "losing_months": 5,
+    "months": 9,
+    "halted": false
+   },
+   "2025-2026": {
+    "net": -14.6,
+    "trades": 76,
+    "pf": 0.99,
+    "win_rate": 0.566,
+    "max_dd_pct": 19.8,
+    "losing_months": 3,
+    "months": 10,
+    "halted": false
+   }
+  }
+ },
+ "zone_tweaks": {
+  "trend ht|both|volNone": {
+   "2021-2022": {
+    "net": -297.61,
+    "trades": 22,
+    "pf": 0.75,
+    "win_rate": 0.273,
+    "max_dd_pct": 27.7,
+    "losing_months": "3",
+    "months": 5,
+    "halted": true
+   },
+   "2023-2024": {
+    "net": -414.75,
+    "trades": 18,
+    "pf": 0.53,
+    "win_rate": 0.222,
+    "max_dd_pct": 28.9,
+    "losing_months": "4",
+    "months": 5,
+    "halted": true
+   },
+   "2024-2025": {
+    "net": -253.28,
+    "trades": 30,
+    "pf": 0.83,
+    "win_rate": 0.3,
+    "max_dd_pct": 31.3,
+    "losing_months": "3",
+    "months": 6,
+    "halted": true
+   },
+   "2025-2026": {
+    "net": -547.96,
+    "trades": 12,
+    "pf": 0.17,
+    "win_rate": 0.083,
+    "max_dd_pct": 27.4,
+    "losing_months": "4",
+    "months": 4,
+    "halted": true
+   }
+  },
+  "trend ht|both|vol1.5": {
+   "2021-2022": {
+    "net": -404.64,
+    "trades": 18,
+    "pf": 0.58,
+    "win_rate": 0.222,
+    "max_dd_pct": 27.8,
+    "losing_months": "3",
+    "months": 4,
+    "halted": true
+   },
+   "2023-2024": {
+    "net": 266.67,
+    "trades": 14,
+    "pf": 1.47,
+    "win_rate": 0.429,
+    "max_dd_pct": 15.3,
+    "losing_months": "3",
+    "months": 5,
+    "halted": false
+   },
+   "2024-2025": {
+    "net": -545.48,
+    "trades": 18,
+    "pf": 0.4,
+    "win_rate": 0.167,
+    "max_dd_pct": 27.3,
+    "losing_months": "4",
+    "months": 5,
+    "halted": true
+   },
+   "2025-2026": {
+    "net": -590.35,
+    "trades": 10,
+    "pf": 0.0,
+    "win_rate": 0.0,
+    "max_dd_pct": 29.5,
+    "losing_months": "4",
+    "months": 4,
+    "halted": true
+   }
+  },
+  "trend ht|long|volNone": {
+   "2021-2022": {
+    "net": -453.21,
+    "trades": 22,
+    "pf": 0.58,
+    "win_rate": 0.227,
+    "max_dd_pct": 27.5,
+    "losing_months": "4",
+    "months": 6,
+    "halted": true
+   },
+   "2023-2024": {
+    "net": -566.59,
+    "trades": 15,
+    "pf": 0.23,
+    "win_rate": 0.133,
+    "max_dd_pct": 28.3,
+    "losing_months": "5",
+    "months": 6,
+    "halted": true
+   },
+   "2024-2025": {
+    "net": -145.33,
+    "trades": 28,
+    "pf": 0.9,
+    "win_rate": 0.321,
+    "max_dd_pct": 28.7,
+    "losing_months": "4",
+    "months": 7,
+    "halted": true
+   },
+   "2025-2026": {
+    "net": -571.48,
+    "trades": 27,
+    "pf": 0.54,
+    "win_rate": 0.222,
+    "max_dd_pct": 28.6,
+    "losing_months": "8",
+    "months": 11,
+    "halted": true
+   }
+  },
+  "trend ht|long|vol1.5": {
+   "2021-2022": {
+    "net": -447.88,
+    "trades": 19,
+    "pf": 0.53,
+    "win_rate": 0.211,
+    "max_dd_pct": 27.5,
+    "losing_months": "3",
+    "months": 5,
+    "halted": true
+   },
+   "2023-2024": {
+    "net": 75.85,
+    "trades": 5,
+    "pf": 1.41,
+    "win_rate": 0.4,
+    "max_dd_pct": 5.6,
+    "losing_months": "3",
+    "months": 4,
+    "halted": false
+   },
+   "2024-2025": {
+    "net": -541.39,
+    "trades": 18,
+    "pf": 0.4,
+    "win_rate": 0.167,
+    "max_dd_pct": 27.1,
+    "losing_months": "5",
+    "months": 6,
+    "halted": true
+   },
+   "2025-2026": {
+    "net": -502.54,
+    "trades": 14,
+    "pf": 0.29,
+    "win_rate": 0.143,
+    "max_dd_pct": 25.1,
+    "losing_months": "7",
+    "months": 8,
+    "halted": false
+   }
+  },
+  "trend none|both|volNone": {
+   "2021-2022": {
+    "net": -197.75,
+    "trades": 29,
+    "pf": 0.87,
+    "win_rate": 0.31,
+    "max_dd_pct": 28.4,
+    "losing_months": "1",
+    "months": 3,
+    "halted": true
+   },
+   "2023-2024": {
+    "net": -245.9,
+    "trades": 44,
+    "pf": 0.88,
+    "win_rate": 0.318,
+    "max_dd_pct": 27.9,
+    "losing_months": "4",
+    "months": 5,
+    "halted": true
+   },
+   "2024-2025": {
+    "net": -285.23,
+    "trades": 33,
+    "pf": 0.81,
+    "win_rate": 0.303,
+    "max_dd_pct": 28.5,
+    "losing_months": "3",
+    "months": 4,
+    "halted": true
+   },
+   "2025-2026": {
+    "net": -438.56,
+    "trades": 13,
+    "pf": 0.39,
+    "win_rate": 0.154,
+    "max_dd_pct": 29.3,
+    "losing_months": "2",
+    "months": 2,
+    "halted": true
+   }
+  },
+  "trend none|both|vol1.5": {
+   "2021-2022": {
+    "net": -142.25,
+    "trades": 22,
+    "pf": 0.88,
+    "win_rate": 0.318,
+    "max_dd_pct": 29.5,
+    "losing_months": "1",
+    "months": 3,
+    "halted": true
+   },
+   "2023-2024": {
+    "net": -246.94,
+    "trades": 36,
+    "pf": 0.84,
+    "win_rate": 0.306,
+    "max_dd_pct": 22.4,
+    "losing_months": "3",
+    "months": 6,
+    "halted": false
+   },
+   "2024-2025": {
+    "net": -469.04,
+    "trades": 31,
+    "pf": 0.69,
+    "win_rate": 0.258,
+    "max_dd_pct": 30.2,
+    "losing_months": "3",
+    "months": 5,
+    "halted": true
+   },
+   "2025-2026": {
+    "net": -443.02,
+    "trades": 13,
+    "pf": 0.39,
+    "win_rate": 0.154,
+    "max_dd_pct": 29.5,
+    "losing_months": "3",
+    "months": 3,
+    "halted": true
+   }
+  },
+  "trend none|long|volNone": {
+   "2021-2022": {
+    "net": -204.93,
+    "trades": 32,
+    "pf": 0.87,
+    "win_rate": 0.312,
+    "max_dd_pct": 28.2,
+    "losing_months": "3",
+    "months": 4,
+    "halted": true
+   },
+   "2023-2024": {
+    "net": -194.67,
+    "trades": 29,
+    "pf": 0.86,
+    "win_rate": 0.31,
+    "max_dd_pct": 28.4,
+    "losing_months": "4",
+    "months": 6,
+    "halted": true
+   },
+   "2024-2025": {
+    "net": -57.26,
+    "trades": 49,
+    "pf": 0.98,
+    "win_rate": 0.347,
+    "max_dd_pct": 27.9,
+    "losing_months": "3",
+    "months": 7,
+    "halted": true
+   },
+   "2025-2026": {
+    "net": -394.68,
+    "trades": 23,
+    "pf": 0.66,
+    "win_rate": 0.261,
+    "max_dd_pct": 27.4,
+    "losing_months": "3",
+    "months": 4,
+    "halted": true
+   }
+  },
+  "trend none|long|vol1.5": {
+   "2021-2022": {
+    "net": 78.79,
+    "trades": 25,
+    "pf": 1.06,
+    "win_rate": 0.36,
+    "max_dd_pct": 28.2,
+    "losing_months": "2",
+    "months": 4,
+    "halted": true
+   },
+   "2023-2024": {
+    "net": -216.29,
+    "trades": 18,
+    "pf": 0.72,
+    "win_rate": 0.278,
+    "max_dd_pct": 19.1,
+    "losing_months": "2",
+    "months": 5,
+    "halted": false
+   },
+   "2024-2025": {
+    "net": -354.43,
+    "trades": 32,
+    "pf": 0.78,
+    "win_rate": 0.281,
+    "max_dd_pct": 27.8,
+    "losing_months": "3",
+    "months": 6,
+    "halted": true
+   },
+   "2025-2026": {
+    "net": -400.64,
+    "trades": 17,
+    "pf": 0.54,
+    "win_rate": 0.235,
+    "max_dd_pct": 27.7,
+    "losing_months": "3",
+    "months": 4,
+    "halted": true
+   }
+  }
+ }
+}

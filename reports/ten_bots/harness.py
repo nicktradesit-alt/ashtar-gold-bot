@@ -27,20 +27,54 @@ sys.path[:0] = [str(HERE), str(HERE.parents[0] / "ict_study"), str(HERE.parents[
 import ict  # noqa: E402
 
 DD = ROOT / "data" / "dukascopy"
-FILES = ["xauusd_m5_2021_bidask.npz", "xauusd_m5_2022_bidask.npz", "xauusd_m5_2023_bidask.npz",
-         "xauusd_m5_2024_bidask.npz", "xauusd_m5_bidask.npz"]
+
+
+class Market:
+    """Contract and cost assumptions per market. Gold matches the earlier studies; Nasdaq values are RESEARCH
+    ASSUMPTIONS (typical offshore index CFD), not a broker's specification."""
+
+    def __init__(self, name: str, files: list[str], units: float, step: float, comm_rt: float, leverage: float,
+                 tick: float) -> None:
+        self.name, self.files, self.units, self.step, self.comm_rt = name, files, units, step, comm_rt
+        self.leverage, self.tick = leverage, tick
+
+    def costs(self):  # noqa: ANN201
+        import dataclasses
+
+        from ashtar_bot.historical_backtest import dukascopy_assumption
+        from ashtar_bot.market_research import nas100_assumption
+
+        if self.name == "gold":
+            return dataclasses.replace(dukascopy_assumption(), commission_per_side_per_lot=self.comm_rt / 2)
+        return nas100_assumption(units_per_lot=self.units, min_lot=self.step, lot_step=self.step,
+                                 leverage=self.leverage, tick_size=self.tick,
+                                 commission_per_side_per_lot=self.comm_rt / 2).to_costs()
+
+    def lots(self, eq: float, risk: float, stop_dist: float, entry: float) -> float:
+        lots = np.floor(eq * risk / (stop_dist * self.units) / self.step) * self.step
+        cap = np.floor(eq * self.leverage * 0.9 / (entry * self.units) / self.step) * self.step
+        return float(min(lots, cap))
+
+
+GOLD = Market("gold", ["xauusd_m5_2021_bidask.npz", "xauusd_m5_2022_bidask.npz", "xauusd_m5_2023_bidask.npz",
+                       "xauusd_m5_2024_bidask.npz", "xauusd_m5_bidask.npz"], 100.0, 0.01, 7.0, 100.0, 0.01)
+NASDAQ = Market("nasdaq", ["nas100_2021_m5_bidask.npz", "nas100_2022_m5_bidask.npz", "nas100_2023_m5_bidask.npz",
+                           "nas100_2024_m5_bidask.npz", "nas100_m5_bidask.npz"], 1.0, 0.01, 0.0, 20.0, 0.01)
+MKT = GOLD
+FILES = GOLD.files
 PERIODS = {
     "design": (datetime(2024, 11, 9, tzinfo=UTC), datetime(2025, 11, 9, tzinfo=UTC)),
     "check": (datetime(2021, 11, 9, tzinfo=UTC), datetime(2024, 11, 9, tzinfo=UTC)),
     "latest": (datetime(2025, 11, 9, tzinfo=UTC), datetime(2026, 11, 9, tzinfo=UTC)),
 }
-YEARS = {f"{y}-{y + 1}": (datetime(y, 11, 9, tzinfo=UTC), datetime(y + 1, 11, 9, tzinfo=UTC)) for y in range(2021, 2026)}
+YEARS = {f"{y}-{y + 1}": (datetime(y, 11, 9, tzinfo=UTC), datetime(y + 1, 11, 9, tzinfo=UTC))
+         for y in range(2021, 2026)}
 RISK = 0.035
 
 
 def load_5m(files: list[str] | None = None) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     ts, bs, as_ = [], [], []
-    for f in files or FILES:
+    for f in files or MKT.files:
         p = DD / f
         if not p.exists():
             continue
@@ -89,10 +123,8 @@ def default_run(D: Data, start: datetime, end: datetime, *, keep: bool = False, 
     kw.update({"ema_mode": "E4", "ema_source": "1h", "near_touch_atr": 0.15, "block_entry_hours_utc": (0, 2, 8, 20),
                "release_times": D.news, "release_before_minutes": 0, "release_after_minutes": 15, "bar_minutes": 15})
     kw.update(over)
-    del emafeat
-    c = dukascopy_assumption()
-    import dataclasses
-    c = dataclasses.replace(c, commission_per_side_per_lot=3.5)
+    del emafeat, dukascopy_assumption
+    c = MKT.costs()
     res = run_bidask_backtest(D.t15, D.b15, D.a15, costs=c, starting_balance=Decimal("2000"),
                               entry_not_before=start, entry_not_after=end, **kw)
     trades = [x for x in res["trade_list"] if isinstance(x, dict)]
@@ -135,11 +167,10 @@ def bot_run(D: Data, outs: list, start: datetime, end: datetime, keep: bool = Fa
         if eq <= peak * 0.73:
             halted = True
             break
-        lots = np.floor(eq * risk / (z.stop_dist * 100) / 0.01) * 0.01
-        lots = min(lots, np.floor(eq * 0.9 / z.entry / 0.01) * 0.01)
-        if lots < 0.01:
+        lots = MKT.lots(eq, risk, z.stop_dist, z.entry)
+        if lots < MKT.step:
             continue
-        pnl = (z.exit_price - z.entry) * z.side * lots * 100 - 7.0 * lots
+        pnl = (z.exit_price - z.entry) * z.side * lots * MKT.units - MKT.comm_rt * lots
         eq += pnl
         peak = max(peak, eq)
         max_dd = max(max_dd, (peak - eq) / peak * 100)
@@ -172,7 +203,8 @@ def default_trades(D: Data, start: datetime, end: datetime, **over: object) -> l
                "release_times": D.news, "release_before_minutes": 0, "release_after_minutes": 15, "bar_minutes": 15,
                "trailing_halt": False, "halt_fraction": Decimal("0.99")})
     kw.update(over)
-    c = dataclasses.replace(dukascopy_assumption(), commission_per_side_per_lot=3.5)
+    del dataclasses, dukascopy_assumption
+    c = MKT.costs()
     res = run_bidask_backtest(D.t15, D.b15, D.a15, costs=c, starting_balance=Decimal("2000"),
                               entry_not_before=start, entry_not_after=end, **kw)
     eq, out = 2000.0, []
@@ -190,11 +222,10 @@ def bot_trades(D: Data, outs: list, start: datetime, end: datetime, risk: float 
     for z in outs:
         if z.fill < s or z.fill >= e or z.fill <= busy:
             continue
-        lots = np.floor(eq * risk / (z.stop_dist * 100) / 0.01) * 0.01
-        lots = min(lots, np.floor(eq * 0.9 / z.entry / 0.01) * 0.01)
-        if lots < 0.01:
+        lots = MKT.lots(eq, risk, z.stop_dist, z.entry)
+        if lots < MKT.step:
             continue
-        pnl = (z.exit_price - z.entry) * z.side * lots * 100 - 7.0 * lots
+        pnl = (z.exit_price - z.entry) * z.side * lots * MKT.units - MKT.comm_rt * lots
         out.append((int(D.M.t[z.fill]), int(D.M.t[z.exit]) + 900, pnl / eq))
         eq += pnl
         busy = z.exit

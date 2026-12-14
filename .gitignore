@@ -16,8 +16,8 @@ data/dukascopy/*
 !data/dukascopy/xauusd_m1_bidask.meta.json
 !data/dukascopy/xauusd_m5_20*_bidask.npz
 !data/dukascopy/xauusd_m5_20*_bidask.meta.json
-!data/dukascopy/nas100_m5_20*_bidask.npz
-!data/dukascopy/nas100_m5_20*_bidask.meta.json
+!data/dukascopy/nas100_20*_m5_bidask.npz
+!data/dukascopy/nas100_20*_m5_bidask.meta.json
 *.sqlite
 *.sqlite-wal
 *.sqlite-shm
