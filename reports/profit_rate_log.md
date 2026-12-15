@@ -4,7 +4,7 @@ Backtest research only. Nothing here arms the bot, changes `BROKER_TRANSMISSION_
 
 Common assumptions unless an entry says otherwise: real Dukascopy XAUUSD M5 bid/ask aggregated to 15m, entries from Nov 9 2025, data to Nov 8 2026 (UTC); $2,000 start; `entry_bar_breach="stop_out"`; spread from the file's bid/ask; **$7 per lot round-turn commission is an assumption**; contract 100 oz/lot, 0.01 minimum lot, 1:100 leverage (assumed, `dukascopy_assumption()`). R per trade = net P&L / (stop distance x lots x 100), so it is after spread and, in the $7 run, after commission.
 
-Variant counter (plan-wide, hypothesis variants tried so far): **0**.
+Variant counter (plan-wide, hypothesis variants tried so far): **8** (P2: 6 declared + 2 sensitivity; R1's 12 more-trade variants are counted in entry 2).
 
 ---
 
@@ -57,3 +57,27 @@ One year of data that earlier grids were tuned on; $2,000 with a 0.01 minimum lo
 Backtest only: Dukascopy XAUUSD 15m bid/ask, $2,000 start, `$7/lot` round-turn assumption, `stop_out`, 27% halt; in-sample Nov 9 2025 – Jul 9 2026, held-out Jul 9 – Nov 8 2026, 4 walk-forward folds. Reference = engine default (hour block 0/2/8/20): in-sample +$1,439 / 36.2 trades/mo / avg R 0.106; held-out +$639 / 31.9 trades/mo / avg R 0.098; full year +$2,953 / 419 trades.
 
 **Variants tried: 12** (11 declared single changes + 1 declared pairwise combination). **None passed; default unchanged.** Best in-sample, `near_touch_atr 0.20`: +$1,821 in-sample but held-out +$523 (avg R 0.070, 0/7 held-out starts). `max_positions 2` at half risk: most extra trades (+6/mo held-out) but held-out +$356, avg R 0.084, DD 22%. Clean walk-forward pick beat the reference in 1 of 4 test windows. New off-by-default `min_lot_risk_tolerance` (1.5, 2.0) lowered profit in both windows. Prior three years not available (Dukascopy returned HTTP 503 on most requests; download stopped, no bars invented), so the plan's out-of-sample-years criterion could not be checked. Details: `reports/more_trades_r1/README.md`, `results.json`.
+
+## Entry 3 — Task P2: M1 intrabar resolution and limit-fill haircut, hypothesis H0 (2026-12-14, America/New_York)
+
+Backtest only, at origin/main `4db8bd2`: Dukascopy XAUUSD 15m bid/ask, Nov 9 2025 – Nov 8 2026, $2,000 start, `stop_out`, `$7/lot` round-turn assumed. Reference = engine default on main (includes the R6 hour block 00/02/08/20 UTC). New off-by-default options on `run_bidask_backtest`: `intrabar="m1"` (entry/stop/target order inside a 15m bar from real 1-minute bid/ask; ambiguous minutes counted and booked against the trade; bars without matching minutes keep the 15m rule) and `fill_haircut_ticks` (tick read from the price grid: 0.001). 1-minute file: 357 days, 97.8% of 15m bars covered (local superset of the D2 file; 5 weekdays still missing after HTTP 503 / SSL errors, never filled).
+
+**Variants tried: 8** (declared grid intrabar off/m1 x haircut 0/1/2 ticks, plus a 10-tick sensitivity added afterwards and labelled as such).
+
+| Setting | Trades/mo | Avg R after cost | Net after $7/lot | Max DD | Entry-bar stops | Profitable months |
+|---|---|---|---|---|---|---|
+| off, 0 (reference) | 35.0 | 0.104 | +$2,953 | 18.8% | 33 | 8/11 |
+| off, 1 tick | 35.0 | 0.104 | +$2,953 | 18.8% | 33 | 8/11 |
+| off, 2 ticks | 35.1 | 0.106 | +$3,104 | 18.8% | 33 | 8/11 |
+| m1, 0 | 24.8 | 0.074 | +$433 | 17.1% | 25 | 5/11 |
+| m1, 1 tick | 24.8 | 0.074 | +$433 | 17.1% | 25 | 5/11 |
+| m1, 2 ticks | 26.4 | 0.070 | +$574 | 17.4% | 26 | 5/11 |
+
+$20,000 start: reference avg R 0.095 (443 trades, 35 entry-bar stops); m1 + 1 tick avg R 0.076 (493 trades, 37 entry-bar stops). Same reference entries re-read on minutes: 33 entry-bar stops -> 31 stops + 2 targets; 80 of 373 other entries reached the target inside the entry bar. The 15m model's optimism is on the target side (47 next-bar `target_gap` exits, +44.9 R, fall to 3 with m1), not on entry-bar stops.
+
+### Verdict
+**H0 not falsified.** Avg R after cost with a 1-tick haircut stays above 0 (0.104 on the 15m rule, 0.074 with m1), and entry-bar stops do not rise on M1 (33 -> 25 in the run, 33 -> 31 on the same entries). The edge is about 29% smaller in R with m1, and the $2,000 Nov 9 start drops to +$433 (total R lower on 7 of 7 starts). Adoption rule: not a strategy change; "m1, 1 tick" fails criterion 1 against the reference and out-of-sample was not run, so **default unchanged** (options stay off). Suggested Phase 0 fill-realism setting for later comparisons: `intrabar="m1"`, `fill_haircut_ticks=1` (user decision at Checkpoint A). Checkpoint A not reached: H1 (P3/P4) is still open.
+
+### Caveats
+One year of data, already used for tuning; one data tick ($0.001) is far below the spread, so the haircut barely binds (0 touches blocked at 1–2 ticks); no queue/partial-fill model; in-minute fills at the level. Details: `reports/intrabar_p2/README.md`, `results.json`, `results_committed_m1.json` (committed D2 file, 74% coverage, same verdict).
+

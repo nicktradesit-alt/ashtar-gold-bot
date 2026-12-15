@@ -88,7 +88,7 @@ Full task text (description, acceptance criteria, verification, dependencies, fi
 
 ### Phase 0: Test bed (gates everything else)
 - [x] Task P1: Diagnostics baseline script and `reports/profit_rate_log.md` (S) (reproduced and confirmed; see `reports/profit_rate_log.md` entry 1)
-- [ ] Task P2: M1 intrabar resolution and limit-fill haircut options (M)
+- [x] Task P2: M1 intrabar resolution and limit-fill haircut options (M) (H0 not falsified; default unchanged; see `reports/profit_rate_log.md` entry 3)
 - [ ] Task P3: Download three more years of XAUUSD M5 bid/ask, throttled (M)
 - [ ] Task P4: Walk-forward harness with per-year and per-start reporting (M)
 

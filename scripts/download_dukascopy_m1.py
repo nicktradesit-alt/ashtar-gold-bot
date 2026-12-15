@@ -3,10 +3,14 @@
 Missing days stay missing. Prices are not invented. The month in the URL is
 zero-based, matching the Dukascopy feed. Downloads are throttled and resumable
 (day-side cache under data/dukascopy/m1_days) because the feed may return HTTP 429.
+
+Usage: python scripts/download_dukascopy_m1.py [--out DIR] [--cache DIR] [--min-interval S] [--attempts N]
+A second run re-reads the cache and only requests the day-sides that are still missing.
 """
 
 from __future__ import annotations
 
+import argparse
 import importlib.util
 import json
 import socket
@@ -21,6 +25,8 @@ import numpy as np
 
 _GATE = threading.Lock()
 _MIN_INTERVAL = 0.4
+_ATTEMPTS = 6
+_MAX_BACKOFF = 60.0
 _LAST_REQUEST = [0.0]
 
 _spec = importlib.util.spec_from_file_location(
@@ -41,7 +47,7 @@ def _retry(day: datetime, side: str) -> tuple[str | None, list[tuple[int, float,
     delay = 1.5
     last = "not tried"
     rows: list[tuple[int, float, float, float, float]] = []
-    for attempt in range(6):
+    for attempt in range(_ATTEMPTS):
         with _GATE:
             now = time.monotonic()
             wait = _MIN_INTERVAL - (now - _LAST_REQUEST[0])
@@ -59,7 +65,7 @@ def _retry(day: datetime, side: str) -> tuple[str | None, list[tuple[int, float,
         if not busy and attempt >= 1:
             return last, rows
         time.sleep(delay)
-        delay = min(delay * 2.0, 60.0)
+        delay = min(delay * 2.0, _MAX_BACKOFF)
     return last, rows
 
 
@@ -85,6 +91,18 @@ def _save_cached(path: Path, rows: list[tuple[int, float, float, float, float]])
 def main() -> None:
     from datetime import timedelta
 
+    global OUT, CACHE, _MIN_INTERVAL, _ATTEMPTS, _MAX_BACKOFF
+    parser = argparse.ArgumentParser(description="Throttled, resumable Dukascopy XAUUSD 1-minute downloader")
+    parser.add_argument("--out", type=Path, default=OUT, help="directory for the merged npz and meta files")
+    parser.add_argument("--cache", type=Path, default=None, help="day-side cache directory (default OUT/m1_days)")
+    parser.add_argument("--min-interval", type=float, default=_MIN_INTERVAL, help="seconds between requests")
+    parser.add_argument("--attempts", type=int, default=_ATTEMPTS, help="tries per day-side (429/503 back off)")
+    parser.add_argument("--max-backoff", type=float, default=_MAX_BACKOFF, help="longest wait between tries, seconds")
+    args = parser.parse_args()
+    OUT = args.out
+    CACHE = args.cache if args.cache is not None else OUT / "m1_days"
+    _MIN_INTERVAL, _ATTEMPTS, _MAX_BACKOFF = args.min_interval, args.attempts, args.max_backoff
+    OUT.mkdir(parents=True, exist_ok=True)
     socket.setdefaulttimeout(25)
     CACHE.mkdir(parents=True, exist_ok=True)
     days: list[datetime] = []
