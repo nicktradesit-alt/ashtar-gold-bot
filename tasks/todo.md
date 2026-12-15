@@ -437,16 +437,18 @@ Status: done when this PR merges
 **Result (2026-11-30, America/New_York):** reproduces the cycle 2 addendum (backtest, stop_out, $2,000, Nov 9 2025 - Nov 8 2026: 423 trades / +$813 no commission; 404 trades / +$528 / avg R 0.073 after the $7/lot assumption) and confirms every row of the plan's Evidence table. Extra findings: commission is about 0.004 R per trade while the spread is about 0.035-0.046 R; start dates 0 and 10 give identical runs. See `reports/profit_rate_log.md` entry 1. Tests: `tests/test_profit_diagnostics.py` (6). Checks: `.venv/bin/pytest` 280 passed (main: 274), `ruff check src tests` 17, `mypy` 8: no new errors. No variants tried; no default changed.
 
 ## Task P2: M1 intrabar resolution and limit-fill haircut (hypothesis H0)
+Claimed: Grok (grok/p2-intrabar-m1)
+Status: done (2026-12-14). Options added (off by default), 8 variants run, H0 not falsified (m1 + 1 tick: avg R 0.074 vs 0.104 on the 15m rule; entry-bar stops 33 -> 25). Default unchanged. See `reports/profit_rate_log.md` entry 3 and `reports/intrabar_p2/README.md`.
 **Description:** Add off-by-default options to `run_bidask_backtest`: `intrabar="m1"` resolves the order of entry, stop and target inside a 15m bar from 1-minute bid/ask bars, and `fill_haircut_ticks` requires price to trade through the near-touch limit by N ticks (tick size from the data's price scale, not invented). Download 1-minute data for the current year with the throttled downloader. Compare the reference with and without the options and report the change in entry-bar stops, avg R after cost and profit.
 
 **Acceptance criteria:**
-- [ ] With the options off, results are identical to today (tests pin this)
-- [ ] With `intrabar="m1"`, bars containing both an entry and its stop or target are resolved by minute order; ambiguous minutes are counted, not guessed
-- [ ] The log states the H0 verdict (falsified or not) with the entry-bar stop count under each setting
+- [x] With the options off, results are identical to today (tests pin this)
+- [x] With `intrabar="m1"`, bars containing both an entry and its stop or target are resolved by minute order; ambiguous minutes are counted, not guessed
+- [x] The log states the H0 verdict (falsified or not) with the entry-bar stop count under each setting
 
 **Verification:**
-- [ ] New unit tests for minute-order resolution and for the haircut
-- [ ] Standard checks
+- [x] New unit tests for minute-order resolution and for the haircut
+- [x] Standard checks
 
 **Dependencies:** P1
 **Files likely touched:** `src/ashtar_bot/historical_backtest.py`, `scripts/download_dukascopy_m1.py` (extend if present), `tests/test_intrabar.py`, `reports/profit_rate_log.md`

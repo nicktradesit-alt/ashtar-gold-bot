@@ -68,6 +68,7 @@ DEFAULT_SOFT_THROTTLE = True
 VOL_SIZE_MODES = ("off", "inverse", "cut_high", "boost_low")
 DEFAULT_VOL_LOOKBACK = 50
 DEFAULT_VOL_PERCENTILE = 70.0
+INTRABAR_MODES = ("off", "m1")
 # Original snapshot backtest options, kept for comparisons and older tests.
 LEGACY_SNAPSHOT_OPTIONS: dict[str, object] = {
     "band_mult": 3.0,
@@ -231,6 +232,10 @@ def run_bidask_backtest(
     time_stop_bars: int = 0,
     block_entry_hours_utc: tuple[int, ...] = DEFAULT_BLOCK_ENTRY_HOURS_UTC,
     min_lot_risk_tolerance: float = 0.0,
+    intrabar: str = "off",
+    m1_bars: tuple[np.ndarray, np.ndarray, np.ndarray] | None = None,
+    fill_haircut_ticks: float = 0.0,
+    tick_size: float | None = None,
 ) -> dict[str, object]:
     """Bid/ask backtest. Defaults are the recommended 15m / mult 2.5 / counter-trend half /
     near-touch 0.15 x ATR / E4 (EMA 25 > 50 buys, reverse sells) on closed 1h EMAs / 3.5% risk /
@@ -291,6 +296,23 @@ def run_bidask_backtest(
     - min_lot_risk_tolerance (research, Task R1; default 0.0 = off): when risk-based sizing comes out
       below the minimum lot, take the minimum lot anyway if its stop risk is at most this multiple
       of the intended risk (equity x the entry's risk fraction). Counted in "min_lot_rounded_up".
+    - intrabar (research, Task P2; default "off" = unchanged): "m1" resolves the order of events inside an
+      entry bar from real 1-minute bid/ask bars passed as `m1_bars` = (times, bid, ask) in the same layout
+      as `times`/`bid`/`ask`: the first minute whose range reaches the fill is the fill minute, then the
+      stop and the target are checked minute by minute (a target hit inside the entry bar now closes the
+      trade there; a stop hit closes it as "entry_bar_stop"). It also resolves later bars where the
+      stop and the target are both inside the bar. A minute in which two events cannot be ordered
+      (stop and target, or a touch fill and the target) is counted in "intrabar"["ambiguous_minutes"] and
+      resolved against the trade (stop first; no target credit in the fill minute), never guessed. A bar
+      whose minutes are missing or do not reproduce the bar's own OHLC is NOT resolved from minutes: it
+      keeps the 15m rule and is counted in "intrabar"["entry_bars_no_consistent_m1"] (entry bars) or
+      "exit_bars_kept_15m_rule" (later bars).
+      Needs entry_bar_breach="stop_out" and no exit management.
+    - fill_haircut_ticks (research, Task P2; default 0 = unchanged): a near-touch limit only fills when
+      the bar trades THROUGH the limit by this many ticks (buy: ask low <= limit - N ticks; sell: bid
+      high >= limit + N ticks). The fill price stays the limit. A gap fill at the bar open is not
+      haircut. tick_size defaults to the finest decimal grid of the bid/ask data (0.001 for the Dukascopy
+      XAUUSD feed, price scale 1000), not the contract tick in CostAssumptions.
     - Research hooks (all default off, used by reports/indicator_research; arrays are indexed like
       `times` and must be causal, i.e. the value at index i may only use bars before i):
       entry_gate {"buy", "sell", optional "buy_ct", "sell_ct"}: per-bar risk multiplier for a new
@@ -317,6 +339,19 @@ def run_bidask_backtest(
         raise ValueError("counter_trend must be skip or half")
     if not min_lot_risk_tolerance >= 0.0:
         raise ValueError("min_lot_risk_tolerance must be >= 0")
+    if intrabar not in INTRABAR_MODES:
+        raise ValueError("intrabar must be off or m1")
+    if not math.isfinite(fill_haircut_ticks) or fill_haircut_ticks < 0:
+        raise ValueError("fill_haircut_ticks must be >= 0")
+    if tick_size is not None and not tick_size > 0:
+        raise ValueError("tick_size must be positive")
+    if intrabar == "m1":
+        if m1_bars is None:
+            raise ValueError("intrabar='m1' needs m1_bars=(times, bid, ask) of real 1-minute bars")
+        if entry_bar_breach != "stop_out":
+            raise ValueError("intrabar='m1' needs entry_bar_breach='stop_out'")
+        if breakeven_at > 0 or trail_atr > 0 or partial_tp_fraction > 0:
+            raise ValueError("intrabar='m1' does not support exit management options")
     if ema_mode not in EMA_MODES:
         raise ValueError("ema_mode must be none, E1, E2, E3, E4, or E2ct")
     if ema_source not in EMA_SOURCES:
@@ -392,6 +427,14 @@ def run_bidask_backtest(
         lot_step=costs.lot_step,
         min_lot=costs.min_lot,
     )
+    haircut = 0.0
+    if fill_haircut_ticks > 0:
+        haircut = fill_haircut_ticks * (tick_size if tick_size is not None else infer_tick_size(bid, ask))
+    m1_stats = _new_m1_stats()
+    m1_bar = (
+        _M1BarSource(times, bid, ask, bar_minutes, *m1_bars) if intrabar == "m1" and m1_bars is not None else None
+    )
+    skipped_haircut = 0
     mid_h = (bid[:, 1] + ask[:, 1]) / 2.0
     mid_l = (bid[:, 2] + ask[:, 2]) / 2.0
     mid_c = (bid[:, 3] + ask[:, 3]) / 2.0
@@ -485,7 +528,10 @@ def run_bidask_backtest(
             for held in positions:
                 closed = None
                 if index > held.entry_index:
-                    closed = _manage_exit(held, bid[index], ask[index], index, stamp.isoformat(), exit_cfg)
+                    closed = _manage_exit(
+                        held, bid[index], ask[index], index, stamp.isoformat(), exit_cfg,
+                        None if m1_bar is None else m1_bar.rows(index), m1_stats,
+                    )
                     if closed is None:
                         closed = _research_exit(
                             held, index, stamp.isoformat(), bid[index], ask[index], exit_signal, time_stop_bars
@@ -695,6 +741,7 @@ def run_bidask_backtest(
                     ),
                     stop_clip_atr=stop_clip_atr,
                     min_lot_risk_tolerance=min_lot_risk_tolerance,
+                    haircut=haircut,
                 )
                 if info is not None:
                     _record_open_attempt(
@@ -702,6 +749,11 @@ def run_bidask_backtest(
                         bid[index], ask[index], float(atr[index - 1]), equity, completed, risk_entry,
                         mode_now, aligned_1h[index], aligned_4h[index], aligned_2h[index], ct_now, ema_mode,
                         None if ema_at is None else ema_at[index], ema_near_atr, band_mult,
+                    )
+                m1_entry, m1_ambiguous = "", False
+                if m1_bar is not None and not (ny_blocked or flow_blocked) and isinstance(opened[1], _Position):
+                    m1_entry, m1_ambiguous = _m1_resolve_entry(
+                        opened[1], m1_bar.rows(index), float(bid[index, 0]), float(ask[index, 0]), haircut, m1_stats
                     )
                 if ny_blocked or flow_blocked:
                     if opened[0] == "opened":
@@ -711,9 +763,25 @@ def run_bidask_backtest(
                             skipped_session += 1
                     elif opened[0] == "blocked_flow":
                         skipped_flow += 1
+                elif m1_entry == "target" and isinstance(opened[1], _Position):
+                    pos = opened[1]
+                    gain, record = _finish(pos, pos.target, "target", m1_ambiguous, index, stamp.isoformat())
+                    record["resolution"] = "m1_entry_bar"
+                    realized += gain
+                    trades.append(record)
+                    completed += 1
+                    closed_this_bar = True
+                    if pos.counter_trend:
+                        counter_trend_opened += 1
+                    if pos.min_lot_rounded_up:
+                        min_lot_rounded_up += 1
                 elif opened[0] == "opened" and isinstance(opened[1], _Position) and opened[1].stopped_on_entry:
                     pos = opened[1]
-                    loss, record = _finish(pos, pos.stop, "entry_bar_stop", False, index, stamp.isoformat())
+                    loss, record = _finish(
+                        pos, pos.stop, "entry_bar_stop", m1_ambiguous, index, stamp.isoformat()
+                    )
+                    if m1_entry == "stop":
+                        record["resolution"] = "m1_entry_bar"
                     realized += loss
                     trades.append(record)
                     completed += 1
@@ -732,6 +800,8 @@ def run_bidask_backtest(
                         entry_diag[index] = _entry_confirmation(
                             opened[1], mid_c[:index], window, weights, denominator, bid[index], ask[index], band_mult
                         )
+                elif opened[0] == "blocked_haircut":
+                    skipped_haircut += 1
                 elif opened[0] == "blocked_ema":
                     skipped_ema += 1
                 elif opened[0] == "blocked_gate":
@@ -854,6 +924,13 @@ def run_bidask_backtest(
         "missed_setups": missed,
         "entry_diag": entry_diag,
         "ambiguous_bars": ambiguous,
+        "intrabar": {
+            "mode": intrabar,
+            "fill_haircut_ticks": fill_haircut_ticks,
+            "haircut_price": haircut,
+            "touches_blocked_by_haircut": skipped_haircut,
+            **m1_stats,
+        },
         "halted": halted,
         "halted_at": halted_at,
         "risk_fraction": float(risk_fraction),
@@ -903,16 +980,22 @@ def _maybe_open(
     stop_levels: tuple[float, float] | None = None,
     stop_clip_atr: tuple[float, float] = (0.5, 4.0),
     min_lot_risk_tolerance: float = 0.0,
+    haircut: float = 0.0,
 ) -> tuple[str, _Position | None]:
     if atr <= 0 or history.shape[0] < KERNEL_LENGTH - 1:
         return "skipped", None
     prior_sum = float(prior_residual.sum())
     near = near_touch_atr * atr
-    buy = _buy_fill(history, ask_bar, weights, denominator, prior_sum, band_mult, near)
-    sell = _sell_fill(history, bid_bar, weights, denominator, prior_sum, band_mult, near)
+    buy = _buy_fill(history, ask_bar, weights, denominator, prior_sum, band_mult, near, haircut)
+    sell = _sell_fill(history, bid_bar, weights, denominator, prior_sum, band_mult, near, haircut)
     if buy is not None and sell is not None:
         return "ambiguous", None
     if buy is None and sell is None:
+        if haircut > 0 and (
+            _buy_fill(history, ask_bar, weights, denominator, prior_sum, band_mult, near) is not None
+            or _sell_fill(history, bid_bar, weights, denominator, prior_sum, band_mult, near) is not None
+        ):
+            return "blocked_haircut", None
         return "none", None
     side = "buy" if buy is not None else "sell"
     fill = buy if buy is not None else sell
@@ -1170,8 +1253,12 @@ def _buy_fill(
     prior_sum: float,
     mult: float = 3.0,
     near: float = 0.0,
+    haircut: float = 0.0,
 ) -> float | None:
-    """Buy fill on the ask. `near` (price units) widens the touch: fill when ask <= lower band + near."""
+    """Buy fill on the ask. `near` (price units) widens the touch: fill when ask <= lower band + near.
+
+    `haircut` (price units, default 0) requires the ask low to trade through that limit by this much; the
+    fill price stays the limit. A fill at the bar's open is a gap fill and is not haircut."""
 
     open_ = float(ask_bar[0])
     low = float(ask_bar[2])
@@ -1179,7 +1266,7 @@ def _buy_fill(
     if np.isfinite(lower_open) and open_ <= lower_open + near:
         return open_
     _estimate, _upper, lower_low = endpoint_from_weights(history, low, weights, denominator, prior_sum, WIDTH, mult)
-    if np.isfinite(lower_low) and low <= lower_low + near:
+    if np.isfinite(lower_low) and low <= lower_low + near - haircut:
         return float(lower_low + near)
     return None
 
@@ -1192,8 +1279,11 @@ def _sell_fill(
     prior_sum: float,
     mult: float = 3.0,
     near: float = 0.0,
+    haircut: float = 0.0,
 ) -> float | None:
-    """Sell fill on the bid. `near` widens the touch: fill when bid >= upper band - near."""
+    """Sell fill on the bid. `near` widens the touch: fill when bid >= upper band - near.
+
+    `haircut` requires the bid high to trade through the limit by this much (see `_buy_fill`)."""
 
     open_ = float(bid_bar[0])
     high = float(bid_bar[1])
@@ -1201,7 +1291,7 @@ def _sell_fill(
     if np.isfinite(upper_open) and open_ >= upper_open - near:
         return open_
     _estimate, upper_high, _lower = endpoint_from_weights(history, high, weights, denominator, prior_sum, WIDTH, mult)
-    if np.isfinite(upper_high) and high >= upper_high - near:
+    if np.isfinite(upper_high) and high >= upper_high - near + haircut:
         return float(upper_high - near)
     return None
 
@@ -1282,6 +1372,8 @@ def _manage_exit(
     exit_index: int,
     exit_time: str,
     cfg: _ExitConfig,
+    minutes: tuple[np.ndarray, np.ndarray] | None = None,
+    m1_stats: dict[str, int] | None = None,
 ) -> tuple[float, dict[str, object]] | None:
     """One bar of exit handling. With no exit option on this is exactly `_exit_on_bar`.
 
@@ -1291,7 +1383,9 @@ def _manage_exit(
     """
 
     if not cfg.active:
-        return _exit_on_bar(position, bid_bar, ask_bar, exit_index=exit_index, exit_time=exit_time)
+        return _exit_on_bar(
+            position, bid_bar, ask_bar, exit_index=exit_index, exit_time=exit_time, minutes=minutes, m1_stats=m1_stats
+        )
     sign = 1 if position.side == "buy" else -1
     prices = bid_bar if position.side == "buy" else ask_bar
     o, h, low, c = (float(prices[0]), float(prices[1]), float(prices[2]), float(prices[3]))
@@ -1354,6 +1448,8 @@ def _exit_on_bar(
     ask_bar: np.ndarray,
     exit_index: int = -1,
     exit_time: str = "",
+    minutes: tuple[np.ndarray, np.ndarray] | None = None,
+    m1_stats: dict[str, int] | None = None,
 ) -> tuple[float, dict[str, object]] | None:
     prices = bid_bar if position.side == "buy" else ask_bar
     decision = resolve_protective(
@@ -1370,14 +1466,25 @@ def _exit_on_bar(
     reason = decision.kind
     price = decision.price
     resolution = "bar_path"
+    ambiguous = decision.ambiguous
     if decision.ambiguous:
         price = position.stop
         reason = "stop"
         resolution = "stop_first_same_bar"
+        if m1_stats is not None:
+            m1_stats["exit_both_levels_bars"] += 1
+            ordered = None if minutes is None else _m1_exit_order(position, minutes)
+            if ordered is None:
+                m1_stats["exit_bars_kept_15m_rule"] += 1
+            else:
+                reason, price, ambiguous_minute = ordered
+                ambiguous = ambiguous_minute
+                resolution = "m1_ambiguous_minute_stop_first" if ambiguous_minute else "m1_minute_order"
+                m1_stats["exit_resolved"] += 1
+                m1_stats["ambiguous_minutes"] += int(ambiguous_minute)
+                m1_stats["exit_target_first" if reason == "target" else "exit_stop_first"] += 1
     pnl = _pnl(position, price)
-    return pnl, _trade(
-        position, price, reason, decision.ambiguous, pnl, resolution, decision.kind, exit_time, exit_index
-    )
+    return pnl, _trade(position, price, reason, ambiguous, pnl, resolution, decision.kind, exit_time, exit_index)
 
 
 def _flatten(
@@ -1437,6 +1544,181 @@ def _trade(
         "strong_setup": position.strong_setup,
         "order_sent": False,
     }
+
+
+def infer_tick_size(bid: np.ndarray, ask: np.ndarray) -> float:
+    """Finest decimal grid (1, 0.1, ... 1e-6) that every bid and ask price sits on: the data's own tick.
+
+    For the Dukascopy XAUUSD feed (price scale 1000) this is 0.001. It is read from the prices, not assumed."""
+
+    values = np.concatenate((np.asarray(bid, dtype=np.float64).ravel(), np.asarray(ask, dtype=np.float64).ravel()))
+    values = values[np.isfinite(values)]
+    if values.size == 0:
+        raise ValueError("cannot infer a tick size from empty price data")
+    for digits in range(0, 7):
+        scaled = values * (10.0**digits)
+        if np.all(np.abs(scaled - np.round(scaled)) <= 1e-5):
+            return float(10.0**-digits)
+    raise ValueError("prices are not on a decimal grid of 1e-6 or coarser; pass tick_size explicitly")
+
+
+def _new_m1_stats() -> dict[str, int]:
+    return {
+        "entry_bars_consistent_m1": 0,
+        "entry_bars_no_consistent_m1": 0,
+        "entry_bars_resolved": 0,
+        "entry_bars_kept_15m_rule": 0,
+        "entry_stop_after_fill": 0,
+        "entry_target_after_fill": 0,
+        "entry_neither_after_fill": 0,
+        "entry_15m_said_stop_m1_said_target": 0,
+        "entry_15m_said_stop_m1_said_neither": 0,
+        "exit_both_levels_bars": 0,
+        "exit_bars_kept_15m_rule": 0,
+        "exit_resolved": 0,
+        "exit_target_first": 0,
+        "exit_stop_first": 0,
+        "ambiguous_minutes": 0,
+    }
+
+
+class _M1BarSource:
+    """1-minute bid/ask rows for each entry bar, used only when the minutes reproduce the bar.
+
+    A bar is usable when it has one minute for every minute of the bar (no gap) and the minutes' open, high,
+    low and close equal the bar's own, side by side for bid and ask. Anything else is not usable and the
+    caller keeps the 15m rule; no minute is filled in."""
+
+    def __init__(
+        self,
+        times: np.ndarray,
+        bid: np.ndarray,
+        ask: np.ndarray,
+        bar_minutes: int,
+        m1_times: np.ndarray,
+        m1_bid: np.ndarray,
+        m1_ask: np.ndarray,
+    ) -> None:
+        if m1_bid.shape != m1_ask.shape or m1_bid.shape[0] != m1_times.shape[0] or m1_bid.shape[1:] != (4,):
+            raise ValueError("m1 bid and ask arrays must align with their times")
+        self._times, self._bid, self._ask, self._minutes = times, bid, ask, bar_minutes
+        self._m1_times, self._m1_bid, self._m1_ask = m1_times, m1_bid, m1_ask
+        self._cache: dict[int, tuple[np.ndarray, np.ndarray] | None] = {}
+
+    def rows(self, index: int) -> tuple[np.ndarray, np.ndarray] | None:
+        if index in self._cache:
+            return self._cache[index]
+        found = self._build(index)
+        self._cache[index] = found
+        return found
+
+    def _build(self, index: int) -> tuple[np.ndarray, np.ndarray] | None:
+        start = int(self._times[index])
+        lo = int(np.searchsorted(self._m1_times, start, side="left"))
+        hi = int(np.searchsorted(self._m1_times, start + 60 * self._minutes, side="left"))
+        if hi - lo != self._minutes:
+            return None
+        if not np.array_equal(self._m1_times[lo:hi], start + 60 * np.arange(self._minutes)):
+            return None
+        out: list[np.ndarray] = []
+        for m1, bar in ((self._m1_bid[lo:hi], self._bid[index]), (self._m1_ask[lo:hi], self._ask[index])):
+            same = (
+                m1[0, 0] == bar[0] and m1[:, 1].max() == bar[1] and m1[:, 2].min() == bar[2] and m1[-1, 3] == bar[3]
+            )
+            if not same:
+                return None
+            out.append(m1)
+        return out[0], out[1]
+
+
+def _m1_resolve_entry(
+    position: _Position,
+    minutes: tuple[np.ndarray, np.ndarray] | None,
+    bid_open: float,
+    ask_open: float,
+    haircut: float,
+    stats: dict[str, int],
+) -> tuple[str, bool]:
+    """Order the fill, the stop and the target inside the entry bar from its 1-minute bars.
+
+    Returns (outcome, ambiguous_minute): outcome is "stop", "target", "open" (neither was reached after the
+    fill) or "fallback" (no consistent minutes: the 15m rule stays). It sets `stopped_on_entry`.
+
+    Minute order is known except in two cases, which are counted (``ambiguous_minutes``) and never resolved in
+    the trade's favour: a minute that reaches both the stop and the target (booked as the stop, like the 15m
+    stop-first rule), and a touch-fill minute that also reaches the target (the target may have come before the
+    fill, so it is not credited and the later minutes decide). A stop in the fill minute is after the fill: the
+    stop lies beyond the limit, so price passes the limit on its way to the stop. A gap fill happens at the open
+    of the first minute, so anything later in that minute is after the fill."""
+
+    stats["entry_bars_consistent_m1" if minutes is not None else "entry_bars_no_consistent_m1"] += 1
+    if minutes is None:
+        stats["entry_bars_kept_15m_rule"] += 1
+        return "fallback", False
+    bid_m, ask_m = minutes
+    buy = position.side == "buy"
+    # A gap fill at the bar open fills in the first minute; a touch fill needs the minute that reaches the limit
+    # (through it by the haircut).
+    gap_fill = position.entry == (ask_open if buy else bid_open)
+    trigger = position.entry if gap_fill else (position.entry - haircut if buy else position.entry + haircut)
+    reach = ask_m[:, 2] <= trigger if buy else bid_m[:, 1] >= trigger
+    if gap_fill:
+        reach[0] = True
+    if not reach.any():
+        stats["entry_bars_kept_15m_rule"] += 1
+        return "fallback", False
+    fill_minute = int(np.argmax(reach))
+    held = bid_m if buy else ask_m
+    stop_hit = held[:, 2] <= position.stop if buy else held[:, 1] >= position.stop
+    target_hit = held[:, 1] >= position.target if buy else held[:, 2] <= position.target
+    before = bool(position.stopped_on_entry)
+    outcome, ambiguous = "open", False
+    for minute in range(fill_minute, len(held)):
+        if stop_hit[minute] and target_hit[minute]:
+            outcome, ambiguous = "stop", True  # both levels in one minute: order unknown, stop first
+            break
+        if stop_hit[minute]:
+            outcome = "stop"
+            break
+        if target_hit[minute]:
+            if minute == fill_minute and not gap_fill:
+                ambiguous = True  # touch fill and target in one minute: order unknown, no credit for the target
+                continue
+            outcome = "target"
+            break
+    stats["entry_bars_resolved"] += 1
+    stats["ambiguous_minutes"] += int(ambiguous)
+    position.stopped_on_entry = outcome == "stop"
+    if outcome == "stop":
+        stats["entry_stop_after_fill"] += 1
+    elif outcome == "target":
+        stats["entry_target_after_fill"] += 1
+        stats["entry_15m_said_stop_m1_said_target"] += int(before)
+    else:
+        stats["entry_neither_after_fill"] += 1
+        stats["entry_15m_said_stop_m1_said_neither"] += int(before)
+    return outcome, ambiguous
+
+
+def _m1_exit_order(
+    position: _Position, minutes: tuple[np.ndarray, np.ndarray]
+) -> tuple[str, float, bool] | None:
+    """For a later bar that holds both the stop and the target: which came first, minute by minute.
+
+    Returns (reason, price, ambiguous_minute) or None when no minute reaches either level. A minute that
+    reaches both is counted as ambiguous and treated as the stop."""
+
+    bid_m, ask_m = minutes
+    buy = position.side == "buy"
+    held = bid_m if buy else ask_m
+    stop_hit = held[:, 2] <= position.stop if buy else held[:, 1] >= position.stop
+    target_hit = held[:, 1] >= position.target if buy else held[:, 2] <= position.target
+    for minute in range(len(held)):
+        if stop_hit[minute]:
+            return "stop", position.stop, bool(target_hit[minute])
+        if target_hit[minute]:
+            return "target", position.target, False
+    return None
 
 
 def _as_float(value: object) -> float:
